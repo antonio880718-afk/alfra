@@ -41,7 +41,9 @@ export function AuthProvider({ children }) {
                 const masterAdmins = [
                     'antonio880718@gmail.com',
                     'alejandra291714@gmail.com',
-                    'aleja291714@gmail.com'
+                    'aleja291714@gmail.com',
+                    'arodriguez@alfra.com',
+                    'admin@alfra.com'
                 ];
                 
                 const emailLow = user.email ? user.email.toLowerCase().trim() : '';
@@ -168,15 +170,9 @@ export function AuthProvider({ children }) {
                     }
                 }
             } else {
-                // 2. Fallback: mock session guardada en localStorage (solo para cuentas permitidas)
-                const savedRole = localStorage.getItem('mockRole');
-                if (savedRole && savedRole !== 'Inactivo') {
-                    setCurrentUser({ uid: `mock-${savedRole.toLowerCase()}`, email: 'staff@alfra.com' });
-                    setUserRole(savedRole);
-                } else {
-                    setCurrentUser(null);
-                    setUserRole(null);
-                }
+                localStorage.removeItem('mockRole');
+                setCurrentUser(null);
+                setUserRole(null);
             }
             setLoading(false);
         });
@@ -405,64 +401,96 @@ export function AuthProvider({ children }) {
 
     // ── Login ─────────────────────────────────────────────────────────────
     const login = async (email, password) => {
-        let mailLow = String(email || '').toLowerCase().trim();
-        const isPhone = !mailLow.includes('@');
-        let cleanDigits = isPhone ? mailLow.replace(/\D/g, '') : '';
+        let rawInput = String(email || '').trim();
+        let mailLow = rawInput.toLowerCase();
+        const isNotEmail = !mailLow.includes('@');
+        const hasLetters = /[a-zA-Z]/.test(mailLow);
+        let cleanDigits = isNotEmail ? mailLow.replace(/\D/g, '') : '';
         let matchingPatientDoc = null;
 
-        // ── Si ingresó un número de teléfono (sin '@') ──
-        if (isPhone) {
+        // A) Si ingresó un usuario corto con letras sin '@' (ej. wendy, esmeralda2, arodriguez, recepcion)
+        if (isNotEmail && hasLetters) {
+            try {
+                const { collection: fsCol, getDocs: fsGet } = await import('firebase/firestore');
+                const snapStaff = await fsGet(fsCol(db, 'staff'));
+                let staffMatchEmail = null;
+                for (const d of snapStaff.docs) {
+                    const st = d.data();
+                    if (st.eliminado === true || st.estatus === 'Eliminado' || st.activo === false) continue;
+                    const stEmail = String(st.email || '').toLowerCase().trim();
+                    const stPrefix = stEmail.split('@')[0];
+                    const stNombre = String(st.nombre || '').toLowerCase().trim();
+                    const stAlias = String(st.alias || '').toLowerCase().trim();
+                    if (stPrefix === mailLow || stNombre === mailLow || stAlias === mailLow) {
+                        staffMatchEmail = stEmail;
+                        break;
+                    }
+                }
+                if (staffMatchEmail) {
+                    mailLow = staffMatchEmail;
+                } else {
+                    mailLow = `${mailLow}@alfra.com`;
+                }
+            } catch (_) {
+                mailLow = `${mailLow}@alfra.com`;
+            }
+        }
+        // B) Si ingresó un número de teléfono (solo dígitos / formato telefónico)
+        else if (isNotEmail) {
             if (cleanDigits.length < 7) {
                 throw new Error('Por favor ingresa un número de teléfono válido (a 10 dígitos) o tu correo electrónico.');
             }
 
-            const { doc: fsDoc, getDoc: fsGetDoc } = await import('firebase/firestore');
+            const { doc: fsDoc, getDoc: fsGetDoc, collection: fsCol, getDocs: fsGet } = await import('firebase/firestore');
             let emailResuelto = null;
+            const last10 = cleanDigits.slice(-10);
+            const candidates = Array.from(new Set([cleanDigits, last10, `52${last10}`, `1${last10}`])).filter(x => x.length >= 7);
 
-            // 1. Consultar directamente en 'directorio_pacientes' (permitido públicamente sin login previo)
-            try {
-                const snapDir = await fsGetDoc(fsDoc(db, 'directorio_pacientes', cleanDigits));
-                if (snapDir.exists()) {
-                    const dirData = snapDir.data();
-                    matchingPatientDoc = { id: dirData.pacienteId, ...dirData };
-                    const m = dirData.email;
-                    if (m && String(m).includes('@')) {
-                        emailResuelto = String(m).toLowerCase().trim();
+            // 1. Consultar en 'directorio_pacientes' probando variantes de 10 y 11-12 dígitos
+            for (const cand of candidates) {
+                try {
+                    const snapDir = await fsGetDoc(fsDoc(db, 'directorio_pacientes', cand));
+                    if (snapDir.exists()) {
+                        const dirData = snapDir.data();
+                        matchingPatientDoc = { id: dirData.pacienteId, ...dirData };
+                        const m = dirData.email;
+                        if (m && String(m).includes('@')) {
+                            emailResuelto = String(m).toLowerCase().trim();
+                        }
+                        break;
                     }
+                } catch (errDir) {
+                    console.warn('Error consultando directorio_pacientes:', errDir);
                 }
-            } catch (errDir) {
-                console.warn('Error consultando directorio_pacientes:', errDir);
             }
 
-            // 2. Si no se encontró en directorio (o directorio no ha sincronizado aún), intentar consulta autenticada
+            // 2. Si no está en directorio_pacientes, revisar si es el teléfono de un colaborador activo en 'staff'
+            let staffPhoneEmail = null;
             if (!matchingPatientDoc) {
                 try {
-                    const { collection: fsCol, getDocs: fsGet } = await import('firebase/firestore');
-                    const snapP = await fsGet(fsCol(db, 'pacientes'));
-                    for (const d of snapP.docs) {
-                        const data = d.data();
-                        const pTel = String(data.telefono || data.celular || '').replace(/\D/g, '');
-                        if (pTel && (pTel === cleanDigits || pTel.endsWith(cleanDigits) || cleanDigits.endsWith(pTel))) {
-                            matchingPatientDoc = { id: d.id, ...data };
-                            const m = data.email || data.correo;
-                            if (m && String(m).includes('@')) {
-                                emailResuelto = String(m).toLowerCase().trim();
-                            }
+                    const snapStaff = await fsGet(fsCol(db, 'staff'));
+                    for (const d of snapStaff.docs) {
+                        const st = d.data();
+                        if (st.eliminado === true || st.estatus === 'Eliminado' || st.activo === false) continue;
+                        const sTel = String(st.telefono || '').replace(/\D/g, '').slice(-10);
+                        if (sTel && sTel === last10 && st.email) {
+                            staffPhoneEmail = String(st.email).toLowerCase().trim();
                             break;
                         }
                     }
                 } catch (_) {}
             }
 
-            if (emailResuelto) {
+            if (staffPhoneEmail) {
+                mailLow = staffPhoneEmail;
+            } else if (emailResuelto) {
                 mailLow = emailResuelto;
             } else if (matchingPatientDoc) {
-                mailLow = `${cleanDigits}@paciente.alfra.mx`;
+                mailLow = `${last10}@paciente.alfra.mx`;
             } else {
-                throw new Error(`No encontramos ningún expediente asociado al teléfono "${cleanDigits}". Si eres paciente nuevo, puedes registrarte abajo.`);
+                throw new Error(`No encontramos ningún expediente asociado al teléfono "${last10}". Si eres paciente nuevo, puedes registrarte abajo.`);
             }
 
-            // Si el usuario no ingresó contraseña
             if (!password) {
                 if (matchingPatientDoc && matchingPatientDoc.tienePassword === false) {
                     const errAct = new Error('PACIENTE_REQUIERE_ACTIVACION');
@@ -470,7 +498,7 @@ export function AuthProvider({ children }) {
                     errAct.paciente = {
                         id: matchingPatientDoc.id || matchingPatientDoc.pacienteId,
                         nombre: matchingPatientDoc.nombre || '',
-                        telefono: matchingPatientDoc.telefono || cleanDigits,
+                        telefono: matchingPatientDoc.telefono || last10,
                         email: emailResuelto || matchingPatientDoc.email || ''
                     };
                     throw errAct;
@@ -485,46 +513,46 @@ export function AuthProvider({ children }) {
 
         const masterAdmins = [
             'antonio880718@gmail.com',
-            'alejandra291714@gmail.com'
+            'alejandra291714@gmail.com',
+            'aleja291714@gmail.com',
+            'arodriguez@alfra.com',
+            'admin@alfra.com'
         ];
 
         try {
-            // Intentar login real
             const cred = await signInWithEmailAndPassword(auth, mailLow, password);
+            const uid = cred.user.uid;
+            localStorage.removeItem('mockRole');
 
-            // Si inició sesión con teléfono, asegurar sincronización del directorio con tienePassword: true y UID
-            if (isPhone && cleanDigits) {
+            // Si inició sesión como paciente con teléfono, asegurar sincronización del directorio
+            if (isNotEmail && !hasLetters && cleanDigits && matchingPatientDoc) {
+                const last10 = cleanDigits.slice(-10);
                 try {
-                    const { doc: fsDoc, setDoc: fsSet } = await import('firebase/firestore');
-                    await fsSet(fsDoc(db, 'directorio_pacientes', cleanDigits), {
+                    const { doc: fsDoc, setDoc: fsSet, updateDoc: fsUp } = await import('firebase/firestore');
+                    await fsSet(fsDoc(db, 'directorio_pacientes', last10), {
                         tienePassword: true,
-                        uid: cred.user.uid,
+                        uid,
                         email: mailLow,
                         pacienteId: matchingPatientDoc?.id || '',
                         updatedAt: new Date().toISOString()
                     }, { merge: true });
-                } catch(e) {}
-            }
 
-            // Sincronización inmediata del expediente clínico real del paciente
-            if (matchingPatientDoc && matchingPatientDoc.id) {
-                try {
-                    const { doc: fsDoc, setDoc: fsSet, updateDoc: fsUp } = await import('firebase/firestore');
-                    await fsSet(fsDoc(db, 'usuarios', cred.user.uid), {
-                        pacienteId: matchingPatientDoc.id,
-                        telefono: cleanDigits || matchingPatientDoc.telefono || '',
-                        role: 'Paciente',
-                        email: mailLow
-                    }, { merge: true });
-                    await fsUp(fsDoc(db, 'pacientes', matchingPatientDoc.id), {
-                        uid: cred.user.uid,
-                        updatedAt: new Date().toISOString()
-                    }).catch(() => {});
-                } catch(e) {
+                    if (matchingPatientDoc.id) {
+                        await fsSet(fsDoc(db, 'usuarios', uid), {
+                            pacienteId: matchingPatientDoc.id,
+                            telefono: last10 || matchingPatientDoc.telefono || '',
+                            role: 'Paciente',
+                            email: mailLow
+                        }, { merge: true });
+                        await fsUp(fsDoc(db, 'pacientes', matchingPatientDoc.id), {
+                            uid,
+                            updatedAt: new Date().toISOString()
+                        }).catch(() => {});
+                    }
+                } catch (e) {
                     console.warn('Aviso vinculando paciente post-login:', e);
                 }
             }
-            const uid = cred.user.uid;
 
             const userData = await getUserData(uid);
 
@@ -532,7 +560,7 @@ export function AuthProvider({ children }) {
             if (masterAdmins.includes(mailLow)) {
                 setCurrentUser(cred.user);
                 setUserRole('Administrador');
-                localStorage.removeItem('mockRole');
+                setDebeCambiarPassword(false);
                 sincronizarBajasStaff().catch(() => {});
                 return cred;
             }
@@ -545,34 +573,31 @@ export function AuthProvider({ children }) {
                 throw new Error('ACCESO DENEGADO: Tu cuenta de colaborador ha sido dada de baja por la administracion de Clinica ALFRA.');
             }
 
-            // Validacion exhaustiva en coleccion staff (por UID y por email case-insensitive)
+            // Validacion en coleccion staff (por UID y por email)
+            let roleFromStaff = null;
+            let debeCambiarFromStaff = false;
             try {
-                const { collection: fsCol, getDocs: fsGet, query: fsQ, where: fsW, doc: fsDoc, updateDoc: fsUpdateDoc } = await import('firebase/firestore');
+                const { collection: fsCol, getDocs: fsGet, doc: fsDoc, updateDoc: fsUpdateDoc, setDoc: fsSetDoc } = await import('firebase/firestore');
                 let bajaDetectada = false;
 
-                if (uid) {
-                    const qStaffUid = fsQ(fsCol(db, 'staff'), fsW('uid', '==', uid));
-                    const snapStaffUid = await fsGet(qStaffUid);
-                    for (const d of snapStaffUid.docs) {
-                        const st = d.data();
+                const snapAllStaff = await fsGet(fsCol(db, 'staff'));
+                for (const d of snapAllStaff.docs) {
+                    const st = d.data();
+                    const stEmail = String(st.email || '').toLowerCase().trim();
+                    if ((uid && st.uid === uid) || (mailLow && stEmail === mailLow)) {
                         if (st.eliminado === true || st.estatus === 'Eliminado' || st.activo === false) {
                             bajaDetectada = true;
                             break;
                         }
-                    }
-                }
-
-                if (!bajaDetectada && mailLow) {
-                    const snapAllStaff = await fsGet(fsCol(db, 'staff'));
-                    for (const d of snapAllStaff.docs) {
-                        const st = d.data();
-                        const stEmail = String(st.email || '').toLowerCase().trim();
-                        if (stEmail && stEmail === mailLow) {
-                            if (st.eliminado === true || st.estatus === 'Eliminado' || st.activo === false) {
-                                bajaDetectada = true;
-                                break;
-                            }
+                        if (st.debeCambiarPassword === true) {
+                            debeCambiarFromStaff = true;
                         }
+                        const p = String(st.puesto || st.rol || st.role || '').toLowerCase();
+                        if (p.includes('admin')) roleFromStaff = 'Administrador';
+                        else if (p.includes('recep')) roleFromStaff = 'Recepcionista';
+                        else if (p.includes('limpieza') || p.includes('intendencia') || p.includes('mantenimiento')) roleFromStaff = 'Limpieza';
+                        else if (p.includes('doctor')) roleFromStaff = 'Doctor';
+                        else roleFromStaff = 'Especialista';
                     }
                 }
 
@@ -592,119 +617,51 @@ export function AuthProvider({ children }) {
                     localStorage.clear();
                     throw new Error('ACCESO DENEGADO: Tu cuenta de colaborador ha sido dada de baja por la administracion de Clinica ALFRA.');
                 }
+
+                // Auto-reparar documento en /usuarios si faltaba el rol de staff
+                if (roleFromStaff && (!userData || !userData.role || userData.role === 'Paciente')) {
+                    try {
+                        await fsSetDoc(fsDoc(db, 'usuarios', uid), {
+                            uid,
+                            email: mailLow,
+                            role: roleFromStaff,
+                            activo: true,
+                            bloqueado: false,
+                            eliminado: false
+                        }, { merge: true });
+                    } catch (_) {}
+                }
             } catch (errVerif) {
                 if (errVerif.message && errVerif.message.includes('ACCESO DENEGADO')) {
                     throw errVerif;
                 }
             }
 
-            const role = userData ? userData.role : null;
-            let debeCambiar = userData ? Boolean(userData.debeCambiarPassword) : false;
+            const role = (userData && userData.role && userData.role !== 'Paciente')
+                ? userData.role
+                : (roleFromStaff || (userData ? userData.role : 'Paciente'));
+            const debeCambiar = Boolean(userData?.debeCambiarPassword || debeCambiarFromStaff);
 
-            // REGLA CLAVE ALFRA: Si ingresó con la contraseña genérica Alfra2026! exigir cambio de inmediato
-            if (password === 'Alfra2026!') {
-                debeCambiar = true;
-                try {
-                    const { doc: fsDoc, updateDoc: fsUp } = await import('firebase/firestore');
-                    await fsUp(fsDoc(db, 'usuarios', uid), {
-                        debeCambiarPassword: true,
-                        passwordTemporal: 'Alfra2026!'
-                    }).catch(() => {});
-                } catch (_) {}
-            }
-
-            // Si aún no es true, verificar en staff
-            if (!debeCambiar && (uid || mailLow)) {
-                try {
-                    const { collection: fsC, query: fsQ, where: fsW, getDocs: fsG } = await import('firebase/firestore');
-                    if (uid) {
-                        const qS = fsQ(fsC(db, 'staff'), fsW('uid', '==', uid));
-                        const sn = await fsG(qS);
-                        for (const d of sn.docs) {
-                            if (d.data().debeCambiarPassword === true) {
-                                debeCambiar = true;
-                                break;
-                            }
-                        }
-                    }
-                    if (!debeCambiar && mailLow) {
-                        const qS = fsQ(fsC(db, 'staff'), fsW('email', '==', mailLow));
-                        const sn = await fsG(qS);
-                        for (const d of sn.docs) {
-                            if (d.data().debeCambiarPassword === true) {
-                                debeCambiar = true;
-                                break;
-                            }
-                        }
-                    }
-                } catch (_) {}
-            }
-
-            setDebeCambiarPassword(debeCambiar || false);
-
+            setDebeCambiarPassword(debeCambiar);
             setCurrentUser(cred.user);
             setUserRole(role || 'Paciente');
 
-            // Identificar si es paciente y cargar info
-            if (role === 'Paciente' || !role) {
-                // Registrar token para push notifications nativas
-                const isNative = Capacitor.isNativePlatform();
-                if (isNative) {
-                    registerPushNotifications(uid);
-                }
+            if (Capacitor.isNativePlatform()) {
+                registerPushNotifications(uid);
             }
 
-            localStorage.removeItem('mockRole');
             return cred;
         } catch (error) {
-            // Si el login falla porque el usuario no existe en Auth pero está en directorio:
-            if (matchingPatientDoc && (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential')) {
+            if (matchingPatientDoc && matchingPatientDoc.tienePassword === false && (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential')) {
                 const errAct = new Error('PACIENTE_REQUIERE_ACTIVACION');
                 errAct.code = 'PACIENTE_REQUIERE_ACTIVACION';
                 errAct.paciente = {
                     id: matchingPatientDoc.id || matchingPatientDoc.pacienteId,
                     nombre: matchingPatientDoc.nombre || '',
-                    telefono: matchingPatientDoc.telefono || cleanDigits,
+                    telefono: matchingPatientDoc.telefono || cleanDigits.slice(-10),
                     email: mailLow
                 };
                 throw errAct;
-            }
-
-            // BYPASS MAESTRO (Offline/Mock) -> Intentar convertir en usuario REAL
-            if (masterAdmins.includes(mailLow) && password === 'Alfra2026!') {
-                try {
-                    console.log("Intentando crear cuenta real para admin maestro...");
-                    const cred = await createUserWithEmailAndPassword(auth, mailLow, password);
-                    const uid = cred.user.uid;
-                    
-                    // Crear documento en /usuarios
-                    await setDoc(doc(db, 'usuarios', uid), {
-                        uid,
-                        email: mailLow,
-                        role: 'Administrador',
-                        createdAt: new Date().toISOString(),
-                    });
-                    
-                    setCurrentUser(cred.user);
-                    setUserRole('Administrador');
-                    localStorage.removeItem('mockRole');
-                    return cred;
-                } catch (createError) {
-                    console.warn("No se pudo crear cuenta real (posiblemente ya existe), usando fallback mock:", createError);
-                    
-                    const mockUid = `master-${mailLow.split('@')[0]}`;
-                    const fakeUser = { uid: mockUid, email: mailLow };
-                    setCurrentUser(fakeUser);
-                    setUserRole('Administrador');
-                    localStorage.setItem('mockRole', 'Administrador');
-                    
-                    const isNative = Capacitor.isNativePlatform();
-                    if (isNative) {
-                        registerPushNotifications(mockUid);
-                    }
-                    
-                    return { user: fakeUser };
-                }
             }
             console.error("Login error:", error);
             throw error;

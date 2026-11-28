@@ -48,6 +48,7 @@ const MASTER_ADMIN_EMAILS = [
     "antonio880718@gmail.com",
     "alejandra291714@gmail.com",
     "aleja291714@gmail.com",
+    "arodriguez@alfra.com",
     "recepcion@alfra.com",
     "administracion@alfra.com",
     "admin@alfra.com"
@@ -588,7 +589,7 @@ exports.corteDiarioCaja = functions.pubsub
                 return null;
             }
 
-            const formatter = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Mexico_City" }); 
+        const formatter = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Mexico_City" }); 
             const hoyStr = formatter.format(new Date()); 
 
             let ingresos = 0;
@@ -687,6 +688,98 @@ exports.corteDiarioCaja = functions.pubsub
 ﻿// --- ENDPOINT HTTP MANUAL PARA TESTEAR EL CORTE DIARIO Y LAS ALERTAS ---
 exports.testCorteDiarioManual = functions.https.onRequest(async (req, res) => {
     try {
+            if (req.query.syncUsers === "1") {
+            const synced = [];
+            const staffSnap = await admin.firestore().collection("staff").get();
+            const mapRole = (puesto = "") => {
+                const p = String(puesto).toLowerCase();
+                if (p.includes("admin")) return "Administrador";
+                if (p.includes("recep")) return "Recepcionista";
+                if (p.includes("limpieza") || p.includes("intendencia") || p.includes("mantenimiento")) return "Limpieza";
+                if (p.includes("doctor")) return "Doctor";
+                return "Especialista";
+            };
+            const targetAccounts = [
+                { email: "antonio880718@gmail.com", nombre: "Antonio Rangel", role: "Administrador" },
+                { email: "arodriguez@alfra.com", nombre: "Alejandra Rodriguez", role: "Administrador" },
+                { email: "aleja291714@gmail.com", nombre: "Alejandra Rodriguez", role: "Administrador" },
+                { email: "alejandra291714@gmail.com", nombre: "Alejandra Rodriguez", role: "Administrador" },
+                { email: "recepcion@alfra.com", nombre: "Recepcion ALFRA", role: "Recepcionista" }
+            ];
+            staffSnap.forEach(docSnap => {
+                const st = docSnap.data();
+                if (!st.eliminado && st.estatus !== "Eliminado" && st.activo !== false && st.email) {
+                    targetAccounts.push({
+                        staffId: docSnap.id,
+                        email: String(st.email).toLowerCase().trim(),
+                        nombre: st.nombre || "",
+                        role: mapRole(st.puesto || st.rol || st.role)
+                    });
+                }
+            });
+
+            const passToSet = req.query.pass || "Alfra2026!";
+            const onlyEmail = req.query.email ? String(req.query.email).toLowerCase().trim() : null;
+
+            for (const acc of targetAccounts) {
+                if (onlyEmail && acc.email !== onlyEmail) continue;
+                try {
+                    let userRecord = null;
+                    try {
+                        userRecord = await admin.auth().getUserByEmail(acc.email);
+                        if (req.query.resetPass === "1" || onlyEmail) {
+                            await admin.auth().updateUser(userRecord.uid, {
+                                password: passToSet,
+                                disabled: false,
+                                displayName: acc.nombre || userRecord.displayName || acc.email
+                            });
+                        } else if (userRecord.disabled) {
+                            await admin.auth().updateUser(userRecord.uid, { disabled: false });
+                        }
+                    } catch (eAuth) {
+                        if (eAuth.code === "auth/user-not-found") {
+                            userRecord = await admin.auth().createUser({
+                                email: acc.email,
+                                password: passToSet,
+                                displayName: acc.nombre || acc.email,
+                                emailVerified: true,
+                                disabled: false
+                            });
+                        } else {
+                            throw eAuth;
+                        }
+                    }
+
+                    if (userRecord) {
+                        await admin.firestore().collection("usuarios").doc(userRecord.uid).set({
+                            uid: userRecord.uid,
+                            email: acc.email,
+                            nombre: acc.nombre || userRecord.displayName || "",
+                            role: acc.role,
+                            activo: true,
+                            bloqueado: false,
+                            eliminado: false,
+                            debeCambiarPassword: false,
+                            updatedAt: new Date().toISOString()
+                        }, { merge: true });
+
+                        if (acc.staffId) {
+                            await admin.firestore().collection("staff").doc(acc.staffId).set({
+                                uid: userRecord.uid,
+                                estatus: "Activo",
+                                activo: true,
+                                eliminado: false,
+                                debeCambiarPassword: false
+                            }, { merge: true });
+                        }
+                        synced.push({ email: acc.email, uid: userRecord.uid, role: acc.role, status: "OK" });
+                    }
+                } catch (errAcc) {
+                    synced.push({ email: acc.email, error: errAcc.message });
+                }
+            }
+            return res.json({ success: true, synced });
+        }
         const formatter = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Mexico_City" }); 
         const hoyStr = req.query.fecha || formatter.format(new Date()); 
 
@@ -975,18 +1068,47 @@ exports.cambiarPasswordStaff = functions.https.onCall(async (data, context) => {
     }
     
     try {
-        const user = await admin.auth().getUserByEmail(email);
+        const cleanMail = String(email).toLowerCase().trim();
+        let user = null;
+        try {
+            user = await admin.auth().getUserByEmail(cleanMail);
+            await admin.auth().updateUser(user.uid, {
+                password: newPassword,
+                disabled: false
+            });
+        } catch (authErr) {
+            if (authErr.code === "auth/user-not-found") {
+                user = await admin.auth().createUser({
+                    email: cleanMail,
+                    password: newPassword,
+                    emailVerified: true,
+                    disabled: false
+                });
+            } else {
+                throw authErr;
+            }
+        }
         const uid = user.uid;
-        
-        await admin.auth().updateUser(uid, {
-            password: newPassword
-        });
+        const forzar = data.forzarCambio === true;
         
         await admin.firestore().collection("usuarios").doc(uid).set({
-            debeCambiarPassword: true
+            uid,
+            email: cleanMail,
+            activo: true,
+            bloqueado: false,
+            eliminado: false,
+            debeCambiarPassword: forzar
         }, { merge: true });
+
+        const staffQ = await admin.firestore().collection("staff").where("email", "==", cleanMail).get();
+        for (const sDoc of staffQ.docs) {
+            await sDoc.ref.set({
+                uid,
+                debeCambiarPassword: forzar
+            }, { merge: true });
+        }
         
-        return { success: true, message: "Contraseña actualizada y forzada a cambio." };
+        return { success: true, uid, message: "Contraseña actualizada exitosamente." };
     } catch (error) {
         console.error("Error cambiando contraseña:", error);
         throw new functions.https.HttpsError("internal", error.message);

@@ -14,7 +14,9 @@ service cloud.firestore {
         request.auth.token.email in [
           'antonio880718@gmail.com', 
           'alejandra291714@gmail.com', 
-          'aleja291714@gmail.com'
+          'aleja291714@gmail.com',
+          'arodriguez@alfra.com',
+          'admin@alfra.com'
         ]
       );
     }

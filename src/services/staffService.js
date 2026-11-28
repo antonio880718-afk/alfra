@@ -706,7 +706,7 @@ export const restablecerPasswordStaff = async (staffId, email, genericPassword =
     if (staffId) {
         try {
             await updateDoc(doc(db, 'staff', staffId), {
-                debeCambiarPassword: true,
+                debeCambiarPassword: false,
                 passwordTemporal: genericPassword,
                 fechaResetPassword: ahoraIso,
                 updatedAt: ahoraIso
@@ -722,7 +722,7 @@ export const restablecerPasswordStaff = async (staffId, email, genericPassword =
         const snapUsers = await getDocs(qUsers);
         for (const uDoc of snapUsers.docs) {
             await updateDoc(uDoc.ref, {
-                debeCambiarPassword: true,
+                debeCambiarPassword: false,
                 passwordTemporal: genericPassword,
                 fechaResetPassword: ahoraIso,
                 updatedAt: ahoraIso

@@ -1197,10 +1197,12 @@ export const sincronizarDirectorioTelefonos = async (pacientes = []) => {
         for (const p of pacientes) {
             const rawTel = p.telefono || p.celular || '';
             const clean = String(rawTel).replace(/\D/g, '');
-            if (clean && clean.length >= 7) {
-                const ref = doc(db, 'directorio_pacientes', clean);
+            const last10 = clean.slice(-10);
+            const keys = Array.from(new Set([clean, last10])).filter(k => k && k.length >= 7);
+            for (const keyTel of keys) {
+                const ref = doc(db, 'directorio_pacientes', keyTel);
                 batch.set(ref, {
-                    telefono: clean,
+                    telefono: keyTel,
                     nombre: p.nombre || '',
                     email: p.email || p.correo || '',
                     pacienteId: p.id,
@@ -1208,6 +1210,8 @@ export const sincronizarDirectorioTelefonos = async (pacientes = []) => {
                     updatedAt: new Date().toISOString()
                 }, { merge: true });
                 count++;
+            }
+            if (false) {
                 if (count >= BATCH_LIMIT) {
                     await batch.commit();
                     batch = writeBatch(db);

@@ -445,13 +445,20 @@ const ForcePasswordChangeGuard = ({ children }) => {
             </button>
           </form>
 
-          <div className="mt-5 text-center border-t border-slate-100 pt-3">
+          <div className="mt-5 flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-slate-100 pt-3">
+            <button
+              type="button"
+              onClick={() => setDebeCambiarPassword(false)}
+              className="text-xs text-turquesa hover:underline font-bold transition-colors cursor-pointer"
+            >
+              Continuar con contrase?a actual ?
+            </button>
             <button
               type="button"
               onClick={logout}
-              className="text-xs text-slate-400 hover:text-rose-600 font-bold transition-colors inline-flex items-center gap-1"
+              className="text-xs text-slate-400 hover:text-rose-600 font-bold transition-colors inline-flex items-center gap-1 cursor-pointer"
             >
-              <LogOut size={13} /> Cerrar Sesión
+              <LogOut size={13} /> Cerrar Sesi?n
             </button>
           </div>
         </div>
