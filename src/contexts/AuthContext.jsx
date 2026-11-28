@@ -653,6 +653,57 @@ export function AuthProvider({ children }) {
             return cred;
         } catch (error) {
             if (matchingPatientDoc && matchingPatientDoc.tienePassword === false && (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential')) {
+                if (password && String(password).length >= 6) {
+                    try {
+                        const newCred = await createUserWithEmailAndPassword(auth, mailLow, password);
+                        const newUid = newCred.user.uid;
+                        const last10 = cleanDigits.slice(-10);
+                        const pacId = matchingPatientDoc.id || matchingPatientDoc.pacienteId;
+                        const { doc: fsDoc, setDoc: fsSet, updateDoc: fsUp } = await import('firebase/firestore');
+
+                        await fsSet(fsDoc(db, 'usuarios', newUid), {
+                            uid: newUid,
+                            email: mailLow,
+                            nombre: matchingPatientDoc.nombre || '',
+                            telefono: last10 || matchingPatientDoc.telefono || '',
+                            role: 'Paciente',
+                            pacienteId: pacId || '',
+                            activo: true,
+                            bloqueado: false,
+                            eliminado: false,
+                            createdAt: new Date().toISOString()
+                        }, { merge: true });
+
+                        if (pacId) {
+                            await fsUp(fsDoc(db, 'pacientes', pacId), {
+                                uid: newUid,
+                                email: mailLow,
+                                updatedAt: new Date().toISOString()
+                            }).catch(() => {});
+                        }
+
+                        if (last10) {
+                            await fsSet(fsDoc(db, 'directorio_pacientes', last10), {
+                                tienePassword: true,
+                                uid: newUid,
+                                email: mailLow,
+                                pacienteId: pacId || '',
+                                updatedAt: new Date().toISOString()
+                            }, { merge: true });
+                        }
+
+                        setDebeCambiarPassword(false);
+                        setCurrentUser(newCred.user);
+                        setUserRole('Paciente');
+                        if (Capacitor.isNativePlatform()) {
+                            registerPushNotifications(newUid);
+                        }
+                        return newCred;
+                    } catch (actErr) {
+                        console.warn('Auto-activacion directa omitida:', actErr);
+                    }
+                }
+
                 const errAct = new Error('PACIENTE_REQUIERE_ACTIVACION');
                 errAct.code = 'PACIENTE_REQUIERE_ACTIVACION';
                 errAct.paciente = {

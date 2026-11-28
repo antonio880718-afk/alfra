@@ -487,19 +487,61 @@ Registros vinculados actualizados: ${res.totalActualizados}`);
     };
 
     const handleResetPassword = async () => {
-        if (!pacienteSeleccionado?.email) {
-            alert('El paciente no tiene un correo registrado.');
+        const rawEmail = String(formAsignacion.email || pacienteSeleccionado?.email || '').toLowerCase().trim();
+        const tel10 = String(formAsignacion.telefono || pacienteSeleccionado?.telefono || '').replace(/\D/g, '').slice(-10);
+        const targetEmail = (rawEmail && rawEmail.includes('@')) ? rawEmail : (tel10 ? `${tel10}@paciente.alfra.mx` : '');
+
+        if (!targetEmail) {
+            alert('El paciente necesita un tel?fono a 10 d?gitos o un correo electr?nico.');
             return;
         }
-        if (!window.confirm(`¿Enviar correo de restablecimiento a ${pacienteSeleccionado.email}?`)) return;
 
         setResetting(true);
         try {
-            await resetPassword(pacienteSeleccionado.email);
+            const { getFunctions, httpsCallable } = await import('firebase/functions');
+            const { doc: fsDoc, setDoc: fsSet } = await import('firebase/firestore');
+            const fns = getFunctions();
+            const cambiarPasswordStaff = httpsCallable(fns, 'cambiarPasswordStaff');
+            const res = await cambiarPasswordStaff({ email: targetEmail, newPassword: 'Alfra2026!', forzarCambio: false });
+            const uid = res?.data?.uid;
+
+            if (uid && pacienteSeleccionado?.id) {
+                await fsSet(fsDoc(db, 'usuarios', uid), {
+                    uid,
+                    email: targetEmail,
+                    nombre: formAsignacion.nombre || pacienteSeleccionado.nombre || '',
+                    telefono: tel10 || '',
+                    role: 'Paciente',
+                    pacienteId: pacienteSeleccionado.id,
+                    activo: true,
+                    bloqueado: false,
+                    eliminado: false,
+                    debeCambiarPassword: false
+                }, { merge: true });
+
+                await fsSet(fsDoc(db, 'pacientes', pacienteSeleccionado.id), {
+                    uid,
+                    email: targetEmail
+                }, { merge: true });
+
+                if (tel10 && tel10.length === 10) {
+                    await fsSet(fsDoc(db, 'directorio_pacientes', tel10), {
+                        telefono: tel10,
+                        nombre: formAsignacion.nombre || pacienteSeleccionado.nombre || '',
+                        email: targetEmail,
+                        pacienteId: pacienteSeleccionado.id,
+                        tienePassword: true,
+                        uid,
+                        updatedAt: new Date().toISOString()
+                    }, { merge: true });
+                }
+            }
+
             setResetSuccess(true);
-            setTimeout(() => setResetSuccess(false), 3000);
+            alert(`?Acceso activado/restablecido con ?xito!\n\nUsuario: ${tel10 || targetEmail}\nContrase?a: Alfra2026!`);
+            setTimeout(() => setResetSuccess(false), 4000);
         } catch (err) {
-            alert('Error: ' + err.message);
+            alert('Error al restablecer clave: ' + err.message);
         } finally {
             setResetting(false);
         }
@@ -1013,29 +1055,26 @@ Registros vinculados actualizados: ${res.totalActualizados}`);
                         </div>
 
                         <div className="pt-4 border-t border-gray-100 space-y-3">
-                            <label className="text-xs font-bold text-gray-400 uppercase block">Accesos y Seguridad</label>
-                            {pacienteSeleccionado?.email ? (
-                                <div className="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-100">
-                                    <div className="flex items-center gap-2 text-xs text-gray-500">
-                                        <Mail size={14} className="text-turquesa" />
-                                        <span>{pacienteSeleccionado.email}</span>
-                                    </div>
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        icon={resetSuccess ? CheckCircle : KeyRound}
-                                        className={resetSuccess ? 'text-green-600 bg-green-50' : 'text-turquesa hover:bg-turquesa/5'}
-                                        onClick={handleResetPassword}
-                                        disabled={resetting}
-                                    >
-                                        {resetting ? 'Enviando...' : (resetSuccess ? 'Enviado' : 'Restablecer Clave')}
-                                    </Button>
+                            <label className="text-xs font-bold text-gray-400 uppercase block">Accesos y Seguridad (App Paciente)</label>
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 bg-gray-50 rounded-xl border border-gray-100">
+                                <div className="flex items-center gap-2 text-xs text-gray-600">
+                                    <KeyRound size={14} className="text-turquesa shrink-0" />
+                                    <span>
+                                        Acceso con Tel?fono <strong>{formAsignacion.telefono || pacienteSeleccionado?.telefono || 'Sin tel?fono'}</strong>
+                                        {(formAsignacion.email || pacienteSeleccionado?.email) ? ` o ${formAsignacion.email || pacienteSeleccionado?.email}` : ''}
+                                    </span>
                                 </div>
-                            ) : (
-                                <div className="p-3 bg-yellow-50 text-yellow-700 text-[10px] rounded-lg border border-yellow-100 italic">
-                                    Paciente sin correo electrónico. No se pueden gestionar accesos.
-                                </div>
-                            )}
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    icon={resetSuccess ? CheckCircle : KeyRound}
+                                    className={resetSuccess ? 'text-green-600 bg-green-50 font-bold' : 'text-turquesa bg-turquesa/10 hover:bg-turquesa/20 font-bold'}
+                                    onClick={handleResetPassword}
+                                    disabled={resetting}
+                                >
+                                    {resetting ? 'Activando...' : (resetSuccess ? '?Clave: Alfra2026!' : 'Activar / Restablecer a Alfra2026!')}
+                                </Button>
+                            </div>
                         </div>
 
                             {/* ── Lealtad ── */}
