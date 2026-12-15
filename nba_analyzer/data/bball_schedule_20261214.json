@@ -18,6 +18,17 @@
     "total_1h_points": 71,
     "spread_str": "QUC -6.5",
     "over_under": 164.5,
+    "real_odds": {
+      "moneyline_home": 3.29,
+      "moneyline_away": 1.353,
+      "spread_line": 6.5,
+      "spread_home_odds": 1.909,
+      "spread_away_odds": 1.917,
+      "ou_line": 164.5,
+      "over_odds": 1.885,
+      "under_odds": 1.935,
+      "provider": "Draft Kings"
+    },
     "venue": "William H. Pitt Center (Fairfield)",
     "home_defense": {
       "pts_for": 78.3,
@@ -611,6 +622,7 @@
     "total_1h_points": 79,
     "spread_str": "",
     "over_under": 146.5,
+    "real_odds": {},
     "venue": "Rolle Activity Center (Flagstaff)",
     "home_defense": {
       "pts_for": 74.7,
@@ -1252,6 +1264,7 @@
     "total_1h_points": 55,
     "spread_str": "",
     "over_under": 146.5,
+    "real_odds": {},
     "venue": "Mercyhurst Athletic Center (Erie)",
     "home_defense": {
       "pts_for": 68.4,
@@ -1906,6 +1919,17 @@
     "total_1h_points": 102,
     "spread_str": "CHA -1.5",
     "over_under": 211.5,
+    "real_odds": {
+      "moneyline_home": 1.885,
+      "moneyline_away": 1.952,
+      "spread_line": -1.5,
+      "spread_home_odds": 1.98,
+      "spread_away_odds": 1.84,
+      "ou_line": 211.5,
+      "over_odds": 1.893,
+      "under_odds": 1.926,
+      "provider": "Draft Kings"
+    },
     "venue": "Spectrum Center (Charlotte)",
     "home_defense": {
       "pts_for": 100.1,
@@ -2474,6 +2498,17 @@
     "total_1h_points": 104,
     "spread_str": "DET -8.5",
     "over_under": 211.5,
+    "real_odds": {
+      "moneyline_home": 1.292,
+      "moneyline_away": 3.75,
+      "spread_line": -8.5,
+      "spread_home_odds": 1.87,
+      "spread_away_odds": 1.952,
+      "ou_line": 211.5,
+      "over_odds": 1.87,
+      "under_odds": 1.952,
+      "provider": "Draft Kings"
+    },
     "venue": "Little Caesars Arena (Detroit)",
     "home_defense": {
       "pts_for": 115.4,
@@ -3046,6 +3081,17 @@
     "total_1h_points": 120,
     "spread_str": "PHI -2.5",
     "over_under": 211.5,
+    "real_odds": {
+      "moneyline_home": 2.09,
+      "moneyline_away": 1.775,
+      "spread_line": 2.5,
+      "spread_home_odds": 1.862,
+      "spread_away_odds": 1.962,
+      "ou_line": 211.5,
+      "over_odds": 1.935,
+      "under_odds": 1.885,
+      "provider": "Draft Kings"
+    },
     "venue": "Kia Center (Orlando)",
     "home_defense": {
       "pts_for": 109.4,
@@ -3645,6 +3691,17 @@
     "total_1h_points": 67,
     "spread_str": "TOW -1.5",
     "over_under": 138.5,
+    "real_odds": {
+      "moneyline_home": 1.99,
+      "moneyline_away": 1.84,
+      "spread_line": 1.5,
+      "spread_home_odds": 1.82,
+      "spread_away_odds": 2.01,
+      "ou_line": 138.5,
+      "over_odds": 1.909,
+      "under_odds": 1.909,
+      "provider": "Draft Kings"
+    },
     "venue": "Burr Gymnasium (Washington)",
     "home_defense": {
       "pts_for": 71.8,
@@ -4199,6 +4256,17 @@
     "total_1h_points": 67,
     "spread_str": "UTM -9.5",
     "over_under": 131.5,
+    "real_odds": {
+      "moneyline_home": 1.213,
+      "moneyline_away": 4.65,
+      "spread_line": -9.5,
+      "spread_home_odds": 1.926,
+      "spread_away_odds": 1.893,
+      "ou_line": 131.5,
+      "over_odds": 1.885,
+      "under_odds": 1.935,
+      "provider": "Draft Kings"
+    },
     "venue": "Kathleen and Tom Elam Center (Martin)",
     "home_defense": {
       "pts_for": 84.2,
@@ -4740,6 +4808,17 @@
     "total_1h_points": 60,
     "spread_str": "CIN -29.5",
     "over_under": 147.5,
+    "real_odds": {
+      "moneyline_home": 1.106,
+      "moneyline_away": 7.7,
+      "spread_line": -29.5,
+      "spread_home_odds": 1.909,
+      "spread_away_odds": 1.909,
+      "ou_line": 147.5,
+      "over_odds": 1.926,
+      "under_odds": 1.893,
+      "provider": "Draft Kings"
+    },
     "venue": "Fifth Third Arena (OH) (Cincinnati)",
     "home_defense": {
       "pts_for": 81.5,
@@ -5307,6 +5386,17 @@
     "total_1h_points": 118,
     "spread_str": "BOS -7.5",
     "over_under": 211.5,
+    "real_odds": {
+      "moneyline_home": 1.361,
+      "moneyline_away": 3.26,
+      "spread_line": -7.5,
+      "spread_home_odds": 1.893,
+      "spread_away_odds": 1.926,
+      "ou_line": 211.5,
+      "over_odds": 1.877,
+      "under_odds": 1.943,
+      "provider": "Draft Kings"
+    },
     "venue": "TD Garden (Boston)",
     "home_defense": {
       "pts_for": 113.9,
@@ -5940,6 +6030,17 @@
     "total_1h_points": 74,
     "spread_str": "BEL -1.5",
     "over_under": 152.5,
+    "real_odds": {
+      "moneyline_home": 1.893,
+      "moneyline_away": 1.926,
+      "spread_line": -1.5,
+      "spread_home_odds": 2.08,
+      "spread_away_odds": 1.769,
+      "ou_line": 152.5,
+      "over_odds": 1.909,
+      "under_odds": 1.909,
+      "provider": "Draft Kings"
+    },
     "venue": "Curb Event Center Arena (Nashville)",
     "home_defense": {
       "pts_for": 71.8,
@@ -6481,6 +6582,7 @@
     "total_1h_points": 77,
     "spread_str": "",
     "over_under": 146.5,
+    "real_odds": {},
     "venue": "Charles Koch Arena (Wichita)",
     "home_defense": {
       "pts_for": 86.9,
@@ -7122,6 +7224,17 @@
     "total_1h_points": 131,
     "spread_str": "MIA -8.5",
     "over_under": 234.5,
+    "real_odds": {
+      "moneyline_home": 3.79,
+      "moneyline_away": 1.287,
+      "spread_line": 8.5,
+      "spread_home_odds": 1.935,
+      "spread_away_odds": 1.893,
+      "ou_line": 234.5,
+      "over_odds": 1.935,
+      "under_odds": 1.885,
+      "provider": "Draft Kings"
+    },
     "venue": "United Center (Chicago)",
     "home_defense": {
       "pts_for": 116.2,
@@ -7741,6 +7854,17 @@
     "total_1h_points": 100,
     "spread_str": "DAL -7.5",
     "over_under": 232.5,
+    "real_odds": {
+      "moneyline_home": 1.328,
+      "moneyline_away": 3.47,
+      "spread_line": -7.5,
+      "spread_home_odds": 1.909,
+      "spread_away_odds": 1.909,
+      "ou_line": 232.5,
+      "over_odds": 1.935,
+      "under_odds": 1.885,
+      "provider": "Draft Kings"
+    },
     "venue": "American Airlines Center (Dallas)",
     "home_defense": {
       "pts_for": 112.3,
@@ -7761,10 +7885,11 @@
     "out_players": [
       "Sergio de Larrea",
       "Dereck Lively II",
+      "Jaime Jaquez Jr.",
       "Myles Turner"
     ],
     "home_out_ppg": 0.0,
-    "away_out_ppg": 0.0,
+    "away_out_ppg": 14.8,
     "stars": [
       {
         "name": "Cooper Flagg",
@@ -7949,30 +8074,30 @@
         "role": "Titular ESPN (25 PJ, 32m | L5: 21.2 PPG)"
       },
       {
-        "name": "Jaime Jaquez Jr.",
+        "name": "Brayden Burries",
         "team": "Milwaukee Bucks",
-        "pos": "F",
-        "jersey": "24",
-        "gp": 24,
-        "min": 27.7,
-        "pts": 14.8,
-        "reb": 5.0,
-        "ast": 3.0,
-        "stl": 0.6,
+        "pos": "G",
+        "jersey": "0",
+        "gp": 27,
+        "min": 23.5,
+        "pts": 12.0,
+        "reb": 5.6,
+        "ast": 2.7,
+        "stl": 1.0,
         "blk": 0.1,
-        "threes": 1.3,
-        "pra": 22.8,
-        "l5_pts": 14.8,
-        "l5_reb": 5.0,
-        "l5_ast": 3.0,
-        "l5_threes": 1.3,
+        "threes": 1.1,
+        "pra": 20.3,
+        "l5_pts": 12.0,
+        "l5_reb": 5.6,
+        "l5_ast": 2.7,
+        "l5_threes": 1.1,
         "pts_std": 4.8,
-        "reb_std": 2.0,
+        "reb_std": 2.016,
         "ast_std": 1.7,
-        "threes_std": 1.464581851587681,
+        "threes_std": 1.347219358530748,
         "pra_std": 6.5,
-        "stocks_std": 0.85,
-        "role": "Titular ESPN (24 PJ, 28m | L5: 14.8 PPG)"
+        "stocks_std": 1.045,
+        "role": "Titular ESPN (27 PJ, 24m | L5: 12.0 PPG)"
       }
     ],
     "boxscore_athletes": {
@@ -8309,6 +8434,17 @@
     "total_1h_points": 130,
     "spread_str": "MEM -1.5",
     "over_under": 223.5,
+    "real_odds": {
+      "moneyline_home": 1.862,
+      "moneyline_away": 1.98,
+      "spread_line": -1.5,
+      "spread_home_odds": 1.943,
+      "spread_away_odds": 1.87,
+      "ou_line": 223.5,
+      "over_odds": 1.885,
+      "under_odds": 1.935,
+      "provider": "Draft Kings"
+    },
     "venue": "FedExForum (Memphis)",
     "home_defense": {
       "pts_for": 122.1,
@@ -8906,6 +9042,7 @@
     "total_1h_points": 65,
     "spread_str": "",
     "over_under": 146.5,
+    "real_odds": {},
     "venue": "Reed Green Coliseum (Hattiesburg)",
     "home_defense": {
       "pts_for": 77.5,
@@ -9495,6 +9632,7 @@
     "total_1h_points": 74,
     "spread_str": "",
     "over_under": 146.5,
+    "real_odds": {},
     "venue": "First Bank & Trust Arena (Brookings)",
     "home_defense": {
       "pts_for": 81.6,
@@ -10136,6 +10274,17 @@
     "total_1h_points": 111,
     "spread_str": "HOU -1.5",
     "over_under": 214.5,
+    "real_odds": {
+      "moneyline_home": 1.87,
+      "moneyline_away": 1.98,
+      "spread_line": -1.5,
+      "spread_home_odds": 1.952,
+      "spread_away_odds": 1.87,
+      "ou_line": 214.5,
+      "over_odds": 1.885,
+      "under_odds": 1.935,
+      "provider": "Draft Kings"
+    },
     "venue": "Toyota Center (Houston) (Houston)",
     "home_defense": {
       "pts_for": 117.9,
@@ -10754,6 +10903,17 @@
     "total_1h_points": 76,
     "spread_str": "WYO -22.5",
     "over_under": 162.5,
+    "real_odds": {
+      "moneyline_home": 1.026,
+      "moneyline_away": 19.6,
+      "spread_line": -22.5,
+      "spread_home_odds": 1.926,
+      "spread_away_odds": 1.893,
+      "ou_line": 162.5,
+      "over_odds": 1.926,
+      "under_odds": 1.893,
+      "provider": "Draft Kings"
+    },
     "venue": "Arena-Auditorium (Laramie)",
     "home_defense": {
       "pts_for": 81.7,
@@ -11321,6 +11481,17 @@
     "total_1h_points": 122,
     "spread_str": "PHX -1.5",
     "over_under": 222.5,
+    "real_odds": {
+      "moneyline_home": 1.877,
+      "moneyline_away": 1.962,
+      "spread_line": -1.5,
+      "spread_home_odds": 1.926,
+      "spread_away_odds": 1.893,
+      "ou_line": 222.5,
+      "over_odds": 1.926,
+      "under_odds": 1.893,
+      "provider": "Draft Kings"
+    },
     "venue": "Mortgage Matchup Center (Phoenix)",
     "home_defense": {
       "pts_for": 114.1,
@@ -11893,6 +12064,17 @@
     "total_1h_points": 103,
     "spread_str": "MIN -5.5",
     "over_under": 228.5,
+    "real_odds": {
+      "moneyline_home": 2.7,
+      "moneyline_away": 1.49,
+      "spread_line": 5.5,
+      "spread_home_odds": 1.917,
+      "spread_away_odds": 1.909,
+      "ou_line": 228.5,
+      "over_odds": 1.893,
+      "under_odds": 1.926,
+      "provider": "Draft Kings"
+    },
     "venue": "Delta Center (Salt Lake City)",
     "home_defense": {
       "pts_for": 108.8,
@@ -12489,6 +12671,17 @@
     "total_1h_points": 67,
     "spread_str": "UTU -2.5",
     "over_under": 148.5,
+    "real_odds": {
+      "moneyline_home": 1.714,
+      "moneyline_away": 2.16,
+      "spread_line": -2.5,
+      "spread_home_odds": 1.98,
+      "spread_away_odds": 1.84,
+      "ou_line": 148.5,
+      "over_odds": 1.926,
+      "under_odds": 1.901,
+      "provider": "Draft Kings"
+    },
     "venue": "Burns Arena (St. George)",
     "home_defense": {
       "pts_for": 83.8,
@@ -13030,6 +13223,17 @@
     "total_1h_points": 98,
     "spread_str": "SCU -2.5",
     "over_under": 150.5,
+    "real_odds": {
+      "moneyline_home": 2.28,
+      "moneyline_away": 1.645,
+      "spread_line": 2.5,
+      "spread_home_odds": 1.971,
+      "spread_away_odds": 1.847,
+      "ou_line": 150.5,
+      "over_odds": 1.909,
+      "under_odds": 1.909,
+      "provider": "Draft Kings"
+    },
     "venue": "Lee's Family Forum (Henderson)",
     "home_defense": {
       "pts_for": 83.3,
@@ -13597,6 +13801,17 @@
     "total_1h_points": 59,
     "spread_str": "UCD -2.5",
     "over_under": 144.5,
+    "real_odds": {
+      "moneyline_home": 1.671,
+      "moneyline_away": 2.24,
+      "spread_line": -2.5,
+      "spread_home_odds": 1.926,
+      "spread_away_odds": 1.893,
+      "ou_line": 144.5,
+      "over_odds": 1.952,
+      "under_odds": 1.87,
+      "provider": "Draft Kings"
+    },
     "venue": "University Credit Union Center (Davis)",
     "home_defense": {
       "pts_for": 72.9,
@@ -14151,6 +14366,17 @@
     "total_1h_points": 112,
     "spread_str": "LAL -7.5",
     "over_under": 225.5,
+    "real_odds": {
+      "moneyline_home": 1.332,
+      "moneyline_away": 3.45,
+      "spread_line": -7.5,
+      "spread_home_odds": 1.909,
+      "spread_away_odds": 1.909,
+      "ou_line": 225.5,
+      "over_odds": 1.87,
+      "under_odds": 1.943,
+      "provider": "Draft Kings"
+    },
     "venue": "crypto.com Arena (Los Angeles)",
     "home_defense": {
       "pts_for": 120.9,
@@ -14744,6 +14970,17 @@
     "total_1h_points": 73,
     "spread_str": "ASU -1.5",
     "over_under": 157.5,
+    "real_odds": {
+      "moneyline_home": 1.962,
+      "moneyline_away": 1.862,
+      "spread_line": 1.5,
+      "spread_home_odds": 1.855,
+      "spread_away_odds": 1.971,
+      "ou_line": 157.5,
+      "over_odds": 1.901,
+      "under_odds": 1.917,
+      "provider": "Draft Kings"
+    },
     "venue": "Gill Coliseum (Corvallis)",
     "home_defense": {
       "pts_for": 92.0,
@@ -15259,6 +15496,17 @@
     "total_1h_points": 86,
     "spread_str": "STAN -21.5",
     "over_under": 145.5,
+    "real_odds": {
+      "moneyline_home": 1.022,
+      "moneyline_away": 21.0,
+      "spread_line": -21.5,
+      "spread_home_odds": 1.893,
+      "spread_away_odds": 1.926,
+      "ou_line": 145.5,
+      "over_odds": 1.952,
+      "under_odds": 1.862,
+      "provider": "Draft Kings"
+    },
     "venue": "Maples Pavilion (Stanford)",
     "home_defense": {
       "pts_for": 74.4,

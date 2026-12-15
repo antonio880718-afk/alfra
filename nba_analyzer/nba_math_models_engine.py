@@ -13,12 +13,14 @@ _ROOT_LE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _ROOT_LE not in sys.path:
     sys.path.insert(0, _ROOT_LE)
 try:
-    from learning_engine import apply_learned_calibration, get_market_status
+    from learning_engine import apply_learned_calibration, get_market_status, apply_feature_model
 except Exception:
     def apply_learned_calibration(sport, mk, p):
         return p
     def get_market_status(sport, mk):
         return {"enabled": True, "weight": 1.0, "n": 0, "brier_cal": None, "real_odds_roi": None}
+    def apply_feature_model(sport, mk, p, feats=None):
+        return None
 
 
 def poisson_prob_over(lam: float, k: float) -> float:
@@ -722,7 +724,25 @@ def compute_full_nba_game_data_engineering(game: dict) -> dict:
             ))
     categories.append(cat_def)
 
+    game_feats = {
+        "spread_abs": round(abs(home_spread) / 12.0, 3),
+        "ou_dev": round((ou_line - (226.5 if is_nba else 145.5)) / 15.0, 3),
+        "any_b2b": 1.0 if (home_b2b or away_b2b) else 0.0,
+        "out_ppg_norm": round((home_out_ppg + away_out_ppg) / 30.0, 3),
+    }
     for c in categories:
+        for opt in c["options"]:
+            raw_p = float(opt.get("raw_prob_num", opt.get("prob_num", 50.0))) / 100.0
+            p_ml = apply_feature_model("nba", opt.get("stat_type", ""), raw_p, game_feats)
+            if p_ml is not None:
+                p_ml = max(0.50, min(0.96, float(p_ml)))
+                odd_ml = round(min(2.60, max(1.08, (1.0 / p_ml) * 0.955)), 2)
+                opt["prob_num"] = round(p_ml * 100.0, 1)
+                opt["odds_num"] = odd_ml
+                opt["odds"] = f"@{odd_ml:.2f}"
+                opt["fair_odds"] = f"@{round(1.0 / p_ml, 2):.2f}"
+                opt["ev"] = f"{(p_ml * odd_ml - 1.0) * 100.0:+.1f}% (Ref.)"
+                opt["ml_active"] = True
         c["options"].sort(key=lambda x: (x["prob_num"], x["odds_num"]), reverse=True)
 
     team_cats = {"Puntos Totales", "Moneyline", "Hándicap / Spread", "Total por Equipo", "1ra Mitad"}
@@ -744,5 +764,6 @@ def compute_full_nba_game_data_engineering(game: dict) -> dict:
         "best_pick": best_pick,
         "variables": top_4_vars,
         "categories": categories,
+        "features": game_feats,
         "total_options": len(all_flat),
     }

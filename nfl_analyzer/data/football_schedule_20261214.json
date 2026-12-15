@@ -19,6 +19,24 @@
     "spread_str": "JAX -6",
     "over_under": 36.5,
     "is_dome": false,
+    "weather": {
+      "is_dome": false,
+      "wind_kph": 0.0,
+      "precip_prob": 0.0,
+      "temp_c": 20.0,
+      "available": false
+    },
+    "real_odds": {
+      "moneyline_home": 1.364,
+      "moneyline_away": 3.25,
+      "spread_line": -6.0,
+      "spread_home_odds": 1.877,
+      "spread_away_odds": 1.952,
+      "ou_line": 36.5,
+      "over_odds": 1.855,
+      "under_odds": 1.971,
+      "provider": "Draft Kings"
+    },
     "venue": "EverBank Stadium",
     "home_defense": {
       "pts_for": 29.9,

@@ -17,7 +17,16 @@
     "away_1h_score": null,
     "total_1h_points": null,
     "spread_str": "DUKE -31.5",
-    "over_under": 149.5,
+    "over_under": 150.5,
+    "real_odds": {
+      "spread_line": -31.5,
+      "spread_home_odds": 1.952,
+      "spread_away_odds": 1.87,
+      "ou_line": 150.5,
+      "over_odds": 1.901,
+      "under_odds": 1.926,
+      "provider": "Draft Kings"
+    },
     "venue": "Cameron Indoor Stadium (Durham)",
     "home_defense": {
       "pts_for": 81.9,
@@ -139,6 +148,15 @@
     "total_1h_points": null,
     "spread_str": "CONN -42.5",
     "over_under": 138.5,
+    "real_odds": {
+      "spread_line": -42.5,
+      "spread_home_odds": 1.952,
+      "spread_away_odds": 1.862,
+      "ou_line": 138.5,
+      "over_odds": 1.917,
+      "under_odds": 1.901,
+      "provider": "Draft Kings"
+    },
     "venue": "PeoplesBank Arena (Hartford)",
     "home_defense": {
       "pts_for": 82.1,
@@ -274,6 +292,17 @@
     "total_1h_points": null,
     "spread_str": "MISS -27.5",
     "over_under": 147.5,
+    "real_odds": {
+      "moneyline_home": 1.014,
+      "moneyline_away": 27.0,
+      "spread_line": -27.5,
+      "spread_home_odds": 1.926,
+      "spread_away_odds": 1.893,
+      "ou_line": 147.5,
+      "over_odds": 1.909,
+      "under_odds": 1.909,
+      "provider": "Draft Kings"
+    },
     "venue": "The Sandy and John Black Pavilion at Ole Miss (Oxford)",
     "home_defense": {
       "pts_for": 83.6,
@@ -395,6 +424,15 @@
     "total_1h_points": null,
     "spread_str": "TTU -35.5",
     "over_under": 136.5,
+    "real_odds": {
+      "spread_line": -35.5,
+      "spread_home_odds": 1.943,
+      "spread_away_odds": 1.877,
+      "ou_line": 136.5,
+      "over_odds": 1.926,
+      "under_odds": 1.893,
+      "provider": "Draft Kings"
+    },
     "venue": "United Supermarkets Arena (Lubbock)",
     "home_defense": {
       "pts_for": 75.6,
@@ -502,6 +540,17 @@
     "total_1h_points": null,
     "spread_str": "SA -5.5",
     "over_under": 223.5,
+    "real_odds": {
+      "moneyline_home": 2.83,
+      "moneyline_away": 1.455,
+      "spread_line": 5.5,
+      "spread_home_odds": 1.909,
+      "spread_away_odds": 1.909,
+      "ou_line": 223.5,
+      "over_odds": 1.926,
+      "under_odds": 1.893,
+      "provider": "Draft Kings"
+    },
     "venue": "Rocket Arena (Cleveland)",
     "home_defense": {
       "pts_for": 118.2,
@@ -759,6 +808,15 @@
     "total_1h_points": null,
     "spread_str": "BYU -34.5",
     "over_under": 171.5,
+    "real_odds": {
+      "spread_line": -34.5,
+      "spread_home_odds": 1.935,
+      "spread_away_odds": 1.885,
+      "ou_line": 171.5,
+      "over_odds": 1.952,
+      "under_odds": 1.87,
+      "provider": "Draft Kings"
+    },
     "venue": "Marriott Center (Provo)",
     "home_defense": {
       "pts_for": 89.6,
@@ -880,6 +938,17 @@
     "total_1h_points": null,
     "spread_str": "DEN -2.5",
     "over_under": 234.5,
+    "real_odds": {
+      "moneyline_home": 2.09,
+      "moneyline_away": 1.775,
+      "spread_line": 2.5,
+      "spread_home_odds": 1.862,
+      "spread_away_odds": 1.962,
+      "ou_line": 234.5,
+      "over_odds": 1.87,
+      "under_odds": 1.952,
+      "provider": "Draft Kings"
+    },
     "venue": "Moda Center (Portland)",
     "home_defense": {
       "pts_for": 117.5,

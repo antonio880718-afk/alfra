@@ -234,6 +234,48 @@ def extract_athletes_from_nfl_summary(summary_data: dict) -> dict:
     return athletes
 
 
+
+def _us_to_dec(us_v):
+    try:
+        v = float(us_v)
+        if v == 0 or abs(v) > 50000:
+            return None
+        return round(1.0 + v / 100.0, 3) if v >= 100 else (round(1.0 + 100.0 / abs(v), 3) if v <= -100 else None)
+    except Exception:
+        return None
+
+
+def _extract_real_odds_bundle(odds_arr, pc_arr):
+    src_list = pc_arr or odds_arr or []
+    out = {}
+    for p0 in src_list:
+        if not isinstance(p0, dict):
+            continue
+        ht = p0.get("homeTeamOdds") or {}
+        at = p0.get("awayTeamOdds") or {}
+        ml_h = _us_to_dec(ht.get("moneyLine"))
+        ml_a = _us_to_dec(at.get("moneyLine"))
+        if ml_h and "moneyline_home" not in out: out["moneyline_home"] = ml_h
+        if ml_a and "moneyline_away" not in out: out["moneyline_away"] = ml_a
+        if p0.get("spread") is not None and "spread_line" not in out:
+            try: out["spread_line"] = float(p0["spread"])
+            except Exception: pass
+        sh_o = _us_to_dec(ht.get("spreadOdds"))
+        sa_o = _us_to_dec(at.get("spreadOdds"))
+        if sh_o and "spread_home_odds" not in out: out["spread_home_odds"] = sh_o
+        if sa_o and "spread_away_odds" not in out: out["spread_away_odds"] = sa_o
+        if p0.get("overUnder") is not None and "ou_line" not in out:
+            try: out["ou_line"] = float(p0["overUnder"])
+            except Exception: pass
+        oo = _us_to_dec(p0.get("overOdds"))
+        uo = _us_to_dec(p0.get("underOdds"))
+        if oo and "over_odds" not in out: out["over_odds"] = oo
+        if uo and "under_odds" not in out: out["under_odds"] = uo
+        if out and "provider" not in out:
+            out["provider"] = (p0.get("provider") or {}).get("name", "ESPN PickCenter")
+    return out
+
+
 def sync_nfl_date_from_espn(date_str: str) -> list:
     all_events = []
 
@@ -303,16 +345,27 @@ def sync_nfl_date_from_espn(date_str: str) -> list:
                 pass
 
         venue_name = comp.get("venue", {}).get("fullName", "Estadio Oficial")
+        venue_city = (comp.get("venue", {}).get("address") or {}).get("city", "")
         is_dome = comp.get("venue", {}).get("indoor", False)
+        weather_info = {"is_dome": bool(is_dome), "wind_kph": 0.0, "precip_prob": 0.0, "temp_c": 20.0, "available": False}
+        try:
+            _root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            if _root_dir not in sys.path:
+                sys.path.insert(0, _root_dir)
+            from learning_engine.weather_engine import get_match_weather
+            _hr_local = int(time_cdmx.split(":")[0]) if ":" in time_cdmx else 15
+            weather_info = get_match_weather(venue_city, date_str, hour_local=_hr_local, is_dome=is_dome)
+        except Exception:
+            pass
 
         s_data = event_summaries.get(eid, {})
-        if (not spread_str or ou_val <= 0) and s_data:
-            pc_arr = s_data.get("pickcenter", []) or []
-            if pc_arr:
-                if not spread_str:
-                    spread_str = str(pc_arr[0].get("details", "") or "")
-                if ou_val <= 0 and pc_arr[0].get("overUnder"):
-                    ou_val = float(pc_arr[0]["overUnder"])
+        pc_arr = (s_data.get("pickcenter", []) or []) if s_data else []
+        if (not spread_str or ou_val <= 0) and pc_arr:
+            if not spread_str:
+                spread_str = str(pc_arr[0].get("details", "") or "")
+            if ou_val <= 0 and pc_arr[0].get("overUnder"):
+                ou_val = float(pc_arr[0]["overUnder"])
+        real_odds_bundle = _extract_real_odds_bundle(odds_arr, pc_arr)
         if ou_val <= 0:
             ou_val = 46.5 if l_key == "NFL" else 54.5
         box_athletes = extract_athletes_from_nfl_summary(s_data)
@@ -456,6 +509,8 @@ def sync_nfl_date_from_espn(date_str: str) -> list:
             "spread_str": spread_str,
             "over_under": ou_val,
             "is_dome": is_dome,
+            "weather": weather_info,
+            "real_odds": real_odds_bundle,
             "venue": venue_name,
             "home_defense": h_def,
             "away_defense": a_def,

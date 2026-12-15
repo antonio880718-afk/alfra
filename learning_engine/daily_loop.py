@@ -19,6 +19,8 @@ CDMX_TZ = timezone(timedelta(hours=-6))
 
 from .grader import grade_pending_predictions
 from .calibrator import recalibrate_all, refresh_report_live_section
+from .feature_learner import train_feature_models
+from .nba_l5_updater import update_nba_l5_rosters
 from .ledger import freeze_daily_predictions
 
 
@@ -92,6 +94,11 @@ def _sync_network_feeds(today_str: str, yesterday_str: str, tomorrow_str: str):
         print(f"[daily_loop] NFL sync note: {e}")
 
     _refresh_football_data_csvs()
+    try:
+        l5_res = update_nba_l5_rosters()
+        print(f"[daily_loop] NBA L5 rosters actualizados: {l5_res}")
+    except Exception as e:
+        print(f"[daily_loop] NBA L5 note: {e}")
 
 
 def run_daily_loop(date_str: str = None, no_network: bool = False) -> dict:
@@ -109,8 +116,10 @@ def run_daily_loop(date_str: str = None, no_network: bool = False) -> dict:
     print(f"[daily_loop] Calificación pendientes: {grade_res}")
 
     report = recalibrate_all(bootstrap_oos=True)
+    ml_res = train_feature_models()
     print(
         f"[daily_loop] Recalibración completa: {len(report.get('walkforward_summary', []))} mercados evaluados | "
+        f"ML activos: {ml_res.get('active_ml', 0)}/{ml_res.get('total_markets', 0)} | "
         f"Live frozen: {report.get('live_frozen_summary')}"
     )
 

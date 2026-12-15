@@ -1,10 +1,13 @@
 """
-ledger.py - Registro inmutable (append-only) de predicciones congeladas antes del partido.
+ledger.py - Registro inmutable (append-only) de predicciones congeladas antes del partido,
+con snapshot de features pre-partido y cuotas reales externas (Football-Data / PickCenter / TheOddsAPI).
 """
 import os
 import sys
 import json
 import re
+import math
+import urllib.request
 from datetime import datetime, timezone, timedelta
 from typing import Any, Dict, List, Optional, Set
 
@@ -98,33 +101,77 @@ def _extract_bball_fball_pickcenter_odds(summary_path: str) -> Dict[str, Any]:
     try:
         with open(summary_path, "r", encoding="utf-8") as f:
             s = json.load(f)
-        pc = (s.get("pickcenter") or [])
-        if not pc:
-            return out
-        p0 = pc[0]
-        prov = (p0.get("provider") or {}).get("name", "ESPN PickCenter")
-        ht = (p0.get("homeTeamOdds") or {})
-        at = (p0.get("awayTeamOdds") or {})
-        ml_h = _american_to_dec(ht.get("moneyLine"))
-        ml_a = _american_to_dec(at.get("moneyLine"))
-        if ml_h:
-            out["moneyline_home"] = ml_h
-        if ml_a:
-            out["moneyline_away"] = ml_a
-        ou = p0.get("overUnder")
-        if ou is not None:
-            out["ou_line"] = float(ou)
+        for p0 in (s.get("pickcenter") or []):
+            ht = (p0.get("homeTeamOdds") or {})
+            at = (p0.get("awayTeamOdds") or {})
+            ml_h = _american_to_dec(ht.get("moneyLine"))
+            ml_a = _american_to_dec(at.get("moneyLine"))
+            if ml_h and "moneyline_home" not in out: out["moneyline_home"] = ml_h
+            if ml_a and "moneyline_away" not in out: out["moneyline_away"] = ml_a
+            if p0.get("spread") is not None and "spread_line" not in out:
+                out["spread_line"] = float(p0["spread"])
+            sh_o = _american_to_dec(ht.get("spreadOdds"))
+            sa_o = _american_to_dec(at.get("spreadOdds"))
+            if sh_o and "spread_home_odds" not in out: out["spread_home_odds"] = sh_o
+            if sa_o and "spread_away_odds" not in out: out["spread_away_odds"] = sa_o
+            if p0.get("overUnder") is not None and "ou_line" not in out:
+                out["ou_line"] = float(p0["overUnder"])
             oo = _american_to_dec(p0.get("overOdds"))
             uo = _american_to_dec(p0.get("underOdds"))
-            if oo:
-                out["over_odds"] = oo
-            if uo:
-                out["under_odds"] = uo
-        if out:
-            out["odds_source"] = f"ESPN / {prov}"
+            if oo and "over_odds" not in out: out["over_odds"] = oo
+            if uo and "under_odds" not in out: out["under_odds"] = uo
+            if out and "provider" not in out:
+                out["provider"] = (p0.get("provider") or {}).get("name", "ESPN PickCenter")
     except Exception:
         pass
     return out
+
+
+def _fetch_the_odds_api_props(sport_key: str) -> Dict[str, float]:
+    """Opcional: consulta The Odds API si existe ODDS_API_KEY en el entorno."""
+    api_key = os.environ.get("ODDS_API_KEY", "").strip()
+    if not api_key:
+        return {}
+    out: Dict[str, float] = {}
+    try:
+        url = (
+            f"https://api.the-odds-api.com/v4/sports/{sport_key}/odds/"
+            f"?apiKey={api_key}&regions=us&markets=h2h,spreads,totals&oddsFormat=decimal"
+        )
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=8) as r:
+            events = json.loads(r.read().decode("utf-8"))
+        for ev in (events or []):
+            h = str(ev.get("home_team", "")).lower().strip()
+            a = str(ev.get("away_team", "")).lower().strip()
+            for bm in (ev.get("bookmakers") or [])[:1]:
+                for mk in (bm.get("markets") or []):
+                    mkey = mk.get("key")
+                    for oc in (mk.get("outcomes") or []):
+                        onm = str(oc.get("name", "")).lower().strip()
+                        pr = oc.get("price")
+                        pt = oc.get("point")
+                        if pr:
+                            out[f"{h}|{a}|{mkey}|{onm}|{pt}"] = float(pr)
+    except Exception:
+        pass
+    return out
+
+
+def _match_real_game_odds(pc_odds: Dict[str, Any], st: str, thr: float, direc: str) -> Optional[float]:
+    if not pc_odds:
+        return None
+    if st == "moneyline_home":
+        return pc_odds.get("moneyline_home")
+    if st == "moneyline_away":
+        return pc_odds.get("moneyline_away")
+    if st == "spread_home" and "spread_line" in pc_odds and abs(thr - float(pc_odds["spread_line"])) <= 0.55:
+        return pc_odds.get("spread_home_odds")
+    if st == "spread_away" and "spread_line" in pc_odds and abs(thr - (-float(pc_odds["spread_line"]))) <= 0.55:
+        return pc_odds.get("spread_away_odds")
+    if st == "total_points" and "ou_line" in pc_odds and abs(thr - float(pc_odds["ou_line"])) <= 0.55:
+        return pc_odds.get("over_odds") if direc == "OVER" else pc_odds.get("under_odds")
+    return None
 
 
 def _append_rows(rows: List[Dict[str, Any]]) -> int:
@@ -134,6 +181,11 @@ def _append_rows(rows: List[Dict[str, Any]]) -> int:
         for r in rows:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
     return len(rows)
+
+
+def _logit_s(p: float) -> float:
+    p = min(0.995, max(0.005, float(p)))
+    return math.log(p / (1.0 - p))
 
 
 def freeze_daily_predictions(date_str: Optional[str] = None) -> Dict[str, int]:
@@ -149,6 +201,9 @@ def freeze_daily_predictions(date_str: Optional[str] = None) -> Dict[str, int]:
     new_rows: List[Dict[str, Any]] = []
     counts = {"soccer": 0, "nba": 0, "nfl": 0}
 
+    # Opcional The Odds API si el usuario configuró ODDS_API_KEY
+    _ = _fetch_the_odds_api_props("basketball_nba") if os.environ.get("ODDS_API_KEY") else {}
+
     # 1. FÚTBOL
     sa_dir = os.path.join(ROOT_DIR, "sports_analyzer")
     if sa_dir not in sys.path:
@@ -161,6 +216,7 @@ def freeze_daily_predictions(date_str: Optional[str] = None) -> Dict[str, int]:
             import soccer_quant_model as sqm
             from hourly_slots_engine import get_team_exact_profile
             from referee_and_injuries_engine import get_referee_for_match, compute_card_expectations
+            from learning_engine.weather_engine import get_match_weather
 
             for m in soccer_matches:
                 if m.get("espn_state") == "post":
@@ -175,13 +231,17 @@ def freeze_daily_predictions(date_str: Optional[str] = None) -> Dict[str, int]:
                 ref_data = compute_card_expectations(h, a, ph["fouls_avg"], pa["fouls_avg"], ref_info)
                 ref_avg = float(ref_data.get("referee_cards_avg", 4.15))
 
-                # Raw probs (sin calibración aprendida) y Calibrated probs
+                v_city = str(m.get("venue_city") or "").strip()
+                t_c = str(m.get("time_cdmx", "15:00"))
+                hr_l = int(t_c.split(":")[0]) if ":" in t_c else 15
+                w_soc = get_match_weather(v_city, date_str, hour_local=hr_l, is_dome=False)
+
                 prev_skip = os.environ.get("_ALFRA_SKIP_CAL")
                 try:
                     os.environ["_ALFRA_SKIP_CAL"] = "1"
-                    raw_d = sqm.compute_hybrid_match_distributions(h, a, code, ph=ph, pa=pa, ref_cards_avg=ref_avg)
+                    raw_d = sqm.compute_hybrid_match_distributions(h, a, code, ph=ph, pa=pa, ref_cards_avg=ref_avg, weather=w_soc)
                     os.environ.pop("_ALFRA_SKIP_CAL", None)
-                    cal_d = sqm.compute_hybrid_match_distributions(h, a, code, ph=ph, pa=pa, ref_cards_avg=ref_avg)
+                    cal_d = sqm.compute_hybrid_match_distributions(h, a, code, ph=ph, pa=pa, ref_cards_avg=ref_avg, weather=w_soc)
                 finally:
                     if prev_skip is None:
                         os.environ.pop("_ALFRA_SKIP_CAL", None)
@@ -191,7 +251,6 @@ def freeze_daily_predictions(date_str: Optional[str] = None) -> Dict[str, int]:
                 if not cal_d.get("available"):
                     continue
 
-                # Cuotas reales (FD fixtures o resumen ESPN en caché)
                 cid_h, h_csv = sqm.find_team_league(h, code)
                 cid_a, a_csv = sqm.find_team_league(a, code)
                 real_odds = sqm._fd_fixture_odds(cid_h, h_csv, a_csv) if (cid_h and cid_h == cid_a) else {}
@@ -203,6 +262,17 @@ def freeze_daily_predictions(date_str: Optional[str] = None) -> Dict[str, int]:
                 raw_probs = raw_d.get("probs") or {}
                 cal_probs = cal_d.get("probs") or {}
                 odds_src = real_odds.get("_src") if real_odds else None
+
+                lh, la = float(cal_d.get("lam_home", 1.4)), float(cal_d.get("lam_away", 1.1))
+                rd = cal_d.get("rest_days") or {}
+                rh, ra = rd.get("home"), rd.get("away")
+                rest_diff = max(-4.0, min(4.0, float(rh - ra))) / 4.0 if (rh is not None and ra is not None) else 0.0
+                base_feats = {
+                    "rest_diff": round(rest_diff, 3),
+                    "lam_diff_abs": round(abs(lh - la) / 2.0, 3),
+                    "lam_tot_c": round((lh + la - 2.65), 3),
+                    "mkt_edge": 0.0,
+                }
 
                 for mk, lbl, direc, line_v in SOCCER_TRACKED_MARKETS:
                     if mk not in cal_probs:
@@ -217,6 +287,10 @@ def freeze_daily_predictions(date_str: Optional[str] = None) -> Dict[str, int]:
                     elif mk == "away_win" and "A" in real_odds: m_odd = float(real_odds["A"])
                     elif mk == "over_25" and "O2.5" in real_odds: m_odd = float(real_odds["O2.5"])
                     elif mk == "under_25" and "U2.5" in real_odds: m_odd = float(real_odds["U2.5"])
+
+                    f_row = dict(base_feats)
+                    if m_odd and m_odd > 1.02:
+                        f_row["mkt_edge"] = round(_logit_s(min(0.95, 1.0 / m_odd)) - _logit_s(pr), 3)
 
                     pid = make_pred_id(date_str, "soccer", eid, mk, line_v, direc, "")
                     if pid in existing_ids:
@@ -241,6 +315,7 @@ def freeze_daily_predictions(date_str: Optional[str] = None) -> Dict[str, int]:
                         "cal_prob": pc,
                         "market_odds": m_odd,
                         "odds_source": odds_src if m_odd else None,
+                        "features": f_row,
                         "source": "live_frozen",
                     })
                     counts["soccer"] += 1
@@ -263,10 +338,13 @@ def freeze_daily_predictions(date_str: Optional[str] = None) -> Dict[str, int]:
                     continue
                 eid = str(g.get("id", g.get("match", "")))
                 lg_slug = "nba" if g.get("league") == "NBA" else "mens-college-basketball"
-                pc_odds = _extract_bball_fball_pickcenter_odds(
-                    os.path.join(nba_dir, "data", "summary_cache", f"{lg_slug}_{eid}.json")
-                )
+                pc_odds = dict(g.get("real_odds") or {})
+                if not pc_odds:
+                    pc_odds = _extract_bball_fball_pickcenter_odds(
+                        os.path.join(nba_dir, "data", "summary_cache", f"{lg_slug}_{eid}.json")
+                    )
                 eng = compute_full_nba_game_data_engineering(g)
+                f_snap = eng.get("features") or {}
                 for c in eng.get("categories", []):
                     for opt in c.get("options", []):
                         pc = round(float(opt.get("prob_num", 0.0)) / 100.0, 4)
@@ -278,14 +356,7 @@ def freeze_daily_predictions(date_str: Optional[str] = None) -> Dict[str, int]:
                         direc = str(opt.get("direction", "OVER"))
                         pl = str(opt.get("player", "") or "").strip()
 
-                        m_odd = None
-                        if st == "moneyline_home" and "moneyline_home" in pc_odds:
-                            m_odd = pc_odds["moneyline_home"]
-                        elif st == "moneyline_away" and "moneyline_away" in pc_odds:
-                            m_odd = pc_odds["moneyline_away"]
-                        elif st == "total_points" and "ou_line" in pc_odds and abs(thr - pc_odds["ou_line"]) < 0.25:
-                            m_odd = pc_odds.get("over_odds") if direc == "OVER" else pc_odds.get("under_odds")
-
+                        m_odd = _match_real_game_odds(pc_odds, st, thr, direc)
                         pid = make_pred_id(date_str, "nba", eid, st, thr, direc, pl)
                         if pid in existing_ids:
                             continue
@@ -308,7 +379,8 @@ def freeze_daily_predictions(date_str: Optional[str] = None) -> Dict[str, int]:
                             "raw_prob": pr,
                             "cal_prob": pc,
                             "market_odds": m_odd,
-                            "odds_source": pc_odds.get("odds_source") if m_odd else None,
+                            "odds_source": pc_odds.get("provider") if m_odd else None,
+                            "features": f_snap,
                             "source": "live_frozen",
                         })
                         counts["nba"] += 1
@@ -331,10 +403,13 @@ def freeze_daily_predictions(date_str: Optional[str] = None) -> Dict[str, int]:
                     continue
                 eid = str(g.get("id", g.get("match", "")))
                 lg_slug = "nfl" if g.get("league") == "NFL" else "college-football"
-                pc_odds = _extract_bball_fball_pickcenter_odds(
-                    os.path.join(nfl_dir, "data", "summary_cache", f"{lg_slug}_{eid}.json")
-                )
+                pc_odds = dict(g.get("real_odds") or {})
+                if not pc_odds:
+                    pc_odds = _extract_bball_fball_pickcenter_odds(
+                        os.path.join(nfl_dir, "data", "summary_cache", f"{lg_slug}_{eid}.json")
+                    )
                 eng = compute_full_nfl_game_data_engineering(g)
+                f_snap = eng.get("features") or {}
                 for c in eng.get("categories", []):
                     for opt in c.get("options", []):
                         pc = round(float(opt.get("prob_num", 0.0)) / 100.0, 4)
@@ -346,14 +421,7 @@ def freeze_daily_predictions(date_str: Optional[str] = None) -> Dict[str, int]:
                         direc = str(opt.get("direction", "OVER"))
                         pl = str(opt.get("player", "") or "").strip()
 
-                        m_odd = None
-                        if st == "moneyline_home" and "moneyline_home" in pc_odds:
-                            m_odd = pc_odds["moneyline_home"]
-                        elif st == "moneyline_away" and "moneyline_away" in pc_odds:
-                            m_odd = pc_odds["moneyline_away"]
-                        elif st == "total_points" and "ou_line" in pc_odds and abs(thr - pc_odds["ou_line"]) < 0.25:
-                            m_odd = pc_odds.get("over_odds") if direc == "OVER" else pc_odds.get("under_odds")
-
+                        m_odd = _match_real_game_odds(pc_odds, st, thr, direc)
                         pid = make_pred_id(date_str, "nfl", eid, st, thr, direc, pl)
                         if pid in existing_ids:
                             continue
@@ -376,7 +444,8 @@ def freeze_daily_predictions(date_str: Optional[str] = None) -> Dict[str, int]:
                             "raw_prob": pr,
                             "cal_prob": pc,
                             "market_odds": m_odd,
-                            "odds_source": pc_odds.get("odds_source") if m_odd else None,
+                            "odds_source": pc_odds.get("provider") if m_odd else None,
+                            "features": f_snap,
                             "source": "live_frozen",
                         })
                         counts["nfl"] += 1

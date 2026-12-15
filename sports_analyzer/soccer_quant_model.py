@@ -884,7 +884,7 @@ def _market_implied_lambdas(odds: Optional[Dict[str, Any]], rho: float = -0.05) 
         return None
 
 
-def predict_csv_tier(csv_id: str, home_csv: str, away_csv: str, as_of=None, referee: str = "", odds: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+def predict_csv_tier(csv_id: str, home_csv: str, away_csv: str, as_of=None, referee: str = "", odds: Optional[Dict[str, Any]] = None, weather: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     fit = fit_league(csv_id, as_of)
     if not fit or home_csv not in fit["idx"] or away_csv not in fit["idx"]:
         return {"available": False, "reason": "Equipo sin partidos en el CSV antes de la fecha"}
@@ -1230,6 +1230,7 @@ def compute_hybrid_match_distributions(
     ph: Optional[Dict[str, Any]] = None,
     pa: Optional[Dict[str, Any]] = None,
     ref_cards_avg: float = 4.15,
+    weather: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
     Calcula las distribuciones exactas Dixon-Coles (FT, 1T, 2T) y Binomial Negativa
@@ -1358,6 +1359,13 @@ def compute_hybrid_match_distributions(
             scale = blended_c / max(0.5, tot_c)
             pred["counts"]["cards"]["home"] *= scale
             pred["counts"]["cards"]["away"] *= scale
+
+    if weather and (float(weather.get("precip_prob", 0) or 0) >= 70.0 or float(weather.get("wind_kph", 0) or 0) >= 32.0):
+        pred["lam_home"] = max(0.25, float(pred["lam_home"]) * 0.96)
+        pred["lam_away"] = max(0.20, float(pred["lam_away"]) * 0.96)
+        if "cards" in (pred.get("counts") or {}):
+            pred["counts"]["cards"]["home"] *= 1.04
+            pred["counts"]["cards"]["away"] *= 1.04
 
     pred["home"] = home_team
     pred["away"] = away_team
@@ -1574,17 +1582,32 @@ def compute_hybrid_match_distributions(
         _root_le = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         if _root_le not in sys.path:
             sys.path.insert(0, _root_le)
-        from learning_engine import apply_learned_calibration as _apply_soc_cal
+        from learning_engine import apply_learned_calibration as _apply_soc_cal, apply_feature_model as _apply_soc_ml
     except Exception:
         def _apply_soc_cal(sp, mk, v):
             return v
+        def _apply_soc_ml(sp, mk, v, f=None):
+            return None
+
+    _rd = pred.get("rest_days") or {}
+    _rh, _ra = _rd.get("home"), _rd.get("away")
+    _r_diff = max(-4.0, min(4.0, float(_rh - _ra))) / 4.0 if (_rh is not None and _ra is not None) else 0.0
+    _soc_feats = {
+        "rest_diff": _r_diff,
+        "lam_diff_abs": abs(float(pred["lam_home"]) - float(pred["lam_away"])) / 2.0,
+        "lam_tot_c": float(pred["lam_home"]) + float(pred["lam_away"]) - 2.65,
+        "mkt_edge": 0.0,
+    }
     if os.environ.get("_ALFRA_SKIP_CAL") == "1":
         pred["probs"] = dict(pred["raw_probs"])
     else:
-        pred["probs"] = {
-            k: round(min(0.96, max(0.03, float(_apply_soc_cal("soccer", k, min(0.96, max(0.03, v)))))) * 100.0, 1)
-            for k, v in probs.items()
-        }
+        _cal_probs = {}
+        for k, v in probs.items():
+            _pv = min(0.96, max(0.03, float(v)))
+            _ml_v = _apply_soc_ml("soccer", k, _pv, _soc_feats)
+            _final_v = _ml_v if _ml_v is not None else float(_apply_soc_cal("soccer", k, _pv))
+            _cal_probs[k] = round(min(0.96, max(0.03, _final_v)) * 100.0, 1)
+        pred["probs"] = _cal_probs
     pred["multigol_total"] = {
         "mg12": round(float(M[(tot >= 1) & (tot <= 2)].sum()) * 100, 1),
         "mg13": round(float(M[(tot >= 1) & (tot <= 3)].sum()) * 100, 1),

@@ -180,6 +180,48 @@ def extract_athletes_from_summary(summary_data: dict) -> dict:
     return athletes
 
 
+
+def _us_to_dec(us_v):
+    try:
+        v = float(us_v)
+        if v == 0 or abs(v) > 50000:
+            return None
+        return round(1.0 + v / 100.0, 3) if v >= 100 else (round(1.0 + 100.0 / abs(v), 3) if v <= -100 else None)
+    except Exception:
+        return None
+
+
+def _extract_real_odds_bundle(odds_arr, pc_arr):
+    src_list = pc_arr or odds_arr or []
+    out = {}
+    for p0 in src_list:
+        if not isinstance(p0, dict):
+            continue
+        ht = p0.get("homeTeamOdds") or {}
+        at = p0.get("awayTeamOdds") or {}
+        ml_h = _us_to_dec(ht.get("moneyLine"))
+        ml_a = _us_to_dec(at.get("moneyLine"))
+        if ml_h and "moneyline_home" not in out: out["moneyline_home"] = ml_h
+        if ml_a and "moneyline_away" not in out: out["moneyline_away"] = ml_a
+        if p0.get("spread") is not None and "spread_line" not in out:
+            try: out["spread_line"] = float(p0["spread"])
+            except Exception: pass
+        sh_o = _us_to_dec(ht.get("spreadOdds"))
+        sa_o = _us_to_dec(at.get("spreadOdds"))
+        if sh_o and "spread_home_odds" not in out: out["spread_home_odds"] = sh_o
+        if sa_o and "spread_away_odds" not in out: out["spread_away_odds"] = sa_o
+        if p0.get("overUnder") is not None and "ou_line" not in out:
+            try: out["ou_line"] = float(p0["overUnder"])
+            except Exception: pass
+        oo = _us_to_dec(p0.get("overOdds"))
+        uo = _us_to_dec(p0.get("underOdds"))
+        if oo and "over_odds" not in out: out["over_odds"] = oo
+        if uo and "under_odds" not in out: out["under_odds"] = uo
+        if out and "provider" not in out:
+            out["provider"] = (p0.get("provider") or {}).get("name", "ESPN PickCenter")
+    return out
+
+
 def sync_nba_date_from_espn(date_str: str) -> list:
     """Consulta la API de ESPN en vivo y sincroniza marcadores, parciales y boxscores."""
     all_events = []
@@ -278,13 +320,13 @@ def sync_nba_date_from_espn(date_str: str) -> list:
         city = comp.get("venue", {}).get("address", {}).get("city", "")
 
         s_data = event_summaries.get(eid, {})
-        if (not spread_str or ou_val <= 0) and s_data:
-            pc_arr = s_data.get("pickcenter", []) or []
-            if pc_arr:
-                if not spread_str:
-                    spread_str = str(pc_arr[0].get("details", "") or "")
-                if ou_val <= 0 and pc_arr[0].get("overUnder"):
-                    ou_val = float(pc_arr[0]["overUnder"])
+        pc_arr = (s_data.get("pickcenter", []) or []) if s_data else []
+        if (not spread_str or ou_val <= 0) and pc_arr:
+            if not spread_str:
+                spread_str = str(pc_arr[0].get("details", "") or "")
+            if ou_val <= 0 and pc_arr[0].get("overUnder"):
+                ou_val = float(pc_arr[0]["overUnder"])
+        real_odds_bundle = _extract_real_odds_bundle(odds_arr, pc_arr)
         if ou_val <= 0:
             ou_val = 228.5 if l_key == "NBA" else 146.5
         box_athletes = extract_athletes_from_summary(s_data)
@@ -411,6 +453,7 @@ def sync_nba_date_from_espn(date_str: str) -> list:
             "total_1h_points": (h_1h + a_1h) if (h_has_ls and a_has_ls and h_1h is not None and a_1h is not None) else None,
             "spread_str": spread_str,
             "over_under": ou_val,
+            "real_odds": real_odds_bundle,
             "venue": f"{venue_name} ({city})" if city else venue_name,
             "home_defense": h_def,
             "away_defense": a_def,

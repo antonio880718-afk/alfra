@@ -26,6 +26,8 @@ jobs:
           pip install --quiet -r requirements.txt
 
       - name: Run daily grade, recalibrate & freeze loop
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
         run: |
           python -m learning_engine.daily_loop
 

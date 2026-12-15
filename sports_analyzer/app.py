@@ -3111,3 +3111,21 @@ with t_learn:
                     })
                 st.dataframe(pd.DataFrame(_rec_rows), use_container_width=True, hide_index=True)
 
+            _fm_rows = _lr.get("feature_models_summary") or []
+            if _fm_rows:
+                st.markdown("#### 🤖 4. Modelo ML Multi-Variable Auto-Reentrenado (Pesos Aprendidos OOS)")
+                st.caption("Solo se activa cuando la regresión logística regularizada con contexto (descanso, spread, B2B, bajas, clima, mercado) supera en Brier Walk-Forward al modelo crudo y al Platt 1D.")
+                _ml_disp = []
+                for _fm in _fm_rows:
+                    _ws = ", ".join(f"{_wk}={_wv:+.3f}" for _wk, _wv in (_fm.get("weights") or {}).items() if abs(float(_wv)) >= 0.005)
+                    _ml_disp.append({
+                        "Deporte": str(_fm.get("sport", "")).upper(),
+                        "Mercado": _fm.get("market"),
+                        "OOS N": int(_fm.get("n_oos", 0)),
+                        "Brier Crudo": _fm.get("brier_raw"),
+                        "Brier Platt 1D": _fm.get("brier_platt"),
+                        "Brier ML": _fm.get("brier_ml"),
+                        "Estado ML": "🟢 Activo en Vivo" if _fm.get("active") else "⚪ Inactivo (Fallback Platt)",
+                        "Pesos Contextuales": _ws or "—",
+                    })
+                st.dataframe(pd.DataFrame(_ml_disp), use_container_width=True, hide_index=True)

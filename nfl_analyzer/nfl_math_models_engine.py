@@ -13,12 +13,14 @@ _ROOT_LE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _ROOT_LE not in sys.path:
     sys.path.insert(0, _ROOT_LE)
 try:
-    from learning_engine import apply_learned_calibration, get_market_status
+    from learning_engine import apply_learned_calibration, get_market_status, apply_feature_model
 except Exception:
     def apply_learned_calibration(sport, mk, p):
         return p
     def get_market_status(sport, mk):
         return {"enabled": True, "weight": 1.0, "n": 0, "brier_cal": None, "real_odds_roi": None}
+    def apply_feature_model(sport, mk, p, feats=None):
+        return None
 
 
 def poisson_prob_over(lam: float, k: float) -> float:
@@ -187,8 +189,20 @@ def compute_full_nfl_game_data_engineering(game: dict) -> dict:
     if not has_vegas_spread:
         exp_margin = ((h_pf - h_pa) - (a_pf - a_pa)) * 0.55 + 2.2
         home_spread = round(max(-14.5, min(14.5, -exp_margin)), 1)
+    weather = game.get("weather") or {}
+    wind_kph = float(weather.get("wind_kph", 0.0) or 0.0)
+    precip_prob = float(weather.get("precip_prob", 0.0) or 0.0)
+    wind_tot_adj = 0.0
+    if not is_dome:
+        if wind_kph >= 34.0:
+            wind_tot_adj = -4.2
+        elif wind_kph >= 24.0:
+            wind_tot_adj = -2.5
+        if precip_prob >= 70.0:
+            wind_tot_adj -= 1.2
+
     is_default_ou = (is_nfl and abs(ou_line - 46.5) < 0.05) or ((not is_nfl) and abs(ou_line - 54.5) < 0.05)
-    proj_total = round((0.35 * ou_line + 0.65 * def_cross_total) if (is_default_ou and not has_vegas_spread) else (0.78 * ou_line + 0.22 * def_cross_total), 1)
+    proj_total = round(((0.35 * ou_line + 0.65 * def_cross_total) if (is_default_ou and not has_vegas_spread) else (0.78 * ou_line + 0.22 * def_cross_total)) + wind_tot_adj, 1)
     exp_home = round((proj_total - home_spread) / 2.0, 1)
     exp_away = round((proj_total + home_spread) / 2.0, 1)
     match_lbl = f"{away} @ {home}"
@@ -435,8 +449,10 @@ def compute_full_nfl_game_data_engineering(game: dict) -> dict:
         # Pass Funnel & Rush Funnel + Vegas Implied Team Total + Game Script + Dome + Injuries
         pass_raw = 0.62 * (pass_yds_alw / 218.0) + 0.38 * (1.0 + (pass_rk - 16.5) * 0.0055) + (0.032 if is_dome else 0.0) + (0.035 if tm_sp >= 4.0 else 0.0)
         rush_raw = 0.62 * (rush_yds_alw / 114.0) + 0.38 * (1.0 + (rush_rk - 16.5) * 0.0065) + (0.045 if tm_sp <= -4.0 else (-0.03 if tm_sp >= 6.5 else 0.0))
-        pass_mult = max(0.82, min(1.25, pass_raw * (0.60 + 0.40 * vegas_mult) * wr_bump))
-        rush_mult = max(0.80, min(1.25, rush_raw * (0.60 + 0.40 * vegas_mult) * rb_bump))
+        w_pass = (0.86 if (not is_dome and wind_kph >= 34.0) else (0.91 if (not is_dome and wind_kph >= 24.0) else 1.0))
+        w_rush = 1.04 if (not is_dome and wind_kph >= 24.0) else 1.0
+        pass_mult = max(0.80, min(1.25, pass_raw * (0.60 + 0.40 * vegas_mult) * wr_bump * w_pass))
+        rush_mult = max(0.80, min(1.25, rush_raw * (0.60 + 0.40 * vegas_mult) * rb_bump * w_rush))
         td_mult = max(0.80, min(1.28, (pts_alw / base_tm_pts) * vegas_mult))
         return p_team, opp_tm, opp_def, pass_mult, rush_mult, td_mult
 
@@ -649,7 +665,25 @@ def compute_full_nfl_game_data_engineering(game: dict) -> dict:
             ))
     categories.append(cat_atd)
 
+    game_feats = {
+        "spread_abs": round(abs(home_spread) / 10.0, 3),
+        "ou_dev": round((ou_line - (46.5 if is_nfl else 54.5)) / 8.0, 3),
+        "is_dome": 1.0 if is_dome else 0.0,
+        "high_wind": 1.0 if (not is_dome and wind_kph >= 24.0) else 0.0,
+    }
     for c in categories:
+        for opt in c["options"]:
+            raw_p = float(opt.get("raw_prob_num", opt.get("prob_num", 50.0))) / 100.0
+            p_ml = apply_feature_model("nfl", opt.get("stat_type", ""), raw_p, game_feats)
+            if p_ml is not None:
+                p_ml = max(0.50, min(0.95, float(p_ml)))
+                odd_ml = round(min(2.85, max(1.08, (1.0 / p_ml) * 0.955)), 2)
+                opt["prob_num"] = round(p_ml * 100.0, 1)
+                opt["odds_num"] = odd_ml
+                opt["odds"] = f"@{odd_ml:.2f}"
+                opt["fair_odds"] = f"@{round(1.0 / p_ml, 2):.2f}"
+                opt["ev"] = f"{(p_ml * odd_ml - 1.0) * 100.0:+.1f}% (Ref.)"
+                opt["ml_active"] = True
         c["options"].sort(key=lambda x: (x["prob_num"], x["odds_num"]), reverse=True)
 
     team_cats = {"Puntos Totales", "Moneyline", "Hándicap / Spread", "Total por Equipo", "1ra Mitad"}
@@ -670,5 +704,6 @@ def compute_full_nfl_game_data_engineering(game: dict) -> dict:
         "best_pick": best_pick,
         "variables": top_4_vars,
         "categories": categories,
+        "features": game_feats,
         "total_options": len(all_flat),
     }

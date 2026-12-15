@@ -19,6 +19,24 @@
     "spread_str": "FRES -4",
     "over_under": 55.5,
     "is_dome": false,
+    "weather": {
+      "is_dome": false,
+      "wind_kph": 0.0,
+      "precip_prob": 0.0,
+      "temp_c": 20.0,
+      "available": false
+    },
+    "real_odds": {
+      "moneyline_home": 1.556,
+      "moneyline_away": 2.5,
+      "spread_line": -4.0,
+      "spread_home_odds": 1.909,
+      "spread_away_odds": 1.909,
+      "ou_line": 55.5,
+      "over_odds": 1.893,
+      "under_odds": 1.926,
+      "provider": "Draft Kings"
+    },
     "venue": "Hiram Bithorn Stadium",
     "home_defense": {
       "pts_for": 27.9,
