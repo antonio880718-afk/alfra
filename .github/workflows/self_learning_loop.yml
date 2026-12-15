@@ -1,0 +1,42 @@
+name: Autonomous Self-Learning Loop
+
+on:
+  schedule:
+    - cron: '0 12 * * *'
+    - cron: '0 22 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  self-learn:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install --quiet -r requirements.txt
+
+      - name: Run daily grade, recalibrate & freeze loop
+        run: |
+          python -m learning_engine.daily_loop
+
+      - name: Commit & push updated ledger, calibration and schedules
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add learning_engine/data/ sports_analyzer/data/ nba_analyzer/data/ nfl_analyzer/data/
+          if [ -n "$(git status --porcelain learning_engine/data/ sports_analyzer/data/ nba_analyzer/data/ nfl_analyzer/data/)" ]; then
+            git commit -m "chore(self-learning): daily grade, recalibrate & freeze predictions"
+            git push
+          else
+            echo "No changes in learning_engine or sports data."
+          fi

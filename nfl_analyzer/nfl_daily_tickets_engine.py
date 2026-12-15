@@ -25,6 +25,8 @@ def _score_nfl_opt(opt: dict) -> float:
     cat = str(opt.get("category", ""))
     st = str(opt.get("stat_type", ""))
     prob = float(opt.get("prob_num", 0.0))
+    if opt.get("cal_enabled") is False:
+        return -999.0
     bonus = 0.0
     if st == "wr_receptions": bonus += 11.0
     elif st == "qb_pass_tds": bonus += 10.8
@@ -33,7 +35,8 @@ def _score_nfl_opt(opt: dict) -> float:
     elif st == "spread_home": bonus += 2.6
     elif st == "moneyline_away": bonus += 5.0
     if cat in _NFL_EXCLUDED_CATS: bonus -= 20.0
-    return prob + bonus
+    w = float(opt.get("cal_weight", 1.0))
+    return (prob + bonus) * w
 
 def get_daily_nfl_parlay(date_str: str = None, league_filter: str = "ALL") -> list:
     """Retorna boleto parlay optimizado de hasta 4 selecciones +ROI."""
@@ -46,6 +49,7 @@ def get_daily_nfl_parlay(date_str: str = None, league_filter: str = "ALL") -> li
         pool = [
             o for o in all_opts
             if o.get("category") not in _NFL_EXCLUDED_CATS
+            and o.get("cal_enabled", True) is not False
             and 70.0 <= float(o.get("prob_num", 0.0)) <= 92.0
             and float(o.get("odds_num", 1.0)) >= 1.14
         ]

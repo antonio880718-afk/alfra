@@ -4,8 +4,21 @@ nfl_math_models_engine.py - Motor Cuantitativo y Modelos Matemáticos para Fútb
 Calcula EPA/Play, Números Clave (3, 7), Totales por Equipo, 1ra Mitad, Pase, TDs, Carrera,
 Recepción, Recepciones Totales, Scrimmage y Anytime TD en 11 categorías auditables.
 """
+import os
+import sys
 import math
 import re
+
+_ROOT_LE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _ROOT_LE not in sys.path:
+    sys.path.insert(0, _ROOT_LE)
+try:
+    from learning_engine import apply_learned_calibration, get_market_status
+except Exception:
+    def apply_learned_calibration(sport, mk, p):
+        return p
+    def get_market_status(sport, mk):
+        return {"enabled": True, "weight": 1.0, "n": 0, "brier_cal": None, "real_odds_roi": None}
 
 
 def poisson_prob_over(lam: float, k: float) -> float:
@@ -88,8 +101,11 @@ def _make_opt(
     player_role: str = "Titular Oficial",
     void_rule: str = "Regla VOID oficial: si el jugador no participa en snaps, liquida a @1.00.",
 ) -> dict:
-    prob = max(0.52, min(0.95, float(prob)))
-    odds_num = round(min(2.85, max(1.14, (1.0 / prob) * 1.035)), 2)
+    raw_prob = max(0.52, min(0.95, float(prob)))
+    prob = max(0.50, min(0.95, float(apply_learned_calibration("nfl", stat_type, raw_prob))))
+    cal_st = get_market_status("nfl", stat_type)
+    # Cuota de referencia realista (~4.5% vig de casa, NUNCA sobreprecio sintético)
+    odds_num = round(min(2.85, max(1.08, (1.0 / prob) * 0.955)), 2)
     fair_odds = round(1.0 / prob, 2)
     ev_val = (prob * odds_num - 1.0) * 100.0
     hits_est = max(5, min(10, round(prob * 10)))
@@ -105,17 +121,21 @@ def _make_opt(
         "buffer_pct": buffer_pct,
         "defense_matchup": defense_matchup,
         "why_selected": why_selected,
+        "raw_prob_num": round(raw_prob * 100.0, 1),
         "prob_num": round(prob * 100.0, 1),
         "odds_num": odds_num,
+        "odds_is_estimated": True,
         "odds": f"@{odds_num:.2f}",
         "fair_odds": f"@{fair_odds:.2f}",
-        "ev": f"{ev_val:+.1f}%",
+        "ev": f"{ev_val:+.1f}% (Ref.)",
         "record": f"{hits_est} de 10 ({hits_est * 10}%)",
         "player": player,
         "stat_type": stat_type,
         "threshold": threshold,
         "direction": direction,
         "void_rule": void_rule,
+        "cal_enabled": cal_st.get("enabled", True),
+        "cal_weight": cal_st.get("weight", 1.0),
     }
 
 

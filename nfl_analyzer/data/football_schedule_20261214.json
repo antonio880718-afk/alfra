@@ -38,6 +38,13 @@
       "rush_def_rank": 3,
       "style": "Real ESPN (22.0 PF / 20.2 PA)"
     },
+    "out_players": [
+      "Donte Kent"
+    ],
+    "home_wr_out": 0,
+    "away_wr_out": 0,
+    "home_rb_out": 0,
+    "away_rb_out": 0,
     "stars": [
       {
         "name": "Trevor Lawrence",

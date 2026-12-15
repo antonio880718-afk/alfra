@@ -894,14 +894,15 @@ with st.expander(f"📋 VER LOS {slots_data['total_matches']} PARTIDOS REALES DE
     if _all_day_rows:
         st.dataframe(pd.DataFrame(_all_day_rows), use_container_width=True, hide_index=True)
 
-t_slots, t_sgp, t_parlay, t_escalera, t_sniper, t_audit, t_chat = st.tabs([
+t_slots, t_sgp, t_parlay, t_escalera, t_sniper, t_audit, t_chat, t_learn = st.tabs([
     f"⏰ 1. Cartelera por Horarios ({slots_data['total_matches']} Juegos - {selected_date.strftime('%d/%m')})",
     "🎯 2. Ingeniería de Datos, Clima & 'Tú Eliges' (SGP)",
     f"🎟️ 3. Optimizador Parlays & Fijas (Apuesta $X ➔ Gana $Y)",
     f"🪜 4. Reto Escalera 3 Fases ({selected_date.strftime('%d/%m')})",
     "💎 5. Picks Sniper +EV (Mayor Certeza & Kelly)",
     f"✅ 6. Auditoría de Aciertos & Fallos ({selected_date.strftime('%d/%m')})",
-    "💬 7. Asistente IA en Vivo (Órdenes desde Celular)"
+    "💬 7. Asistente IA en Vivo (Órdenes desde Celular)",
+    "🧠 8. Autoaprendizaje & Balance Real"
 ])
 
 with t_slots:
@@ -3019,3 +3020,94 @@ with t_chat:
         with st.chat_message("assistant"):
             st.markdown(response)
         st.rerun()
+
+with t_learn:
+    st.markdown("### 🧠 Motor Autónomo de Autoaprendizaje y Balance Real (Fútbol • NBA/NCAAB • NFL/NCAAF)")
+    st.info(
+        "Regla de honestidad cuantitativa: **1)** Las predicciones de cada día se congelan de forma inmutable antes del inicio del partido "
+        "y se califican automáticamente tras finalizar; **2)** El ROI monetario solo se reporta donde existen cuotas reales de casas de apuestas "
+        "(Football-Data / ESPN PickCenter); los mercados sin cuota real externa muestran **'Sin cuota real'** en lugar de simular cuotas."
+    )
+
+    _le_root = os.path.dirname(_app_dir)
+    _report_path = os.path.join(_le_root, "learning_engine", "data", "learning_report.json")
+    if not os.path.exists(_report_path):
+        st.warning("Aún no se ha ejecutado el primer ciclo de autoaprendizaje (`learning_report.json` pendiente).")
+    else:
+        try:
+            with open(_report_path, "r", encoding="utf-8") as _rf:
+                _lr = json.load(_rf)
+        except Exception as _e:
+            _lr = {}
+            st.error(f"Error leyendo learning_report.json: {_e}")
+
+        if _lr:
+            st.caption(f"Última actualización UTC del ciclo automático (GitHub Actions): **{_lr.get('updated_at_utc', 'N/D')}**")
+            _ls = _lr.get("live_frozen_summary") or {}
+
+            st.markdown("#### 🔒 1. Predicciones Congeladas en Vivo (Pre-Partido, Inmutables)")
+            _lc1, _lc2, _lc3, _lc4, _lc5 = st.columns(5)
+            _lc1.metric("Congeladas Totales", int(_ls.get("total_frozen", 0)))
+            _lc2.metric("Pendientes por Jugar", int(_ls.get("pending", 0)))
+            _lc3.metric("Calificadas Post-Juego", int(_ls.get("graded", 0)))
+            _hr_live = _ls.get("hit_rate")
+            _lc4.metric("Acierto en Vivo", f"{_hr_live:.1f}%" if _hr_live is not None else "0 cerradas")
+            _roi_live = _ls.get("real_odds_roi")
+            _bets_live = int(_ls.get("real_odds_bets", 0))
+            _lc5.metric(
+                f"ROI Real ({_bets_live} apuestas)",
+                f"{_roi_live:+.2f}% ({_ls.get('real_odds_pnl_units', 0.0):+.2f}u)" if _roi_live is not None else "Sin cuota real / 0 cerradas",
+            )
+            if _ls.get("brier_raw") is not None and _ls.get("brier_cal") is not None:
+                st.caption(f"Calibración en vivo — Brier crudo: `{_ls['brier_raw']:.4f}` ➔ Brier calibrado: `{_ls['brier_cal']:.4f}`")
+
+            st.markdown("#### 📈 2. Recalibración Walk-Forward Out-of-Sample y Control de Mercados")
+            _wf_rows = _lr.get("walkforward_summary") or []
+            if _wf_rows:
+                _sp_opts = ["TODOS"] + sorted({str(r.get("sport", "")).upper() for r in _wf_rows})
+                _sp_sel = st.selectbox("Filtrar deporte", _sp_opts, key="learn_sport_filter")
+                _disp_rows = []
+                for _r in _wf_rows:
+                    if _sp_sel != "TODOS" and str(_r.get("sport", "")).upper() != _sp_sel:
+                        continue
+                    _roi_v = _r.get("real_odds_roi")
+                    _rn = int(_r.get("real_odds_n", 0))
+                    _en = bool(_r.get("enabled", True))
+                    _wt = float(_r.get("weight", 1.0))
+                    _status_lbl = "🚫 Apagado" if not _en else ("⚠️ Penalizado" if _wt < 0.99 else "✅ Activo")
+                    _disp_rows.append({
+                        "Deporte": str(_r.get("sport", "")).upper(),
+                        "Mercado": _r.get("market"),
+                        "Muestra (OOS)": f"{_r.get('n_oos', _r.get('n', 0))} / {_r.get('n', 0)}",
+                        "Acierto %": f"{float(_r.get('hit_rate', 0.0)):.1f}%",
+                        "Prob Media": f"{float(_r.get('avg_pred', 0.0)):.1f}%",
+                        "Brier Antes": round(float(_r.get("brier_raw", 0.0)), 4),
+                        "Brier Después": round(float(_r.get("brier_cal", 0.0)), 4),
+                        "ROI Cuotas Reales": f"{_roi_v:+.2f}% ({_rn})" if _roi_v is not None else "Sin cuota real",
+                        "Platt (a, b)": f"({_r.get('a', 1.0):.2f}, {_r.get('b', 0.0):+.2f})",
+                        "Peso": f"{_wt:.2f}x",
+                        "Estado": _status_lbl,
+                    })
+                if _disp_rows:
+                    st.dataframe(pd.DataFrame(_disp_rows), use_container_width=True, hide_index=True)
+
+            _recent = _lr.get("recent_live_picks") or []
+            if _recent:
+                st.markdown("#### 🧾 3. Últimas Predicciones Congeladas en Ledger")
+                _rec_rows = []
+                for _p in _recent:
+                    _mo = _p.get("market_odds")
+                    _rec_rows.append({
+                        "Fecha": _p.get("date"),
+                        "Deporte": str(_p.get("sport", "")).upper(),
+                        "Liga": _p.get("league"),
+                        "Partido": _p.get("match"),
+                        "Pick": _p.get("pick"),
+                        "Prob Cruda %": _p.get("raw_prob"),
+                        "Prob Calibrada %": _p.get("cal_prob"),
+                        "Cuota Real": f"@{_mo:.2f}" if _mo is not None else "Sin cuota real",
+                        "Resultado": _p.get("outcome", "PENDIENTE"),
+                        "PnL Real": f"{_p['pnl_real_odds']:+.2f}u" if _p.get("pnl_real_odds") is not None else "—",
+                    })
+                st.dataframe(pd.DataFrame(_rec_rows), use_container_width=True, hide_index=True)
+

@@ -25,6 +25,8 @@ def _score_nba_opt(opt: dict, game: dict) -> float:
     cat = str(opt.get("category", ""))
     st = str(opt.get("stat_type", ""))
     prob = float(opt.get("prob_num", 0.0))
+    if opt.get("cal_enabled") is False:
+        return -999.0
     bonus = 0.0
     if st == "player_reb": bonus += 9.5
     elif st == "spread_away": bonus += 6.8
@@ -33,7 +35,8 @@ def _score_nba_opt(opt: dict, game: dict) -> float:
     elif st == "moneyline_home": bonus += 1.0
     elif st == "total_points" and prob >= 73.0: bonus += 0.5
     if cat in _NBA_EXCLUDED_CATS: bonus -= 18.0
-    return prob + bonus
+    w = float(opt.get("cal_weight", 1.0))
+    return (prob + bonus) * w
 
 def get_daily_nba_parlay(date_str: str = None, league_filter: str = "ALL") -> list:
     """Retorna boleto parlay optimizado de hasta 4 selecciones +ROI con justificación completa."""
@@ -46,6 +49,7 @@ def get_daily_nba_parlay(date_str: str = None, league_filter: str = "ALL") -> li
         pool = [
             o for o in all_opts
             if o.get("category") not in _NBA_EXCLUDED_CATS
+            and o.get("cal_enabled", True) is not False
             and 71.0 <= float(o.get("prob_num", 0.0)) <= 90.0
             and float(o.get("odds_num", 1.0)) >= 1.15
         ]

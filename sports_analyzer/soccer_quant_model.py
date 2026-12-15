@@ -1569,7 +1569,22 @@ def compute_hybrid_match_distributions(
         "away_shots_over95": _over(da_sh, 9.5),
     }
 
-    pred["probs"] = {k: round(min(0.96, max(0.03, v)) * 100.0, 1) for k, v in probs.items()}
+    pred["raw_probs"] = {k: round(min(0.96, max(0.03, v)) * 100.0, 1) for k, v in probs.items()}
+    try:
+        _root_le = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        if _root_le not in sys.path:
+            sys.path.insert(0, _root_le)
+        from learning_engine import apply_learned_calibration as _apply_soc_cal
+    except Exception:
+        def _apply_soc_cal(sp, mk, v):
+            return v
+    if os.environ.get("_ALFRA_SKIP_CAL") == "1":
+        pred["probs"] = dict(pred["raw_probs"])
+    else:
+        pred["probs"] = {
+            k: round(min(0.96, max(0.03, float(_apply_soc_cal("soccer", k, min(0.96, max(0.03, v)))))) * 100.0, 1)
+            for k, v in probs.items()
+        }
     pred["multigol_total"] = {
         "mg12": round(float(M[(tot >= 1) & (tot <= 2)].sum()) * 100, 1),
         "mg13": round(float(M[(tot >= 1) & (tot <= 3)].sum()) * 100, 1),
