@@ -125,7 +125,13 @@ def compute_full_nba_game_data_engineering(game: dict) -> dict:
         _ij_set = set(_json_ij.load(open(_ij_p, "r", encoding="utf-8"))) if _os_ij.path.exists(_ij_p) else set()
     except Exception:
         _ij_set = set()
-    stars = [s for s in _raw_stars if str(s.get("name", "")).lower().strip() not in _ij_set]
+    _game_out_set = {str(x).lower().strip() for x in (game.get("out_players") or [])}
+    _all_inj = _ij_set | _game_out_set
+    stars = [s for s in _raw_stars if str(s.get("name", "")).lower().strip() not in _all_inj]
+    home_b2b = bool(game.get("home_b2b", False))
+    away_b2b = bool(game.get("away_b2b", False))
+    home_out_ppg = float(game.get("home_out_ppg", 0.0))
+    away_out_ppg = float(game.get("away_out_ppg", 0.0))
     venue = game.get("venue", "Arena Oficial")
 
     try:
@@ -137,9 +143,9 @@ def compute_full_nba_game_data_engineering(game: dict) -> dict:
     h_def = dict(NBA_DEFENSE_PROFILES.get(home, game.get("home_defense") or _def_base))
     a_def = dict(NBA_DEFENSE_PROFILES.get(away, game.get("away_defense") or _def_base))
     # Guard against NBA stats accidentally polluting NCAAB cached games
-    if not is_nba and float(h_def.get("pts_allowed", 74.0)) > 95.0:
+    if not is_nba and float(h_def.get("pts_allowed", 74.0)) > 98.0:
         h_def = dict(_def_base)
-    if not is_nba and float(a_def.get("pts_allowed", 74.0)) > 95.0:
+    if not is_nba and float(a_def.get("pts_allowed", 74.0)) > 98.0:
         a_def = dict(_def_base)
 
     has_vegas_spread = bool(spread_str and str(spread_str).strip())
@@ -150,11 +156,16 @@ def compute_full_nba_game_data_engineering(game: dict) -> dict:
     a_pa = float(a_def.get("pts_allowed", 114.5 if is_nba else 74.0))
     h_pf = float(h_def.get("pts_for", h_pa))
     a_pf = float(a_def.get("pts_for", a_pa))
-    def_cross_total = ((h_pf + a_pa) / 2.0) + ((a_pf + h_pa) / 2.0)
+    # Ajuste por fatiga Back-to-Back (en especial en NCAAB / juegos sin spread Vegas) y bajas de anotadores
+    _b2b_h_pen = (-1.3 if home_b2b else 0.0) * (0.35 if has_vegas_spread else 1.0)
+    _b2b_a_pen = (-2.1 if away_b2b else 0.0) * (0.35 if has_vegas_spread else 1.0)
+    _inj_h_pen = (-min(4.5, home_out_ppg * 0.16)) * (0.30 if has_vegas_spread else 1.0)
+    _inj_a_pen = (-min(4.5, away_out_ppg * 0.16)) * (0.30 if has_vegas_spread else 1.0)
+    def_cross_total = (((h_pf + _b2b_h_pen + _inj_h_pen) + a_pa) / 2.0) + (((a_pf + _b2b_a_pen + _inj_a_pen) + h_pa) / 2.0)
     home_spread = _extract_home_spread(spread_str, home, away)
     if not has_vegas_spread:
         hca = 2.8 if is_nba else 3.5
-        exp_margin = ((h_pf - h_pa) - (a_pf - a_pa)) * 0.55 + hca
+        exp_margin = ((h_pf - h_pa + _b2b_h_pen + _inj_h_pen) - (a_pf - a_pa + _b2b_a_pen + _inj_a_pen)) * 0.55 + hca
         home_spread = round(max(-14.5, min(14.5, -exp_margin)), 1)
     is_default_ou = (is_nba and abs(ou_line - 226.5) < 0.05) or ((not is_nba) and abs(ou_line - 145.5) < 0.05)
     proj_total = round((0.35 * ou_line + 0.65 * def_cross_total) if (is_default_ou and not has_vegas_spread) else (0.78 * ou_line + 0.22 * def_cross_total), 1)
@@ -380,24 +391,38 @@ def compute_full_nba_game_data_engineering(game: dict) -> dict:
         ))
     categories.append(cat_1h)
 
-    # Helper cuantitativo: Cruce Defensa Rival + Pace + Riesgo de Blowout
+    # Helper cuantitativo: Cruce Defensa Rival + Pace + Fatiga B2B + Usage Bump por Estrellas Lesionadas + Blowout
     def _opp_ctx(s: dict):
         p_team = s.get("team", home)
-        opp_def = a_def if p_team == home else h_def
-        opp_tm = away if p_team == home else home
+        is_home_p = (p_team == home)
+        opp_def = a_def if is_home_p else h_def
+        opp_tm = away if is_home_p else home
         base_pa = 113.5 if is_nba else 72.5
         base_pc = 100.0 if is_nba else 68.5
         def_mult = float(opp_def.get("pts_allowed", base_pa)) / base_pa
         rk_mult = 1.0 + (float(opp_def.get("def_rank", 15)) - 15.5) * 0.0042
         pc_mult = 1.0 + ((float(opp_def.get("pace", base_pc)) - base_pc) * 0.0065)
         blowout_disc = 0.955 if abs(home_spread) >= 12.5 else 1.0
-        pace_adj = max(0.85, min(1.18, (0.55 * def_mult + 0.45 * (rk_mult * pc_mult)) * blowout_disc))
+        b2b_mult = 0.965 if (home_b2b if is_home_p else away_b2b) else 1.0
+        tm_out = home_out_ppg if is_home_p else away_out_ppg
+        usage_bump = (1.0 + min(0.11, (tm_out - 12.0) * 0.0055)) if tm_out >= 17.0 else 1.0
+        pace_adj = max(0.84, min(1.22, (0.55 * def_mult + 0.45 * (rk_mult * pc_mult)) * blowout_disc * b2b_mult * usage_bump))
         return p_team, opp_tm, opp_def, pace_adj
 
-    # 5. PUNTOS DE JUGADOR (PTS - Empirical Bayes shrinkage + cruce defensivo rival)
+    def _blend_l5(s: dict, key: str, default_val: float) -> float:
+        base_v = float(s.get(key, default_val))
+        l5_v = s.get(f"l5_{key}")
+        if l5_v is not None:
+            try:
+                return 0.65 * base_v + 0.35 * float(l5_v)
+            except Exception:
+                pass
+        return base_v
+
+    # 5. PUNTOS DE JUGADOR (PTS - L5 Forma Reciente + Empirical Bayes shrinkage + B2B + Usage Bump)
     cat_pts = {"category": "Puntos de Jugador (PTS)", "options": []}
     for s in stars[:8]:
-        raw_pts = float(s.get("pts", 16.0))
+        raw_pts = _blend_l5(s, "pts", 16.0)
         if raw_pts < 6.5:
             continue
         # Contracción Empírica de Bayes para amortiguar picos de un solo partido de ESPN leaders
@@ -451,12 +476,13 @@ def compute_full_nba_game_data_engineering(game: dict) -> dict:
     # 6. REBOTES DE JUGADOR (REB)
     cat_reb = {"category": "Rebotes de Jugador (REB)", "options": []}
     for s in stars[:8]:
-        base_reb = float(s.get("reb", 4.0))
+        base_reb = _blend_l5(s, "reb", 4.0)
         if base_reb < 3.0:
             continue
-        p_team, opp_tm, opp_def, _ = _opp_ctx(s)
-        safe_line = max(2.5, round(base_reb * 0.68) + 0.5)
-        prob_reb = normal_prob_over(base_reb, float(s.get('reb_std') or max(2.0, base_reb * 0.36)), safe_line)
+        p_team, opp_tm, opp_def, pace_adj = _opp_ctx(s)
+        adj_reb = round(base_reb * (1.0 + (pace_adj - 1.0) * 0.35), 1)
+        safe_line = max(2.5, round(adj_reb * 0.68) + 0.5)
+        prob_reb = normal_prob_over(adj_reb, float(s.get('reb_std') or max(2.1, adj_reb * 0.38)), safe_line)
         cat_reb["options"].append(_make_opt(
             pick=f"{s['name']} Over {safe_line:.1f} Rebotes",
             category="Rebotes Jugador",
@@ -467,9 +493,9 @@ def compute_full_nba_game_data_engineering(game: dict) -> dict:
             player_role=s.get("role", "Titular"),
             season_avg=f"{base_reb:.1f} RPG",
             safe_line=safe_line,
-            buffer_pct=f"-{round(((base_reb - safe_line)/max(1.0, base_reb))*100, 1)}% margen",
+            buffer_pct=f"-{round(((adj_reb - safe_line)/max(1.0, adj_reb))*100, 1)}% margen",
             defense_matchup=f"vs {opp_tm} ({opp_def.get('style', 'Estándar')})",
-            why_selected=f"Media de {base_reb:.1f} REB/juego; Poisson P(X>{safe_line:.1f}) = {prob_reb*100:.1f}%.",
+            why_selected=f"Media L5/Temp de {adj_reb:.1f} REB/juego; P(X>{safe_line:.1f}) = {prob_reb*100:.1f}%.",
             stat_type="player_reb",
             threshold=safe_line,
             direction="OVER",
@@ -480,12 +506,13 @@ def compute_full_nba_game_data_engineering(game: dict) -> dict:
     # 7. ASISTENCIAS DE JUGADOR (AST)
     cat_ast = {"category": "Asistencias de Jugador (AST)", "options": []}
     for s in stars[:8]:
-        base_ast = float(s.get("ast", 3.0))
+        base_ast = _blend_l5(s, "ast", 3.0)
         if base_ast < 2.2:
             continue
-        p_team, opp_tm, opp_def, _ = _opp_ctx(s)
-        safe_line = max(1.5, round(base_ast * 0.65) + 0.5)
-        prob_ast = normal_prob_over(base_ast, float(s.get('ast_std') or max(1.7, base_ast * 0.38)), safe_line)
+        p_team, opp_tm, opp_def, pace_adj = _opp_ctx(s)
+        adj_ast = round(base_ast * (1.0 + (pace_adj - 1.0) * 0.50), 1)
+        safe_line = max(1.5, round(adj_ast * 0.65) + 0.5)
+        prob_ast = normal_prob_over(adj_ast, float(s.get('ast_std') or max(1.8, adj_ast * 0.40)), safe_line)
         cat_ast["options"].append(_make_opt(
             pick=f"{s['name']} Over {safe_line:.1f} Asistencias",
             category="Asistencias Jugador",
@@ -496,9 +523,9 @@ def compute_full_nba_game_data_engineering(game: dict) -> dict:
             player_role=s.get("role", "Playmaker"),
             season_avg=f"{base_ast:.1f} APG",
             safe_line=safe_line,
-            buffer_pct=f"-{round(((base_ast - safe_line)/max(1.0, base_ast))*100, 1)}% margen",
+            buffer_pct=f"-{round(((adj_ast - safe_line)/max(1.0, adj_ast))*100, 1)}% margen",
             defense_matchup=f"vs {opp_tm} (Pace {opp_def.get('pace', 100.0)})",
-            why_selected=f"{s['name']} genera {base_ast:.1f} APG; línea segura {safe_line:.1f} ({prob_ast*100:.1f}%).",
+            why_selected=f"{s['name']} genera {adj_ast:.1f} APG; línea segura {safe_line:.1f} ({prob_ast*100:.1f}%).",
             stat_type="player_ast",
             threshold=safe_line,
             direction="OVER",
@@ -509,12 +536,13 @@ def compute_full_nba_game_data_engineering(game: dict) -> dict:
     # 8. TRIPLES CONVERTIDOS (3PM)
     cat_3pm = {"category": "Triples Convertidos (3PM)", "options": []}
     for s in stars[:8]:
-        base_3 = float(s.get("threes", 1.5))
+        base_3 = _blend_l5(s, "threes", 1.5)
         if base_3 < 1.1:
             continue
-        p_team, opp_tm, opp_def, _ = _opp_ctx(s)
-        safe_line = 0.5 if base_3 < 2.4 else 1.5
-        prob_3 = normal_prob_over(base_3, float(s.get('threes_std') or max(1.30, math.sqrt(base_3 * 1.65))), safe_line)
+        p_team, opp_tm, opp_def, pace_adj = _opp_ctx(s)
+        adj_3 = round(base_3 * (1.0 + (pace_adj - 1.0) * 0.40), 2)
+        safe_line = 0.5 if adj_3 < 2.4 else 1.5
+        prob_3 = normal_prob_over(adj_3, float(s.get('threes_std') or max(1.30, math.sqrt(adj_3 * 1.65))), safe_line)
         cat_3pm["options"].append(_make_opt(
             pick=f"{s['name']} Over {safe_line:.1f} Triples",
             category="Triples (3PM)",
@@ -527,7 +555,7 @@ def compute_full_nba_game_data_engineering(game: dict) -> dict:
             safe_line=safe_line,
             buffer_pct="Mínimo 1 triple" if safe_line == 0.5 else "Mínimo 2 triples",
             defense_matchup=f"vs perímetro de {opp_tm}",
-            why_selected=f"Media de {base_3:.1f} triples/juego da {prob_3*100:.1f}% vía Poisson para Over {safe_line:.1f}.",
+            why_selected=f"Media L5/Temp de {adj_3:.1f} triples/juego da {prob_3*100:.1f}% para Over {safe_line:.1f}.",
             stat_type="player_threes",
             threshold=safe_line,
             direction="OVER",
@@ -535,15 +563,21 @@ def compute_full_nba_game_data_engineering(game: dict) -> dict:
         ))
     categories.append(cat_3pm)
 
-    # 9. COMBO PRA (PUNTOS + REBOTES + ASISTENCIAS)
+    # 9. COMBO PRA (PUNTOS + REBOTES + ASISTENCIAS - Calibrado con L5 y Desviación Real)
     cat_pra = {"category": "Combo PRA (Puntos + Rebotes + Asistencias)", "options": []}
     for s in stars[:8]:
-        base_pra = float(s.get("pra", s.get("pts", 15) + s.get("reb", 4) + s.get("ast", 3)))
-        if base_pra < 12.0:
+        base_pts_c = _blend_l5(s, "pts", 15.0)
+        if base_pts_c > 26.5:
+            base_pts_c = round(25.5 + (base_pts_c - 25.5) * 0.52, 1)
+        base_reb_c = _blend_l5(s, "reb", 4.0)
+        base_ast_c = _blend_l5(s, "ast", 3.0)
+        p_team, opp_tm, opp_def, pace_adj = _opp_ctx(s)
+        adj_pra = round(base_pts_c * pace_adj + base_reb_c * (1.0 + (pace_adj - 1.0) * 0.35) + base_ast_c * (1.0 + (pace_adj - 1.0) * 0.50), 1)
+        if adj_pra < 12.0:
             continue
-        p_team, opp_tm, opp_def, _ = _opp_ctx(s)
-        safe_line = max(9.5, round(base_pra * 0.76) + 0.5)
-        prob_pra = normal_prob_over(base_pra, max(5.5, base_pra * 0.22), safe_line)
+        safe_line = max(9.5, round(adj_pra * 0.72) + 0.5)
+        pra_std = float(s.get("pra_std") or max(6.8, adj_pra * 0.285))
+        prob_pra = normal_prob_over(adj_pra, pra_std, safe_line)
         cat_pra["options"].append(_make_opt(
             pick=f"{s['name']} Over {safe_line:.1f} PRA",
             category="Combo PRA",
@@ -552,11 +586,11 @@ def compute_full_nba_game_data_engineering(game: dict) -> dict:
             player_pos=s.get("pos", "F"),
             player_team=p_team,
             player_role=s.get("role", "Estrella"),
-            season_avg=f"{base_pra:.1f} PRA/juego",
+            season_avg=f"{adj_pra:.1f} PRA ajustado",
             safe_line=safe_line,
-            buffer_pct=f"-{round(((base_pra - safe_line)/max(1.0, base_pra))*100, 1)}% colchón",
+            buffer_pct=f"-{round(((adj_pra - safe_line)/max(1.0, adj_pra))*100, 1)}% colchón",
             defense_matchup=f"vs {opp_tm} (Def #{opp_def.get('def_rank', 15)})",
-            why_selected=f"Suma integral P+R+A ({base_pra:.1f} avg) reduce varianza de tiro ({prob_pra*100:.1f}%).",
+            why_selected=f"Suma integral P+R+A ({adj_pra:.1f} adj, std={pra_std:.1f}) da {prob_pra*100:.1f}%.",
             stat_type="player_pra",
             threshold=safe_line,
             direction="OVER",
@@ -564,18 +598,20 @@ def compute_full_nba_game_data_engineering(game: dict) -> dict:
         ))
     categories.append(cat_pra)
 
-    # 10. COMBOS P+R Y P+A
+    # 10. COMBOS P+R Y P+A (Calibrados con L5 y CV=0.285 real)
     cat_pr_pa = {"category": "Combos Puntos+Rebotes (P+R) y Puntos+Asistencias (P+A)", "options": []}
     for s in stars[:6]:
-        base_pts = float(s.get("pts", 14.0))
-        base_reb = float(s.get("reb", 4.0))
-        base_ast = float(s.get("ast", 3.0))
-        p_team, opp_tm, _, _ = _opp_ctx(s)
-        pr_avg = round(base_pts + base_reb, 1)
-        pa_avg = round(base_pts + base_ast, 1)
+        base_pts = _blend_l5(s, "pts", 14.0)
+        if base_pts > 26.5:
+            base_pts = round(25.5 + (base_pts - 25.5) * 0.52, 1)
+        base_reb = _blend_l5(s, "reb", 4.0)
+        base_ast = _blend_l5(s, "ast", 3.0)
+        p_team, opp_tm, _, pace_adj = _opp_ctx(s)
+        pr_avg = round(base_pts * pace_adj + base_reb * (1.0 + (pace_adj - 1.0) * 0.35), 1)
+        pa_avg = round(base_pts * pace_adj + base_ast * (1.0 + (pace_adj - 1.0) * 0.50), 1)
         if pr_avg >= 14.0:
-            pr_line = max(9.5, round(pr_avg * 0.75) + 0.5)
-            p_pr = normal_prob_over(pr_avg, max(4.5, pr_avg * 0.22), pr_line)
+            pr_line = max(9.5, round(pr_avg * 0.71) + 0.5)
+            p_pr = normal_prob_over(pr_avg, max(5.6, pr_avg * 0.285), pr_line)
             cat_pr_pa["options"].append(_make_opt(
                 pick=f"{s['name']} Over {pr_line:.1f} Puntos + Rebotes",
                 category="Combo P+R",
@@ -583,7 +619,7 @@ def compute_full_nba_game_data_engineering(game: dict) -> dict:
                 player_full_name=s["name"],
                 player_pos=s.get("pos", "F"),
                 player_team=p_team,
-                season_avg=f"{pr_avg:.1f} P+R/juego",
+                season_avg=f"{pr_avg:.1f} P+R ajustado",
                 safe_line=pr_line,
                 buffer_pct=f"-{round(((pr_avg - pr_line)/pr_avg)*100, 1)}% margen",
                 defense_matchup=f"vs {opp_tm}",
@@ -594,8 +630,8 @@ def compute_full_nba_game_data_engineering(game: dict) -> dict:
                 player=s["name"],
             ))
         if pa_avg >= 14.0:
-            pa_line = max(9.5, round(pa_avg * 0.75) + 0.5)
-            p_pa = normal_prob_over(pa_avg, max(4.5, pa_avg * 0.22), pa_line)
+            pa_line = max(9.5, round(pa_avg * 0.71) + 0.5)
+            p_pa = normal_prob_over(pa_avg, max(5.4, pa_avg * 0.285), pa_line)
             cat_pr_pa["options"].append(_make_opt(
                 pick=f"{s['name']} Over {pa_line:.1f} Puntos + Asistencias",
                 category="Combo P+A",
@@ -603,7 +639,7 @@ def compute_full_nba_game_data_engineering(game: dict) -> dict:
                 player_full_name=s["name"],
                 player_pos=s.get("pos", "G"),
                 player_team=p_team,
-                season_avg=f"{pa_avg:.1f} P+A/juego",
+                season_avg=f"{pa_avg:.1f} P+A ajustado",
                 safe_line=pa_line,
                 buffer_pct=f"-{round(((pa_avg - pa_line)/pa_avg)*100, 1)}% margen",
                 defense_matchup=f"vs {opp_tm}",
@@ -615,15 +651,18 @@ def compute_full_nba_game_data_engineering(game: dict) -> dict:
             ))
     categories.append(cat_pr_pa)
 
-    # 11. DEFENSA & HITOS (ROBOS+TAPONES / DOBLE-DOBLE)
+    # 11. DEFENSA & HITOS (ROBOS+TAPONES con Binomial Negativa sobredispersa / DOBLE-DOBLE)
     cat_def = {"category": "Defensa (Robos+Tapones) & Doble-Doble", "options": []}
     for s in stars[:6]:
-        stl = float(s.get("stl", 0.9))
-        blk = float(s.get("blk", 0.5))
+        stl = float(s.get("stl", 0.55))
+        blk = float(s.get("blk", 0.30))
         stocks = round(stl + blk, 1)
         p_team, opp_tm, _, _ = _opp_ctx(s)
-        if stocks >= 1.1:
-            p_stk = poisson_prob_over(stocks, 0.5)
+        if stocks >= 1.35:
+            # Binomial Negativa sobredispersa (disp=1.45) en lugar de Poisson puro que sobreestima P(>=1)
+            _disp_stk = 1.45
+            _p0_stk = _disp_stk ** (-stocks / (_disp_stk - 1.0))
+            p_stk = max(0.50, min(0.88, 1.0 - _p0_stk))
             cat_def["options"].append(_make_opt(
                 pick=f"{s['name']} Over 0.5 Robos + Tapones",
                 category="Defensa Stocks",

@@ -21,23 +21,32 @@
     "is_dome": false,
     "venue": "Cramton Bowl",
     "home_defense": {
-      "pass_def_rank": 16,
+      "pts_for": 33.3,
+      "pts_allowed": 22.3,
+      "pace": 0.0,
       "pass_yds_allowed": 220.0,
+      "rush_yds_allowed": 135.0,
+      "def_rank": 15,
+      "pass_def_rank": 16,
       "rush_def_rank": 16,
-      "rush_yds_allowed": 115.0,
-      "pts_for": 26.5,
-      "pts_allowed": 26.5,
-      "style": "Base NCAAF"
+      "style": "Real ESPN COLLEGE-FOOTBALL (33.3 PF / 22.3 PA)"
     },
     "away_defense": {
-      "pass_def_rank": 17,
-      "pass_yds_allowed": 222.0,
-      "rush_def_rank": 17,
-      "rush_yds_allowed": 118.0,
-      "pts_for": 26.5,
-      "pts_allowed": 27.0,
-      "style": "Base NCAAF"
+      "pts_for": 26.8,
+      "pts_allowed": 25.4,
+      "pace": 0.0,
+      "pass_yds_allowed": 220.0,
+      "rush_yds_allowed": 135.0,
+      "def_rank": 15,
+      "pass_def_rank": 16,
+      "rush_def_rank": 16,
+      "style": "Real ESPN COLLEGE-FOOTBALL (26.8 PF / 25.4 PA)"
     },
+    "out_players": [],
+    "home_wr_out": 0,
+    "away_wr_out": 0,
+    "home_rb_out": 0,
+    "away_rb_out": 0,
     "stars": [
       {
         "name": "Baylor Hayes",
@@ -142,23 +151,32 @@
     "is_dome": true,
     "venue": "Ford Center At The Star",
     "home_defense": {
-      "pass_def_rank": 16,
+      "pts_for": 38.7,
+      "pts_allowed": 29.8,
+      "pace": 0.0,
       "pass_yds_allowed": 220.0,
+      "rush_yds_allowed": 135.0,
+      "def_rank": 15,
+      "pass_def_rank": 16,
       "rush_def_rank": 16,
-      "rush_yds_allowed": 115.0,
-      "pts_for": 26.5,
-      "pts_allowed": 26.5,
-      "style": "Base NCAAF"
+      "style": "Real ESPN COLLEGE-FOOTBALL (38.7 PF / 29.8 PA)"
     },
     "away_defense": {
-      "pass_def_rank": 17,
-      "pass_yds_allowed": 222.0,
-      "rush_def_rank": 17,
-      "rush_yds_allowed": 118.0,
-      "pts_for": 26.5,
-      "pts_allowed": 27.0,
-      "style": "Base NCAAF"
+      "pts_for": 24.3,
+      "pts_allowed": 22.2,
+      "pace": 0.0,
+      "pass_yds_allowed": 220.0,
+      "rush_yds_allowed": 135.0,
+      "def_rank": 15,
+      "pass_def_rank": 16,
+      "rush_def_rank": 16,
+      "style": "Real ESPN COLLEGE-FOOTBALL (24.3 PF / 22.2 PA)"
     },
+    "out_players": [],
+    "home_wr_out": 0,
+    "away_wr_out": 0,
+    "home_rb_out": 0,
+    "away_rb_out": 0,
     "stars": [
       {
         "name": "Tayven Jackson",

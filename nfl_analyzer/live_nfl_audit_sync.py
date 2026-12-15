@@ -317,19 +317,48 @@ def sync_nfl_date_from_espn(date_str: str) -> list:
             ou_val = 46.5 if l_key == "NFL" else 54.5
         box_athletes = extract_athletes_from_nfl_summary(s_data)
 
-        # Estrellas priorizando rosters oficiales 2026 (gameLog real) + blacklist de lesionados
+        # Extraer bajas oficiales de ESPN injuries por partido (Out / Doubtful)
+        game_out_players = []
+        for _inj_blk in (s_data.get("injuries", []) if s_data else []):
+            for _ij in (_inj_blk.get("injuries", []) or []):
+                _st_txt = str(_ij.get("status", "")).lower().strip()
+                if any(k in _st_txt for k in ("out", "doubtful", "inactive", "suspend")):
+                    _aname = (_ij.get("athlete") or {}).get("displayName", "").strip()
+                    if _aname:
+                        game_out_players.append(_aname)
+        _game_out_lower = {x.lower() for x in game_out_players}
+
+        # Estrellas priorizando rosters oficiales 2026 (gameLog real) + blacklist + lesiones por partido
         try:
             _bl_path = os.path.join(DATA_DIR, "espn_injured_blacklist.json")
             _inj_bl = set(json.load(open(_bl_path, "r", encoding="utf-8"))) if os.path.exists(_bl_path) else set()
         except Exception:
             _inj_bl = set()
+        _all_out_lower = _inj_bl | _game_out_lower
 
+        home_wr_out = 0
+        away_wr_out = 0
+        home_rb_out = 0
+        away_rb_out = 0
         stars = []
         try:
             from nfl_data_api import NFL_DEFAULT_STARS
             for _tm_k in (h_team, a_team):
                 for def_s in list(NFL_DEFAULT_STARS.get(_tm_k, [])):
-                    if def_s["name"].lower().strip() in _inj_bl:
+                    _dname = def_s["name"].lower().strip()
+                    if _dname in _all_out_lower:
+                        if _dname in _game_out_lower:
+                            _pos_o = str(def_s.get("pos", "")).upper()
+                            if _pos_o in ("WR", "TE") and float(def_s.get("rec_yds", 0)) >= 35.0:
+                                if _tm_k == h_team:
+                                    home_wr_out += 1
+                                else:
+                                    away_wr_out += 1
+                            elif _pos_o == "RB" and float(def_s.get("rush_yds", 0)) >= 35.0:
+                                if _tm_k == h_team:
+                                    home_rb_out += 1
+                                else:
+                                    away_rb_out += 1
                         continue
                     s_copy = dict(def_s)
                     s_copy["team"] = _tm_k
@@ -340,7 +369,7 @@ def sync_nfl_date_from_espn(date_str: str) -> list:
 
         if len(stars) < 4:
             for s_sb in _extract_scoreboard_football_stars(h, h_team) + _extract_scoreboard_football_stars(a, a_team):
-                if s_sb["name"].lower().strip() in _inj_bl:
+                if s_sb["name"].lower().strip() in _all_out_lower:
                     continue
                 if not any(x["name"].lower() == s_sb["name"].lower() for x in stars):
                     if is_final:
@@ -430,6 +459,11 @@ def sync_nfl_date_from_espn(date_str: str) -> list:
             "venue": venue_name,
             "home_defense": h_def,
             "away_defense": a_def,
+            "out_players": game_out_players,
+            "home_wr_out": home_wr_out,
+            "away_wr_out": away_wr_out,
+            "home_rb_out": home_rb_out,
+            "away_rb_out": away_rb_out,
             "stars": stars[:10],
             "boxscore_athletes": box_athletes
         })

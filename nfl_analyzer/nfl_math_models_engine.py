@@ -135,7 +135,12 @@ def compute_full_nfl_game_data_engineering(game: dict) -> dict:
         _ij_set = set(_json_ij.load(open(_ij_p, "r", encoding="utf-8"))) if _os_ij.path.exists(_ij_p) else set()
     except Exception:
         _ij_set = set()
-    stars = [s for s in _raw_stars if str(s.get("name", "")).lower().strip() not in _ij_set]
+    _game_out_set = {str(x).lower().strip() for x in (game.get("out_players") or [])}
+    stars = [s for s in _raw_stars if str(s.get("name", "")).lower().strip() not in (_ij_set | _game_out_set)]
+    home_wr_out = int(game.get("home_wr_out", 0))
+    away_wr_out = int(game.get("away_wr_out", 0))
+    home_rb_out = int(game.get("home_rb_out", 0))
+    away_rb_out = int(game.get("away_rb_out", 0))
     venue = game.get("venue", "Estadio Oficial")
     is_dome = game.get("is_dome", False)
 
@@ -143,10 +148,10 @@ def compute_full_nfl_game_data_engineering(game: dict) -> dict:
         from nfl_data_api import NFL_DEFENSE_PROFILES
     except Exception:
         NFL_DEFENSE_PROFILES = {}
-    h_def = dict(NFL_DEFENSE_PROFILES.get(home, game.get("home_defense", {"pass_def_rank": 15, "pass_yds_allowed": 218.0, "rush_def_rank": 15, "rush_yds_allowed": 110.0, "pts_allowed": 21.8, "style": "Defensa Táctica"})))
-    a_def = dict(NFL_DEFENSE_PROFILES.get(away, game.get("away_defense", {"pass_def_rank": 16, "pass_yds_allowed": 220.0, "rush_def_rank": 16, "rush_yds_allowed": 112.0, "pts_allowed": 22.2, "style": "Defensa Táctica"})))
-
     is_nfl = league == "NFL"
+    _fb_pts = 22.0 if is_nfl else 26.5
+    h_def = dict(NFL_DEFENSE_PROFILES.get(home, game.get("home_defense", {"pass_def_rank": 15, "pass_yds_allowed": 218.0, "rush_def_rank": 15, "rush_yds_allowed": 110.0, "pts_for": _fb_pts, "pts_allowed": _fb_pts, "style": f"Base {league}"})))
+    a_def = dict(NFL_DEFENSE_PROFILES.get(away, game.get("away_defense", {"pass_def_rank": 16, "pass_yds_allowed": 220.0, "rush_def_rank": 16, "rush_yds_allowed": 112.0, "pts_for": _fb_pts, "pts_allowed": _fb_pts, "style": f"Base {league}"})))
     has_vegas_spread = bool(spread_str and str(spread_str).strip())
     tot_std = 13.8 if is_nfl else 15.5
     margin_std = (14.5 if has_vegas_spread else 15.5) if is_nfl else (16.5 if has_vegas_spread else 19.0)
@@ -278,13 +283,14 @@ def compute_full_nfl_game_data_engineering(game: dict) -> dict:
         ))
     categories.append(cat_ml_sp)
 
-    # 3. TOTALES POR EQUIPO (4 líneas)
+    # 3. TOTALES POR EQUIPO (4 líneas - Desviación calibrada OOS)
     cat_team_tot = {"category": "Totales por Equipo (Team Totals)", "options": []}
+    _tm_std_fb = 11.5 if is_nfl else 13.0
     for tm, exp_tm, st_key in [(home, exp_home, "home_points"), (away, exp_away, "away_points")]:
-        o_line = max(9.5, round(exp_tm - 4.5) + 0.5)
-        u_line = round(exp_tm + 5.5) + 0.5
-        p_o = normal_prob_over(exp_tm, 10.2 if is_nfl else 11.5, o_line)
-        p_u = 1.0 - normal_prob_over(exp_tm, 10.2 if is_nfl else 11.5, u_line)
+        o_line = max(9.5, round(exp_tm - 5.5) + 0.5)
+        u_line = round(exp_tm + 6.5) + 0.5
+        p_o = normal_prob_over(exp_tm, _tm_std_fb, o_line)
+        p_u = 1.0 - normal_prob_over(exp_tm, _tm_std_fb, u_line)
         cat_team_tot["options"].append(_make_opt(
             pick=f"{tm} Total Puntos Over {o_line:.1f}",
             category="Total por Equipo",
@@ -321,13 +327,13 @@ def compute_full_nfl_game_data_engineering(game: dict) -> dict:
         ))
     categories.append(cat_team_tot)
 
-    # 4. PRIMERA MITAD (1H TOTAL Y POR EQUIPO - 4 líneas)
+    # 4. PRIMERA MITAD (1H TOTAL Y POR EQUIPO - Varianza de script inicial calibrada)
     cat_1h = {"category": "Primera Mitad (1st Half Over / Under)", "options": []}
-    exp_1h = round(proj_total * 0.49, 1)
-    h1_o = max(10.5, round(exp_1h - 4.5) + 0.5)
-    h1_u = round(exp_1h + 4.5) + 0.5
-    p_1h_o = normal_prob_over(exp_1h, 9.8 if is_nfl else 11.0, h1_o)
-    p_1h_u = 1.0 - normal_prob_over(exp_1h, 9.8 if is_nfl else 11.0, h1_u)
+    exp_1h = round(proj_total * 0.485, 1)
+    h1_o = max(10.5, round(exp_1h - 5.5) + 0.5)
+    h1_u = round(exp_1h + 5.5) + 0.5
+    p_1h_o = normal_prob_over(exp_1h, 10.8 if is_nfl else 12.2, h1_o)
+    p_1h_u = 1.0 - normal_prob_over(exp_1h, 10.8 if is_nfl else 12.2, h1_u)
     cat_1h["options"].append(_make_opt(
         pick=f"1ra Mitad Puntos Over {h1_o:.1f}",
         category="Primera Mitad",
@@ -362,9 +368,9 @@ def compute_full_nfl_game_data_engineering(game: dict) -> dict:
         direction="UNDER",
         void_rule="Solo cuentan Q1 + Q2.",
     ))
-    for tm, exp_tm, st_1h in [(home, exp_home * 0.49, "home_half_points"), (away, exp_away * 0.49, "away_half_points")]:
+    for tm, exp_tm, st_1h in [(home, exp_home * 0.49, "home_half_points"), (away, exp_away * 0.482, "away_half_points")]:
         t1h_o = max(3.5, round(exp_tm - 3.5) + 0.5)
-        p_t1h = normal_prob_over(exp_tm, 7.6 if is_nfl else 8.6, t1h_o)
+        p_t1h = normal_prob_over(exp_tm, 8.4 if is_nfl else 9.5, t1h_o)
         cat_1h["options"].append(_make_opt(
             pick=f"1ra Mitad {tm} Over {t1h_o:.1f} PTS",
             category="Primera Mitad Equipo",
@@ -386,18 +392,32 @@ def compute_full_nfl_game_data_engineering(game: dict) -> dict:
 
     def _opp_ctx(s: dict):
         p_team = s.get("team", home)
-        opp_tm = away if p_team == home else home
-        opp_def = a_def if p_team == home else h_def
-        tm_sp = home_spread if p_team == home else -home_spread
+        is_home_p = (p_team == home)
+        opp_tm = away if is_home_p else home
+        opp_def = a_def if is_home_p else h_def
+        tm_sp = home_spread if is_home_p else -home_spread
+        team_exp = exp_home if is_home_p else exp_away
+        base_tm_pts = 22.0 if is_nfl else 26.5
+        vegas_mult = max(0.84, min(1.22, (team_exp / base_tm_pts) ** 0.45))
+
         pass_yds_alw = float(opp_def.get("pass_yds_allowed", 218.0))
         rush_yds_alw = float(opp_def.get("rush_yds_allowed", 114.0))
         pass_rk = float(opp_def.get("pass_def_rank", 16))
         rush_rk = float(opp_def.get("rush_def_rank", 16))
-        pts_alw = float(opp_def.get("pts_allowed", 22.0 if is_nfl else 25.5))
-        # Pass Funnel & Rush Funnel + Game Script + Dome
-        pass_mult = max(0.84, min(1.20, 0.62 * (pass_yds_alw / 218.0) + 0.38 * (1.0 + (pass_rk - 16.5) * 0.0055) + (0.032 if is_dome else 0.0) + (0.035 if tm_sp >= 4.0 else 0.0)))
-        rush_mult = max(0.82, min(1.22, 0.62 * (rush_yds_alw / 114.0) + 0.38 * (1.0 + (rush_rk - 16.5) * 0.0065) + (0.045 if tm_sp <= -4.0 else (-0.03 if tm_sp >= 6.5 else 0.0))))
-        td_mult = max(0.82, min(1.24, pts_alw / (22.0 if is_nfl else 25.5)))
+        pts_alw = float(opp_def.get("pts_allowed", base_tm_pts))
+        # Target/Carry redistribution bump when key teammates are Out
+        pos_s = str(s.get("pos", "")).upper()
+        n_wr_out = home_wr_out if is_home_p else away_wr_out
+        n_rb_out = home_rb_out if is_home_p else away_rb_out
+        wr_bump = 1.09 if (pos_s in ("WR", "TE") and n_wr_out >= 1) else 1.0
+        rb_bump = 1.08 if (pos_s == "RB" and n_rb_out >= 1) else 1.0
+
+        # Pass Funnel & Rush Funnel + Vegas Implied Team Total + Game Script + Dome + Injuries
+        pass_raw = 0.62 * (pass_yds_alw / 218.0) + 0.38 * (1.0 + (pass_rk - 16.5) * 0.0055) + (0.032 if is_dome else 0.0) + (0.035 if tm_sp >= 4.0 else 0.0)
+        rush_raw = 0.62 * (rush_yds_alw / 114.0) + 0.38 * (1.0 + (rush_rk - 16.5) * 0.0065) + (0.045 if tm_sp <= -4.0 else (-0.03 if tm_sp >= 6.5 else 0.0))
+        pass_mult = max(0.82, min(1.25, pass_raw * (0.60 + 0.40 * vegas_mult) * wr_bump))
+        rush_mult = max(0.80, min(1.25, rush_raw * (0.60 + 0.40 * vegas_mult) * rb_bump))
+        td_mult = max(0.80, min(1.28, (pts_alw / base_tm_pts) * vegas_mult))
         return p_team, opp_tm, opp_def, pass_mult, rush_mult, td_mult
 
     # 5. YARDAS POR PASE DE QB (Empirical Bayes + Pass Funnel Rival)
@@ -462,17 +482,17 @@ def compute_full_nfl_game_data_engineering(game: dict) -> dict:
                 ))
     categories.append(cat_tds)
 
-    # 7. YARDAS TERRESTRES (RB / MOBILE QB - Cruzado por Rush Funnel Rival)
+    # 7. YARDAS TERRESTRES (RB / MOBILE QB - Cruzado por Rush Funnel + Vegas Total + Varianza OOS)
     cat_rush = {"category": "Yardas Terrestres (RB / QB Móvil)", "options": []}
     for s in stars:
         raw_rush = float(s.get("rush_yds", 0.0))
         if s.get("pos") == "RB" or raw_rush >= 25.0:
-            raw_rush = max(32.0, raw_rush)
-            base_rush = round(0.75 * raw_rush + 0.25 * 55.0, 1)
+            raw_rush = max(30.0, raw_rush)
+            base_rush = round(0.68 * raw_rush + 0.32 * 50.0, 1)
             p_team, opp_tm, opp_def, _, rush_mult, _ = _opp_ctx(s)
             adj_rush = round(base_rush * rush_mult, 1)
-            safe_line = max(18.5, round(adj_rush * 0.68) + 0.5)
-            p_rush = normal_prob_over(adj_rush, max(24.0, float(s.get('rush_yds_std') or adj_rush * 0.48)), safe_line)
+            safe_line = max(16.5, round(adj_rush * 0.63) + 0.5)
+            p_rush = normal_prob_over(adj_rush, max(27.5, float(s.get('rush_yds_std') or adj_rush * 0.54)), safe_line)
             cat_rush["options"].append(_make_opt(
                 pick=f"{s['name']} Over {safe_line:.1f} Yardas Terrestres",
                 category="Yardas Terrestres",
@@ -493,17 +513,17 @@ def compute_full_nfl_game_data_engineering(game: dict) -> dict:
             ))
     categories.append(cat_rush)
 
-    # 8. YARDAS DE RECEPCIÓN (WR / TE - Cruzado por Secundaria Rival)
+    # 8. YARDAS DE RECEPCIÓN (WR / TE - Cruzado por Secundaria + Vegas Total + Varianza OOS)
     cat_rec = {"category": "Yardas de Recepción (WR / TE)", "options": []}
     for s in stars:
         raw_rec = float(s.get("rec_yds", 0.0))
         if s.get("pos") in ("WR", "TE") or raw_rec >= 25.0:
-            raw_rec = max(32.0, raw_rec)
-            base_rec = round(0.75 * raw_rec + 0.25 * 48.0, 1)
+            raw_rec = max(28.0, raw_rec)
+            base_rec = round(0.68 * raw_rec + 0.32 * 45.0, 1)
             p_team, opp_tm, opp_def, pass_mult, _, _ = _opp_ctx(s)
             adj_rec = round(base_rec * pass_mult, 1)
-            safe_line = max(19.5, round(adj_rec * 0.66) + 0.5)
-            p_rec = normal_prob_over(adj_rec, max(25.0, float(s.get('rec_yds_std') or adj_rec * 0.55)), safe_line)
+            safe_line = max(16.5, round(adj_rec * 0.61) + 0.5)
+            p_rec = normal_prob_over(adj_rec, max(28.5, float(s.get('rec_yds_std') or adj_rec * 0.60)), safe_line)
             cat_rec["options"].append(_make_opt(
                 pick=f"{s['name']} Over {safe_line:.1f} Yardas de Recepción",
                 category="Yardas Recepción",

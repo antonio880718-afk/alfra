@@ -199,6 +199,31 @@ def sync_nba_date_from_espn(date_str: str) -> list:
         print(f"No events found for {date_str}")
         return []
 
+    # Detectar equipos en Back-to-Back (jugaron ayer) usando cache o scoreboard de ayer
+    b2b_teams = set()
+    try:
+        prev_dt = (datetime.strptime(date_str, "%Y%m%d") - timedelta(days=1)).strftime("%Y%m%d")
+        prev_cache = os.path.join(DATA_DIR, f"bball_schedule_{prev_dt}.json")
+        if os.path.exists(prev_cache):
+            with open(prev_cache, "r", encoding="utf-8") as _pf:
+                for _pg in json.load(_pf):
+                    if _pg.get("home"):
+                        b2b_teams.add(str(_pg["home"]))
+                    if _pg.get("away"):
+                        b2b_teams.add(str(_pg["away"]))
+        else:
+            _prev_nba_url = f"{LEAGUE_CONFIGS['NBA']['scoreboard']}?dates={prev_dt}"
+            _req_p = urllib.request.Request(_prev_nba_url, headers=HEADERS)
+            with urllib.request.urlopen(_req_p, timeout=6) as _rp:
+                _pd = json.loads(_rp.read().decode("utf-8"))
+                for _pev in _pd.get("events", []):
+                    for _pc in (_pev.get("competitions", [{}])[0].get("competitors", []) or []):
+                        _tn = _pc.get("team", {}).get("displayName", "")
+                        if _tn:
+                            b2b_teams.add(_tn)
+    except Exception:
+        pass
+
     event_summaries = {}
     with ThreadPoolExecutor(max_workers=8) as ex:
         futures = {
@@ -264,19 +289,43 @@ def sync_nba_date_from_espn(date_str: str) -> list:
             ou_val = 228.5 if l_key == "NBA" else 146.5
         box_athletes = extract_athletes_from_summary(s_data)
 
+        # Extraer bajas oficiales del parte de lesiones del partido (Out / Doubtful)
+        game_out_players = []
+        game_out_by_team = {h_team: set(), a_team: set()}
+        for _inj_blk in (s_data.get("injuries", []) if s_data else []):
+            _itm = _inj_blk.get("team", {}).get("displayName", "")
+            _tgt_tm = h_team if (_itm == h_team or h_team.lower() in _itm.lower()) else (a_team if (_itm == a_team or a_team.lower() in _itm.lower()) else _itm)
+            for _ij in (_inj_blk.get("injuries", []) or []):
+                _st_txt = str(_ij.get("status", "")).lower().strip()
+                if any(k in _st_txt for k in ("out", "doubtful", "inactive", "suspend")):
+                    _aname = (_ij.get("athlete") or {}).get("displayName", "").strip()
+                    if _aname:
+                        game_out_players.append(_aname)
+                        game_out_by_team.setdefault(_tgt_tm, set()).add(_aname.lower())
+        _game_out_lower = {x.lower() for x in game_out_players}
+
         # Estrellas priorizando rosters oficiales 2026 (season gameLog + std real) y scoreboard pre-juego
         try:
             _bl_path = os.path.join(DATA_DIR, "espn_injured_blacklist.json")
             _inj_bl = set(json.load(open(_bl_path, "r", encoding="utf-8"))) if os.path.exists(_bl_path) else set()
         except Exception:
             _inj_bl = set()
+        _all_out_lower = _inj_bl | _game_out_lower
 
+        home_out_ppg = 0.0
+        away_out_ppg = 0.0
         stars = []
         try:
             from nba_data_api import NBA_DEFAULT_STARS
             for _tm_k in (h_team, a_team):
                 for def_s in list(NBA_DEFAULT_STARS.get(_tm_k, [])):
-                    if def_s["name"].lower().strip() in _inj_bl:
+                    _dname = def_s["name"].lower().strip()
+                    if _dname in _all_out_lower:
+                        if _dname in _game_out_lower:
+                            if _tm_k == h_team:
+                                home_out_ppg += float(def_s.get("pts", 0.0))
+                            else:
+                                away_out_ppg += float(def_s.get("pts", 0.0))
                         continue
                     _sc = dict(def_s)
                     _sc["team"] = _tm_k
@@ -287,7 +336,7 @@ def sync_nba_date_from_espn(date_str: str) -> list:
         if len(stars) < 4:
             sb_stars = _extract_scoreboard_bball_stars(h, h_team) + _extract_scoreboard_bball_stars(a, a_team)
             for s_sb in sb_stars:
-                if s_sb["name"].lower().strip() in _inj_bl:
+                if s_sb["name"].lower().strip() in _all_out_lower:
                     continue
                 if not any(x["name"].lower() == s_sb["name"].lower() for x in stars):
                     # If game is already FINAL, scoreboard leaders reflect single-game stats -> regress heavily
@@ -365,6 +414,11 @@ def sync_nba_date_from_espn(date_str: str) -> list:
             "venue": f"{venue_name} ({city})" if city else venue_name,
             "home_defense": h_def,
             "away_defense": a_def,
+            "home_b2b": h_team in b2b_teams,
+            "away_b2b": a_team in b2b_teams,
+            "out_players": game_out_players,
+            "home_out_ppg": round(home_out_ppg, 1),
+            "away_out_ppg": round(away_out_ppg, 1),
             "stars": stars[:8],
             "boxscore_athletes": box_athletes
         })

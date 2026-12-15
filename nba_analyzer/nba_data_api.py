@@ -203,6 +203,18 @@ if os.path.exists(_TEAM_PROFILES_2026_FILE):
     except Exception:
         pass
 
+_NCAAB_PROFILES_2026_FILE = os.path.join(DATA_DIR, "ncaab_team_profiles_2026.json")
+if os.path.exists(_NCAAB_PROFILES_2026_FILE):
+    try:
+        with open(_NCAAB_PROFILES_2026_FILE, "r", encoding="utf-8") as _ncf:
+            _nc_loaded = json.load(_ncf)
+            if isinstance(_nc_loaded, dict) and _nc_loaded:
+                for _k, _v in _nc_loaded.items():
+                    if _k not in NBA_DEFENSE_PROFILES:
+                        NBA_DEFENSE_PROFILES[_k] = _v
+    except Exception:
+        pass
+
 _ROSTERS_2026_FILE = os.path.join(DATA_DIR, "espn_2026_bball_rosters.json")
 if os.path.exists(_ROSTERS_2026_FILE):
     try:

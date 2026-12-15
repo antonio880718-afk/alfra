@@ -56,7 +56,7 @@ CSV_MAP = {
 }
 SEASONS = ["2526", "2627"]
 
-HALF_LIFE_DAYS = 180.0
+HALF_LIFE_DAYS = 110.0
 SHRINK_K = 4.0            # partidos "fantasma" de contracción hacia la media de la liga
 XG_WEIGHT = 0.40          # peso del xG en la señal de goles (validado en backtest)
 MAX_GOALS = 10
@@ -401,6 +401,15 @@ def fit_league(csv_id: str, as_of: Optional[pd.Timestamp] = None) -> Dict[str, A
             fac = float((sub["_c"] * sub["_w"]).sum() + 8 * league_cards) / float((sub["_w"].sum() + 8) * league_cards)
             refs[r] = {"games": int(len(sub)), "cards_avg": round(float(sub["_c"].mean()), 2), "factor": fac}
         out["league_cards_avg"] = round(league_cards, 2)
+    last_dates = {}
+    for _, rw in d.iterrows():
+        dt = rw["date"]
+        if pd.isna(dt):
+            continue
+        for tm in (rw["home"], rw["away"]):
+            if tm not in last_dates or dt > last_dates[tm]:
+                last_dates[tm] = dt
+    out["last_team_dates"] = last_dates
     out["referees"] = refs
     _FIT_CACHE[key] = out
     return out
@@ -832,7 +841,50 @@ def _referee_factor(fit: Dict[str, Any], ref_name: str) -> Tuple[float, Optional
     return 1.0, None
 
 
-def predict_csv_tier(csv_id: str, home_csv: str, away_csv: str, as_of=None, referee: str = "") -> Dict[str, Any]:
+def _market_implied_lambdas(odds: Optional[Dict[str, Any]], rho: float = -0.05) -> Optional[Tuple[float, float]]:
+    """Convierte cuotas de mercado 1X2 (+ O2.5/U2.5) libres de vig en tasas esperadas (lam_h, lam_a)."""
+    if not odds or not all(k in odds and float(odds[k] or 0) > 1.02 for k in ("H", "D", "A")):
+        return None
+    try:
+        inv = [1.0 / float(odds["H"]), 1.0 / float(odds["D"]), 1.0 / float(odds["A"])]
+        s = sum(inv)
+        pH_m, pD_m, pA_m = inv[0] / s, inv[1] / s, inv[2] / s
+        has_ou = "O2.5" in odds and "U2.5" in odds and float(odds["O2.5"] or 0) > 1.02 and float(odds["U2.5"] or 0) > 1.02
+        if has_ou:
+            io = 1.0 / float(odds["O2.5"])
+            iu = 1.0 / float(odds["U2.5"])
+            pO_m = io / (io + iu)
+        else:
+            pO_m = None
+
+        lh, la = 1.45, 1.15
+        for _ in range(18):
+            M = score_matrix(lh, la, rho, mx=10)
+            I, J = np.indices(M.shape)
+            pH = float(M[I > J].sum())
+            pA = float(M[I < J].sum())
+            pD = float(M[I == J].sum())
+            # Ajuste de balance ataque/visita desde ratio H/A
+            if pH > 1e-4 and pA > 1e-4:
+                ratio_m = math.log(max(0.05, pH_m) / max(0.05, pA_m))
+                ratio_c = math.log(pH / pA)
+                diff = (ratio_m - ratio_c) * 0.28
+                lh *= math.exp(diff * 0.5)
+                la *= math.exp(-diff * 0.5)
+            # Ajuste de total esperado desde Over 2.5 o Draw
+            if pO_m is not None:
+                pO = float(M[(I + J) > 2].sum())
+                tot_adj = max(-0.25, min(0.25, (pO_m - pO) * 1.15))
+            else:
+                tot_adj = max(-0.20, min(0.20, (pD - pD_m) * 1.40))
+            lh = max(0.25, min(4.2, lh * math.exp(tot_adj * 0.5)))
+            la = max(0.20, min(3.8, la * math.exp(tot_adj * 0.5)))
+        return round(float(lh), 4), round(float(la), 4)
+    except Exception:
+        return None
+
+
+def predict_csv_tier(csv_id: str, home_csv: str, away_csv: str, as_of=None, referee: str = "", odds: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     fit = fit_league(csv_id, as_of)
     if not fit or home_csv not in fit["idx"] or away_csv not in fit["idx"]:
         return {"available": False, "reason": "Equipo sin partidos en el CSV antes de la fecha"}
@@ -850,22 +902,67 @@ def predict_csv_tier(csv_id: str, home_csv: str, away_csv: str, as_of=None, refe
         if not r:
             return None, None, None
         return (float(r["mu_h"] * r["att"][hi] * r["dfn"][ai]), float(r["mu_a"] * r["att"][ai] * r["dfn"][hi]), float(r["disp"]))
-    pred["lam_home"], pred["lam_away"], _ = lam("goals")
+    lh_raw, la_raw, _ = lam("goals")
     lh1, la1, _ = lam("ht_goals")
     if lh1 is None:
         return {"available": False, "reason": "Sin datos de medio tiempo"}
-    pred["lam_home_ht"] = min(lh1, pred["lam_home"] * 0.75)
-    pred["lam_away_ht"] = min(la1, pred["lam_away"] * 0.75)
     counts = {}
-    for st in ["corners", "cards", "sot", "fouls"]:
+    for st in ["corners", "cards", "sot", "fouls", "shots"]:
         h, a, disp = lam(st)
         if h is not None:
             counts[st] = {"home": h, "away": a, "disp": disp}
-    # Proyecciones empíricas de fueras de juego y tiros totales
+
+    # 1. Proxy xG por Remates al Arco (SOT): estabiliza varianza de finishing
+    sot_r = fit["stats"].get("sot")
+    if sot_r and "sot" in counts:
+        sot_h_cnt = counts["sot"]["home"]
+        sot_a_cnt = counts["sot"]["away"]
+        xg_sot_h = sot_h_cnt * (g["mu_h"] / max(1.5, sot_r["mu_h"]))
+        xg_sot_a = sot_a_cnt * (g["mu_a"] / max(1.5, sot_r["mu_a"]))
+        lh_v = 0.78 * lh_raw + 0.22 * xg_sot_h
+        la_v = 0.78 * la_raw + 0.22 * xg_sot_a
+    else:
+        lh_v, la_v = lh_raw, la_raw
+
+    # 2. Fatiga por días de descanso (congestión de calendario)
+    ref_ts = pd.Timestamp(as_of) if as_of is not None else pd.Timestamp.now().normalize()
+    ltd = fit.get("last_team_dates") or {}
+    rest_h = (ref_ts - ltd[home_csv]).days if home_csv in ltd else None
+    rest_a = (ref_ts - ltd[away_csv]).days if away_csv in ltd else None
+    pred["rest_days"] = {"home": int(rest_h) if rest_h is not None else None, "away": int(rest_a) if rest_a is not None else None}
+    if rest_h is not None and rest_a is not None:
+        if rest_h <= 3 and rest_a >= 6:
+            lh_v *= 0.96
+            la_v *= 1.03
+            if "cards" in counts:
+                counts["cards"]["home"] *= 1.05
+        elif rest_a <= 3 and rest_h >= 6:
+            la_v *= 0.96
+            lh_v *= 1.03
+            if "cards" in counts:
+                counts["cards"]["away"] *= 1.05
+
+    # 3. Anclaje bayesiano con consenso de cuotas reales de mercado (28%)
+    mkt_lam = _market_implied_lambdas(odds, fit["rho"])
+    pred["market_anchored"] = mkt_lam is not None
+    if mkt_lam is not None:
+        lh_v = 0.72 * lh_v + 0.28 * mkt_lam[0]
+        la_v = 0.72 * la_v + 0.28 * mkt_lam[1]
+
+    pred["lam_home"] = max(0.25, float(lh_v))
+    pred["lam_away"] = max(0.20, float(la_v))
+    # Escala 1T proporcional a la calibración final de goles FT
+    ht_scale_h = pred["lam_home"] / max(0.25, lh_raw)
+    ht_scale_a = pred["lam_away"] / max(0.20, la_raw)
+    pred["lam_home_ht"] = min(lh1 * ht_scale_h, pred["lam_home"] * 0.75)
+    pred["lam_away_ht"] = min(la1 * ht_scale_a, pred["lam_away"] * 0.75)
+
+    # Proyecciones de tiros totales reales (si no hubo en CSV usa fallback SOT) y offsides
     counts["offsides"] = {"home": max(0.9, min(4.2, 1.85 * (pred["lam_home"] / 1.5))), "away": max(0.8, min(3.8, 1.55 * (pred["lam_away"] / 1.2))), "disp": 1.25}
-    sot_h_cnt = counts.get("sot", {}).get("home", 4.5)
-    sot_a_cnt = counts.get("sot", {}).get("away", 3.8)
-    counts["shots"] = {"home": max(6.5, min(22.0, sot_h_cnt * 2.85)), "away": max(5.5, min(19.0, sot_a_cnt * 2.80)), "disp": 1.20}
+    if "shots" not in counts:
+        sot_h_cnt = counts.get("sot", {}).get("home", 4.5)
+        sot_a_cnt = counts.get("sot", {}).get("away", 3.8)
+        counts["shots"] = {"home": max(6.5, min(22.0, sot_h_cnt * 2.85)), "away": max(5.5, min(19.0, sot_a_cnt * 2.80)), "disp": 1.20}
     rf, rinfo = _referee_factor(fit, referee)
     if "cards" in counts and rf != 1.0:
         counts["cards"]["home"] *= rf
@@ -975,8 +1072,14 @@ def predict_match(m: Dict[str, Any], as_of=None, with_odds: bool = True) -> Dict
 
     cid_h, h_csv = find_team_league(home, code)
     cid_a, a_csv = find_team_league(away, code)
+    odds = {}
+    if with_odds:
+        if cid_h and cid_h == cid_a and h_csv and a_csv:
+            odds = _fd_fixture_odds(cid_h, h_csv, a_csv)
+        if not odds:
+            odds = _espn_odds(summary)
     if cid_h and cid_h == cid_a:
-        pred = predict_csv_tier(cid_h, h_csv, a_csv, as_of, referee)
+        pred = predict_csv_tier(cid_h, h_csv, a_csv, as_of, referee, odds=odds if with_odds else None)
         if pred.get("available"):
             pred["csv_names"] = [h_csv, a_csv]
     else:
@@ -984,18 +1087,18 @@ def predict_match(m: Dict[str, Any], as_of=None, with_odds: bool = True) -> Dict
     if not pred.get("available") and hid and aid:
         p2 = predict_espn_tier(hid, aid, as_of, referee, neutral)
         if p2.get("available"):
+            if with_odds and odds:
+                mkt_l = _market_implied_lambdas(odds, float(p2.get("rho", -0.05)))
+                if mkt_l is not None:
+                    p2["lam_home"] = max(0.25, 0.72 * p2["lam_home"] + 0.28 * mkt_l[0])
+                    p2["lam_away"] = max(0.20, 0.72 * p2["lam_away"] + 0.28 * mkt_l[1])
+                    p2["market_anchored"] = True
             pred = p2
         else:
             pred["reason"] = f"{pred.get('reason')} | {p2.get('reason')}"
 
     pred.update({"home": home, "away": away, "league": m.get("league", ""), "code": code,
                  "time_cdmx": m.get("time_cdmx", ""), "event_id": eid, "referee_name": referee})
-    odds = {}
-    if with_odds:
-        if pred.get("tier") == "A" and pred.get("csv_names"):
-            odds = _fd_fixture_odds(cid_h, *pred["csv_names"])
-        if not odds:
-            odds = _espn_odds(summary)
     pred["odds"] = odds
     if pred.get("available"):
         pred["markets"] = build_markets(pred)
@@ -1142,7 +1245,8 @@ def compute_hybrid_match_distributions(
 
     pred = None
     if cid_h and cid_h == cid_a:
-        t_pred = predict_csv_tier(cid_h, h_csv, a_csv)
+        hyb_odds = _fd_fixture_odds(cid_h, h_csv, a_csv)
+        t_pred = predict_csv_tier(cid_h, h_csv, a_csv, odds=hyb_odds or None)
         if t_pred.get("available"):
             pred = t_pred
 
@@ -1242,8 +1346,8 @@ def compute_hybrid_match_distributions(
                 h_adv_t = math.sqrt(g_pri_t["mu_h"] / max(0.5, g_pri_t["mu_a"]))
                 lh_form = (float(ph.get("goals_avg", 1.45)) * float(pa.get("goals_ag_avg", 1.25)) / max(0.6, mu_g_t)) * h_adv_t
                 la_form = (float(pa.get("goals_avg", 1.20)) * float(ph.get("goals_ag_avg", 1.15)) / max(0.6, mu_g_t)) / h_adv_t
-                pred["lam_home"] = max(0.35, min(3.60, 0.75 * float(pred["lam_home"]) + 0.25 * lh_form))
-                pred["lam_away"] = max(0.25, min(3.20, 0.75 * float(pred["lam_away"]) + 0.25 * la_form))
+                pred["lam_home"] = max(0.35, min(3.60, 0.85 * float(pred["lam_home"]) + 0.15 * lh_form))
+                pred["lam_away"] = max(0.25, min(3.20, 0.85 * float(pred["lam_away"]) + 0.15 * la_form))
             except Exception:
                 pass
         # Ajustar tarjetas del Tier A con el árbitro asignado al partido y paridad competitiva
