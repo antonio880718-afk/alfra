@@ -76,7 +76,7 @@ LEAGUES_CONFIG = [
 ]
 
 def fetch_league_games_by_date(league_code: str, date_str: str) -> List[Dict[str, Any]]:
-    url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{league_code}/scoreboard?dates={date_str}"
+    url = f"https://site.web.api.espn.com/apis/site/v2/sports/soccer/{league_code}/scoreboard?dates={date_str}"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
         resp = urllib.request.urlopen(req, timeout=5)

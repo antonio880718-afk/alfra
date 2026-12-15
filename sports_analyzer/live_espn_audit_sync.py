@@ -217,7 +217,7 @@ def _fetch_single_event_summary(m: Dict[str, Any], refs_db: Dict[str, Any]) -> t
     code = str(m.get("code", ""))
     if not eid or not code or "_" in eid:
         return m, None
-    url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{code}/summary?event={eid}"
+    url = f"https://site.web.api.espn.com/apis/site/v2/sports/soccer/{code}/summary?event={eid}"
     try:
         req = urllib.request.Request(url, headers=HEADERS)
         with urllib.request.urlopen(req, timeout=8) as r:

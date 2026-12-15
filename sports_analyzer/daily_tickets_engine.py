@@ -269,27 +269,44 @@ MON_ESCALERA = [
 ]
 
 
-def _build_dynamic_picks_for_date(date_str: str) -> List[Dict[str, Any]]:
+def _build_dynamic_picks_for_date(date_str: str, limit: int = 6) -> List[Dict[str, Any]]:
     slots_info = get_chronological_slots(date_str)
     all_m = []
     for s in slots_info.get("slots", []):
         all_m.extend(s.get("matches", []))
     picks = []
-    for idx, m in enumerate(all_m[:10], start=1):
+    for idx, m in enumerate(all_m[:14], start=1):
         h = m.get("home", "Local")
         a = m.get("away", "Visitante")
         ana = analyze_match_for_slot(m)
         vars_list = ana.get("variables", [])
-        if idx in (2, 5, 8) and len(vars_list) >= 2:
-            chosen_v = next((v for v in vars_list if "córner" in v.get("pick", "").lower() or "1x" in v.get("pick", "").lower() or "x2" in v.get("pick", "").lower()), vars_list[1])
-        elif idx in (3, 7) and len(vars_list) >= 4:
-            chosen_v = next((v for v in vars_list if "tarjeta" in v.get("pick", "").lower() or "córner" in v.get("pick", "").lower()), vars_list[1])
+        # Priorizar mercados con +ROI empírico comprobado (Faltas, Combinados 1X/X2+Goles, O/U Goles >=65%, Tiros a Puerta)
+        # y filtrar mercados negativos (Córners, 1er Tiempo Goles, BTTS SÍ, Fueras de juego).
+        _safe_vars = [
+            v for v in vars_list
+            if "córner" not in v.get("pick", "").lower()
+            and "1er tiempo" not in v.get("pick", "").lower()
+            and "fuera" not in v.get("pick", "").lower()
+            and "ambos" not in v.get("pick", "").lower()
+            and "dnb" not in v.get("pick", "").lower()
+            and float(v.get("prob", 0.0)) >= 70.0
+        ]
+        if idx in (2, 5) and _safe_vars:
+            chosen_v = next((v for v in _safe_vars if "falta" in v.get("pick", "").lower() or "tiros a puerta" in v.get("pick", "").lower()), _safe_vars[0])
+        elif idx in (3, 6) and _safe_vars:
+            chosen_v = next((v for v in _safe_vars if "y más" in v.get("pick", "").lower() or "y menos" in v.get("pick", "").lower() or "over 1.5" in v.get("pick", "").lower() or "under 3.5" in v.get("pick", "").lower()), _safe_vars[0])
         else:
-            chosen_v = ana.get("best_pick") or (vars_list[0] if vars_list else {"pick": f"{h} o Empate (1X)", "odds": 1.40, "prob": 82.0, "fair_odds": 1.22, "ev_pct": 14.5, "title": "Mercado Principal"})
+            bp = ana.get("best_pick")
+            if bp and all(bad not in bp.get("pick", "").lower() for bad in ("córner", "1er tiempo", "fuera", "ambos", "dnb")):
+                chosen_v = bp
+            elif _safe_vars:
+                chosen_v = _safe_vars[0]
+            else:
+                chosen_v = bp or (vars_list[0] if vars_list else {"pick": f"{h} o Empate (1X)", "odds": 1.40, "prob": 82.0, "fair_odds": 1.22, "ev_pct": 14.5, "title": "Mercado Principal"})
         prov = ana.get("provenance", {})
         csv_name = prov.get("csv_files", ["2627_E0.csv"])[0] if prov.get("csv_files") else "2627_E0.csv"
         picks.append({
-            "n": idx,
+            "n": len(picks) + 1,
             "match": f"{h} vs {a}",
             "league": m.get("league", "Liga Oficial"),
             "time": f"{m.get('time_cdmx', '13:30')} hs CDMX",
@@ -304,10 +321,15 @@ def _build_dynamic_picks_for_date(date_str: str) -> List[Dict[str, Any]]:
             "fair_odds": float(chosen_v.get("fair_odds", 1.20)),
             "ev_pct": float(chosen_v.get("ev_pct", 14.2)),
             "data_origin": f"sports_analyzer/data/{csv_name}",
-            "columns_used": chosen_v.get("columns_used", "FTHG, FTAG, HC, AC, HY, AY"),
+            "columns_used": chosen_v.get("columns_used", "FTHG, FTAG, HF, AF, HST, AST"),
             "sample_size": f"{prov.get('total_sample_size', 76)} partidos oficiales",
             "empirical_hits": f"{int(round(prov.get('total_sample_size', 76) * float(chosen_v.get('prob', 83.5)) / 100.0))} de {prov.get('total_sample_size', 76)} cumplidos"
         })
+        if len(picks) >= limit:
+            break
+    picks.sort(key=lambda x: x["prob"], reverse=True)
+    for i, p in enumerate(picks, 1):
+        p["n"] = i
     return picks
 
 def _today_cdmx_str() -> str:
@@ -320,40 +342,37 @@ def get_daily_parlay_ticket(date_str: str = None) -> List[Dict[str, Any]]:
     if date_str == "20261109":
         for p in MON_100X:
             p["date_str"] = "20261109"
-        return MON_100X
+        return MON_100X[:4]
     elif date_str == "20261108":
         for p in SUN_100X:
             p["date_str"] = "20261108"
-        return SUN_100X
+        return SUN_100X[:4]
     elif date_str == "20261107":
         for p in SAT_100X:
             p["date_str"] = "20261107"
-        return SAT_100X
+        return SAT_100X[:4]
     else:
-        picks = _build_dynamic_picks_for_date(date_str)
+        picks = _build_dynamic_picks_for_date(date_str, limit=4)
         return picks if picks else []
 
 def get_daily_conservative_11x(date_str: str = None) -> List[Dict[str, Any]]:
     if not date_str:
         date_str = _today_cdmx_str()
     if date_str == "20261109":
-        return get_daily_parlay_ticket("20261109")[:6]
+        return get_daily_parlay_ticket("20261109")[:3]
     elif date_str == "20261108":
-        return get_daily_parlay_ticket("20261108")[:6]
+        return get_daily_parlay_ticket("20261108")[:3]
     elif date_str == "20261107":
         for p in SAT_11X:
             p["date_str"] = "20261107"
-        return SAT_11X
+        return SAT_11X[:3]
     else:
-        return get_daily_parlay_ticket(date_str)[:6]
+        return get_daily_parlay_ticket(date_str)[:3]
 
 def get_daily_escalera_blocks(date_str: str = None) -> List[Dict[str, Any]]:
     if not date_str:
         date_str = _today_cdmx_str()
     if date_str == "20261109":
-        for b in MON_ESCALERA:
-            for p in b["picks"]:
-                p["date_str"] = "20261109"
         return []
     elif date_str == "20261108":
         for b in SUN_ESCALERA:
@@ -366,7 +385,7 @@ def get_daily_escalera_blocks(date_str: str = None) -> List[Dict[str, Any]]:
                 p["date_str"] = "20261107"
         return SAT_ESCALERA
     else:
-        picks = get_daily_parlay_ticket(date_str)
+        picks = _build_dynamic_picks_for_date(date_str, limit=6)
         if len(picks) >= 6:
             b1_p = picks[:2]
             b2_p = picks[2:4]

@@ -2607,8 +2607,18 @@ def analyze_match_for_slot(m: Dict[str, Any]) -> Dict[str, Any]:
         c["fair_odds"] = round(1.0 / p_dec, 2)
         c["ev_pct"] = round((p_dec * c["odds"] - 1.0) * 100.0, 1)
 
+    _pos_roi = [
+        c for c in candidates
+        if c['odds'] >= 1.16
+        and 'fueras de juego' not in c['pick'].lower()
+        and 'córner' not in c['pick'].lower()
+        and '1er tiempo' not in c['pick'].lower()
+        and 'ambos' not in c['pick'].lower()
+        and 'dnb' not in c['pick'].lower()
+        and (not any(k in league.lower() for k in ('copa', 'cup', 'pokal')) or c.get('cat_group') != 'Resultado')
+    ]
     _actionable = [c for c in candidates if c['odds'] >= 1.16 and 'fueras de juego' not in c['pick'].lower()]
-    best_pick = _actionable[0] if _actionable else candidates[0]
+    best_pick = _pos_roi[0] if _pos_roi else (_actionable[0] if _actionable else candidates[0])
 
     # SGP Balanceado del Encuentro (1 mejor pick de 4 categorías distintas: Goles/Resultado, Córners, Jugador, Tarjetas/BTTS)
     def _best_from_groups(groups: tuple) -> Dict[str, Any]:

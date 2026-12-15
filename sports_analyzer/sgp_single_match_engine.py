@@ -14,7 +14,7 @@ def fetch_match_rosters_and_details(league_code: str, event_id: str) -> Dict[str
     Obtiene los rosters oficiales y alineaciones desde la API de ESPN.
     Identifica titulares (starter: True), suplentes y formación táctica.
     """
-    url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{league_code}/summary?event={event_id}"
+    url = f"https://site.web.api.espn.com/apis/site/v2/sports/soccer/{league_code}/summary?event={event_id}"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
         data = json.loads(urllib.request.urlopen(req, timeout=6).read().decode("utf-8"))

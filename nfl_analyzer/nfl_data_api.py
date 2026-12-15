@@ -22,12 +22,12 @@ HEADERS = {
 
 LEAGUE_ENDPOINTS = {
     "NFL": {
-        "scoreboard": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard",
-        "summary": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event="
+        "scoreboard": "https://site.web.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard",
+        "summary": "https://site.web.api.espn.com/apis/site/v2/sports/football/nfl/summary?event="
     },
     "NCAAF": {
-        "scoreboard": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard",
-        "summary": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event="
+        "scoreboard": "https://site.web.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard",
+        "summary": "https://site.web.api.espn.com/apis/site/v2/sports/football/college-football/summary?event="
     }
 }
 
@@ -132,7 +132,7 @@ def fetch_espn_football_summary_cached(sport: str, league: str, event_id: str) -
                 return json.load(f)
         except Exception:
             pass
-    url = f"https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/summary?event={event_id}"
+    url = f"https://site.web.api.espn.com/apis/site/v2/sports/{sport}/{league}/summary?event={event_id}"
     try:
         req = urllib.request.Request(url, headers=HEADERS)
         with urllib.request.urlopen(req, timeout=5) as r:

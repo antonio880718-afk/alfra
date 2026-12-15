@@ -438,7 +438,7 @@ def espn_summary(event_id: str, league_slug: str = "all", ttl: Optional[float] =
         return c
     data = None
     for slug in [league_slug or "all", "all"]:
-        data = _http_json(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/summary?event={event_id}")
+        data = _http_json(f"https://site.web.api.espn.com/apis/site/v2/sports/soccer/{slug}/summary?event={event_id}")
         if data and data.get("header"):
             break
     if data and data.get("header"):
@@ -508,7 +508,7 @@ def espn_team_history(team_id: str, as_of=None, n_last: int = 14) -> List[Dict[s
     path = os.path.join(ESPN_CACHE, f"team_{team_id}.json")
     sched = _cache_read(path, 6 * 3600)
     if sched is None:
-        raw = _http_json(f"https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/{team_id}/schedule")
+        raw = _http_json(f"https://site.web.api.espn.com/apis/site/v2/sports/soccer/all/teams/{team_id}/schedule")
         if raw:
             evs = []
             for e in raw.get("events", []):
@@ -1042,9 +1042,17 @@ def select_picks(pred: Dict[str, Any], min_prob: float = 70.0, max_prob: float =
     return picked
 
 
-def value_picks(pred: Dict[str, Any], min_ev: float = 4.0, min_prob: float = 40.0) -> List[Dict[str, Any]]:
-    return sorted([m for m in pred.get("markets", []) if m.get("ev", -99) >= min_ev and m["prob"] >= min_prob],
-                  key=lambda x: -x["ev"])
+def value_picks(pred: Dict[str, Any], min_ev: float = 4.0, min_prob: float = 60.0) -> List[Dict[str, Any]]:
+    out = []
+    for m in pred.get("markets", []):
+        if m.get("ev", -99) < min_ev or m["prob"] < min_prob:
+            continue
+        if m.get("group") == "1X2" and m["prob"] < 65.0:
+            continue
+        if m.get("group") in ("Córners", "1er Tiempo"):
+            continue
+        out.append(m)
+    return sorted(out, key=lambda x: -x["ev"])
 
 
 # =====================================================================================

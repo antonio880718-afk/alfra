@@ -19,12 +19,12 @@ HEADERS = {
 
 LEAGUE_CONFIGS = {
     "NFL": {
-        "scoreboard": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard",
+        "scoreboard": "https://site.web.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard",
         "sport": "football",
         "league": "nfl"
     },
     "NCAAF": {
-        "scoreboard": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard",
+        "scoreboard": "https://site.web.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard",
         "sport": "football",
         "league": "college-football"
     }
@@ -32,7 +32,7 @@ LEAGUE_CONFIGS = {
 
 
 def fetch_espn_summary(event_id: str, sport: str, league: str) -> dict:
-    url = f"https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/summary?event={event_id}"
+    url = f"https://site.web.api.espn.com/apis/site/v2/sports/{sport}/{league}/summary?event={event_id}"
     try:
         req = urllib.request.Request(url, headers=HEADERS)
         with urllib.request.urlopen(req, timeout=10) as r:

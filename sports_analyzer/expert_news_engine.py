@@ -59,7 +59,7 @@ def query_rss(query: str, hl: str = "es-419", gl: str = "MX", ceid: str = "MX:es
 
 def query_espn_news(league_code: str, home_team: str, away_team: str) -> List[Dict[str, str]]:
     slug = ESPN_LEAGUE_MAP.get(league_code, "eng.1")
-    url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/news"
+    url = f"https://site.web.api.espn.com/apis/site/v2/sports/soccer/{slug}/news"
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     out = []
     try:
