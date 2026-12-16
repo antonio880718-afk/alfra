@@ -89,5 +89,124 @@
     "precip_prob": 0.0,
     "temp_c": 9.5,
     "available": true
+  },
+  "amsterdam|20261217|14": {
+    "is_dome": false,
+    "wind_kph": 7.6,
+    "precip_prob": 9.0,
+    "temp_c": 9.7,
+    "available": true
+  },
+  "monaco|20261217|14": {
+    "is_dome": false,
+    "wind_kph": 9.5,
+    "precip_prob": 25.0,
+    "temp_c": 13.8,
+    "available": true
+  },
+  "bergamo|20261217|14": {
+    "is_dome": false,
+    "wind_kph": 2.2,
+    "precip_prob": 15.0,
+    "temp_c": 6.8,
+    "available": true
+  },
+  "banja luka|20261217|14": {
+    "is_dome": false,
+    "wind_kph": 2.6,
+    "precip_prob": 0.0,
+    "temp_c": 10.2,
+    "available": true
+  },
+  "braga|20261217|14": {
+    "is_dome": false,
+    "wind_kph": 7.0,
+    "precip_prob": 78.0,
+    "temp_c": 9.7,
+    "available": true
+  },
+  "lugano|20261217|14": {
+    "is_dome": false,
+    "wind_kph": 2.3,
+    "precip_prob": 18.0,
+    "temp_c": 9.2,
+    "available": true
+  },
+  "enschede|20261217|14": {
+    "is_dome": false,
+    "wind_kph": 5.0,
+    "precip_prob": 55.0,
+    "temp_c": 8.0,
+    "available": true
+  },
+  "encamp|20261217|14": {
+    "is_dome": false,
+    "wind_kph": 7.5,
+    "precip_prob": 40.0,
+    "temp_c": 4.8,
+    "available": true
+  },
+  "jablonec|20261217|14": {
+    "is_dome": false,
+    "wind_kph": 8.5,
+    "precip_prob": 0.0,
+    "temp_c": 4.0,
+    "available": true
+  },
+  "ghent|20261217|14": {
+    "is_dome": false,
+    "wind_kph": 6.8,
+    "precip_prob": 9.0,
+    "temp_c": 9.7,
+    "available": true
+  },
+  "kaunas|20261217|14": {
+    "is_dome": false,
+    "wind_kph": 19.1,
+    "precip_prob": 0.0,
+    "temp_c": 3.6,
+    "available": true
+  },
+  "athens|20261217|14": {
+    "is_dome": false,
+    "wind_kph": 3.1,
+    "precip_prob": 0.0,
+    "temp_c": 13.9,
+    "available": true
+  },
+  "belgrade|20261217|14": {
+    "is_dome": false,
+    "wind_kph": 5.8,
+    "precip_prob": 0.0,
+    "temp_c": 11.1,
+    "available": true
+  },
+  "craiova|20261217|14": {
+    "is_dome": false,
+    "wind_kph": 0.5,
+    "precip_prob": 0.0,
+    "temp_c": 5.6,
+    "available": true
+  },
+  "fleetwood|20261217|14": {
+    "is_dome": false,
+    "wind_kph": 12.4,
+    "precip_prob": 0.0,
+    "temp_c": 5.0,
+    "available": true
+  },
+  "la línea de la concepción|20261217|12": {
+    "is_dome": false,
+    "wind_kph": 19.2,
+    "precip_prob": 0.0,
+    "temp_c": 14.5,
+    "available": true
+  },
+  "ávila|20261217|14": {
+    "is_dome": false,
+    "wind_kph": 16.3,
+    "precip_prob": 0.0,
+    "temp_c": 5.6,
+    "available": true
   }
 }

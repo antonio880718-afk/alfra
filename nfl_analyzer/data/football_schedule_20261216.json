@@ -16,8 +16,8 @@
     "home_1h_score": null,
     "away_1h_score": null,
     "total_1h_points": null,
-    "spread_str": "FRES -4",
-    "over_under": 55.5,
+    "spread_str": "FRES -3.5",
+    "over_under": 56.5,
     "is_dome": false,
     "weather": {
       "is_dome": false,
@@ -27,14 +27,14 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 1.556,
-      "moneyline_away": 2.5,
-      "spread_line": -4.0,
-      "spread_home_odds": 1.909,
-      "spread_away_odds": 1.909,
-      "ou_line": 55.5,
-      "over_odds": 1.893,
-      "under_odds": 1.926,
+      "moneyline_home": 1.617,
+      "moneyline_away": 2.36,
+      "spread_line": -3.5,
+      "spread_home_odds": 1.952,
+      "spread_away_odds": 1.87,
+      "ou_line": 56.5,
+      "over_odds": 1.926,
+      "under_odds": 1.893,
       "provider": "Draft Kings"
     },
     "venue": "Hiram Bithorn Stadium",
