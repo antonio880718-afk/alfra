@@ -6,7 +6,7 @@ Dos Modos de Operación Integrados:
 2. ⚡ CARTELERA DE PARTIDOS & RETO ESCALERA (Combinadas para duplicar ~2.00x con 7 motores y MiroFish)
 """
 
-import sys, os
+import sys, os, json
 _app_dir = os.path.dirname(os.path.abspath(__file__))
 if _app_dir not in sys.path:
     sys.path.insert(0, _app_dir)
@@ -355,7 +355,7 @@ import pandas as pd
 
 # Sincronización automática ESPN en vivo si hay partidos de hoy/ayer pendientes o sin acta (TTL 120s)
 from live_espn_audit_sync import sync_recent_dates_if_stale, sync_soccer_date_from_espn
-_sync_info = sync_recent_dates_if_stale(date_str, max_age_sec=120)
+_sync_info = sync_recent_dates_if_stale(date_str, max_age_sec=600)
 
 # Cargar franjas horarias y auditoría de la fecha seleccionada (Instantáneo <0.005s)
 slots_data = get_chronological_slots(date_str)
@@ -530,7 +530,7 @@ def _get_bs_mtime(dates_list):
         mtimes.append(os.path.getmtime(p) if os.path.exists(p) else 0.0)
     return tuple(mtimes)
 
-@st.cache_data(ttl=3600, show_spinner=False)
+@st.cache_data(ttl=3600, show_spinner=False, max_entries=2)
 def _cached_complete_match_by_match_pdf(d_str, bs_mtimes=None, _ver=_ENGINE_VER):
     import os
     p = os.path.join(os.path.dirname(__file__), "data", f"Reporte_TODOS_Los_Picks_Organizados_Por_Partido_{d_str}.pdf")
@@ -545,7 +545,7 @@ def _cached_complete_match_by_match_pdf(d_str, bs_mtimes=None, _ver=_ENGINE_VER)
     except Exception:
         return b"%PDF-1.4\n%ALFRA\n"
 
-@st.cache_data(ttl=3600, show_spinner=False)
+@st.cache_data(ttl=3600, show_spinner=False, max_entries=2)
 def _cached_pdf_bytes(dates_tuple, bs_mtimes=None, _ver=_ENGINE_VER):
     import os
     if len(dates_tuple) > 1:
@@ -574,7 +574,7 @@ def _cached_pdf_bytes(dates_tuple, bs_mtimes=None, _ver=_ENGINE_VER):
             return b"%PDF-1.4\n%ALFRA\n"
     return b"%PDF-1.4\n%ALFRA\n"
 
-@st.cache_data(ttl=180, show_spinner=False)
+@st.cache_data(ttl=180, show_spinner=False, max_entries=2)
 def _cached_predictions_pdf_bytes(d_str, bs_mtimes, _ver=_ENGINE_VER):
     import os
     p = os.path.join(os.path.dirname(__file__), "data", f"Predicciones_Del_Dia_{d_str}_Alfra.pdf")
@@ -589,7 +589,7 @@ def _cached_predictions_pdf_bytes(d_str, bs_mtimes, _ver=_ENGINE_VER):
         pass
     return pdf_b
 
-@st.cache_data(ttl=120, show_spinner=False)
+@st.cache_data(ttl=120, show_spinner=False, max_entries=2)
 def _cached_audit_table_data(dates_tuple, bs_mtimes, _ver=_ENGINE_VER):
     return collect_full_picks_audit_data(list(dates_tuple))
 
@@ -602,32 +602,44 @@ _all_bs_mtime = _get_bs_mtime(_all_dates_tuple)
 
 pdf_col0, pdf_col1, pdf_col2 = st.columns(3)
 with pdf_col0:
-    st.download_button(
-        label=f"📂 DESCARGAR PDF: TODOS LOS PICKS ORGANIZADOS POR PARTIDO ({selected_date.strftime('%d/%m/%Y')})",
-        data=_cached_complete_match_by_match_pdf(date_str, _cur_bs_mtime),
-        file_name=f"Reporte_TODOS_Los_Picks_Organizados_Por_Partido_{date_str}.pdf",
-        mime="application/pdf",
-        use_container_width=True,
-        key=f"dl_pdf_all_match_{date_str}"
-    )
+    _k0 = f"prep_pdf_all_match_{date_str}"
+    if st.button(f"📂 Generar PDF: Todos los Picks ({selected_date.strftime('%d/%m/%Y')})", key=f"btn_{_k0}", use_container_width=True):
+        st.session_state[_k0] = True
+    if st.session_state.get(_k0):
+        st.download_button(
+            label=f"⬇️ Descargar PDF por Partido ({selected_date.strftime('%d/%m/%Y')})",
+            data=_cached_complete_match_by_match_pdf(date_str, _cur_bs_mtime),
+            file_name=f"Reporte_TODOS_Los_Picks_Organizados_Por_Partido_{date_str}.pdf",
+            mime="application/pdf",
+            use_container_width=True,
+            key=f"dl_pdf_all_match_{date_str}"
+        )
 with pdf_col1:
-    st.download_button(
-        label=f"📄 DESCARGAR PDF AUDITORÍA ({selected_date.strftime('%d/%m/%Y')}) — ACIERTOS / FALLOS",
-        data=_cached_pdf_bytes((date_str,), _cur_bs_mtime),
-        file_name=f"Reporte_Picks_Alfra_{date_str}.pdf",
-        mime="application/pdf",
-        use_container_width=True,
-        key=f"dl_pdf_day_{date_str}"
-    )
+    _k1 = f"prep_pdf_day_{date_str}"
+    if st.button(f"📄 Generar PDF Auditoría ({selected_date.strftime('%d/%m/%Y')})", key=f"btn_{_k1}", use_container_width=True):
+        st.session_state[_k1] = True
+    if st.session_state.get(_k1):
+        st.download_button(
+            label=f"⬇️ Descargar Auditoría ({selected_date.strftime('%d/%m/%Y')})",
+            data=_cached_pdf_bytes((date_str,), _cur_bs_mtime),
+            file_name=f"Reporte_Picks_Alfra_{date_str}.pdf",
+            mime="application/pdf",
+            use_container_width=True,
+            key=f"dl_pdf_day_{date_str}"
+        )
 with pdf_col2:
-    st.download_button(
-        label="📑 DESCARGAR PDF CONSOLIDADO (Sáb 7 + Dom 8 + Lun 9 + Mar 10 Nov)",
-        data=_cached_pdf_bytes(_all_dates_tuple, _all_bs_mtime),
-        file_name="Reporte_Auditoria_Picks_Alfra_Completo.pdf",
-        mime="application/pdf",
-        use_container_width=True,
-        key="dl_pdf_all_weekend"
-    )
+    _k2 = "prep_pdf_all_weekend"
+    if st.button("📑 Generar PDF Auditoría Consolidada", key=f"btn_{_k2}", use_container_width=True):
+        st.session_state[_k2] = True
+    if st.session_state.get(_k2):
+        st.download_button(
+            label="⬇️ Descargar PDF Consolidado",
+            data=_cached_pdf_bytes(_all_dates_tuple, _all_bs_mtime),
+            file_name="Reporte_Auditoria_Picks_Alfra_Completo.pdf",
+            mime="application/pdf",
+            use_container_width=True,
+            key="dl_pdf_all_weekend"
+        )
 
 
 # -------------------------------------------------------------
