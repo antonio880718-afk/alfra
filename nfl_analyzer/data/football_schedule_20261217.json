@@ -27,15 +27,15 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 5.82,
+      "moneyline_home": 5.83,
       "moneyline_away": 1.152,
       "spread_line": 10.5,
       "spread_home_odds": 1.909,
       "spread_away_odds": 1.917,
       "ou_line": 50.5,
-      "over_odds": 1.885,
+      "over_odds": 1.877,
       "under_odds": 1.943,
-      "provider": "Draft Kings"
+      "provider": "DraftKings"
     },
     "venue": "SoFi Stadium",
     "home_defense": {
@@ -57,7 +57,9 @@
       "style": "Real ESPN (31.2 PF / 21.8 PA)"
     },
     "out_players": [
-      "Kimani Vidal"
+      "Daiyan Henley",
+      "Kimani Vidal",
+      "Deommodore Lenoir"
     ],
     "home_wr_out": 0,
     "away_wr_out": 0,

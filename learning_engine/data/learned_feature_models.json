@@ -1,5 +1,5 @@
 {
-  "updated_at_utc": "2026-12-16T20:57:55Z",
+  "updated_at_utc": "2026-12-17T02:01:05Z",
   "markets": {
     "nba:away_half_points": {
       "n": 7,
@@ -101,9 +101,9 @@
     "nba:player_ast": {
       "n": 1446,
       "n_oos": 1358,
-      "brier_raw": 0.213,
-      "brier_platt": 0.2121,
-      "brier_ml": 0.2116,
+      "brier_raw": 0.2128,
+      "brier_platt": 0.2119,
+      "brier_ml": 0.2114,
       "a": 1.0,
       "b": 0.0,
       "weights": {
@@ -126,12 +126,12 @@
       "n_oos": 1120,
       "brier_raw": 0.1437,
       "brier_platt": 0.1384,
-      "brier_ml": 0.1368,
-      "a": 1.3799,
-      "b": 0.2142,
+      "brier_ml": 0.1369,
+      "a": 1.379,
+      "b": 0.2155,
       "weights": {
-        "spread_abs": -0.2262,
-        "ou_dev": 0.0476,
+        "spread_abs": -0.2264,
+        "ou_dev": 0.0479,
         "any_b2b": -0.0107,
         "out_ppg_norm": 0.003
       },
@@ -141,11 +141,11 @@
     "nba:player_pr": {
       "n": 1384,
       "n_oos": 1290,
-      "brier_raw": 0.1403,
+      "brier_raw": 0.1402,
       "brier_platt": 0.1338,
       "brier_ml": 0.1327,
-      "a": 1.2884,
-      "b": 0.3509,
+      "a": 1.2889,
+      "b": 0.3502,
       "weights": {
         "spread_abs": -0.2124,
         "ou_dev": 0.1122,
@@ -158,7 +158,7 @@
     "nba:player_pra": {
       "n": 2061,
       "n_oos": 1921,
-      "brier_raw": 0.1449,
+      "brier_raw": 0.1448,
       "brier_platt": 0.131,
       "brier_ml": 0.1307,
       "a": 1.0,
@@ -181,9 +181,9 @@
     "nba:player_reb": {
       "n": 1727,
       "n_oos": 1614,
-      "brier_raw": 0.1984,
-      "brier_platt": 0.194,
-      "brier_ml": 0.1938,
+      "brier_raw": 0.1979,
+      "brier_platt": 0.1934,
+      "brier_ml": 0.1932,
       "a": 1.0,
       "b": 0.0,
       "weights": {
@@ -554,26 +554,9 @@
       "source": "walkforward_oos"
     },
     "soccer:btts_no": {
-      "n": 1478,
-      "n_oos": 1372,
-      "brier_raw": 0.2455,
-      "brier_platt": 0.2441,
-      "brier_ml": 0.2443,
-      "a": 1.0,
-      "b": 0.0,
-      "weights": {
-        "rest_diff": 0.0,
-        "lam_diff_abs": 0.0,
-        "lam_tot_c": 0.0,
-        "mkt_edge": 0.0
-      },
-      "active": false,
-      "source": "walkforward_oos"
-    },
-    "soccer:btts_yes": {
-      "n": 1482,
-      "n_oos": 1376,
-      "brier_raw": 0.2453,
+      "n": 1479,
+      "n_oos": 1373,
+      "brier_raw": 0.2454,
       "brier_platt": 0.2441,
       "brier_ml": 0.2442,
       "a": 1.0,
@@ -587,12 +570,29 @@
       "active": false,
       "source": "walkforward_oos"
     },
+    "soccer:btts_yes": {
+      "n": 1488,
+      "n_oos": 1382,
+      "brier_raw": 0.2452,
+      "brier_platt": 0.244,
+      "brier_ml": 0.2441,
+      "a": 1.0,
+      "b": 0.0,
+      "weights": {
+        "rest_diff": 0.0,
+        "lam_diff_abs": 0.0,
+        "lam_tot_c": 0.0,
+        "mkt_edge": 0.0
+      },
+      "active": false,
+      "source": "walkforward_oos"
+    },
     "soccer:cards_over35": {
-      "n": 1483,
-      "n_oos": 1377,
+      "n": 1490,
+      "n_oos": 1384,
       "brier_raw": 0.2311,
-      "brier_platt": 0.2296,
-      "brier_ml": 0.2296,
+      "brier_platt": 0.2297,
+      "brier_ml": 0.2297,
       "a": 1.0,
       "b": 0.0,
       "weights": {
@@ -605,11 +605,11 @@
       "source": "walkforward_oos"
     },
     "soccer:corners_over85": {
-      "n": 1481,
-      "n_oos": 1375,
-      "brier_raw": 0.2268,
-      "brier_platt": 0.2218,
-      "brier_ml": 0.2219,
+      "n": 1487,
+      "n_oos": 1381,
+      "brier_raw": 0.2264,
+      "brier_platt": 0.2215,
+      "brier_ml": 0.2216,
       "a": 1.0,
       "b": 0.0,
       "weights": {
@@ -622,41 +622,41 @@
       "source": "walkforward_oos"
     },
     "soccer:corners_over95": {
-      "n": 3,
+      "n": 8,
       "n_oos": 0,
       "active": false,
       "source": "walkforward_oos"
     },
     "soccer:dc_1x": {
-      "n": 1483,
-      "n_oos": 1377,
-      "brier_raw": 0.1898,
-      "brier_platt": 0.1895,
-      "brier_ml": 0.1881,
-      "a": 1.1894,
-      "b": -0.0776,
+      "n": 1490,
+      "n_oos": 1384,
+      "brier_raw": 0.1901,
+      "brier_platt": 0.1899,
+      "brier_ml": 0.1885,
+      "a": 1.1865,
+      "b": -0.0797,
       "weights": {
-        "rest_diff": 0.08,
-        "lam_diff_abs": -0.0022,
-        "lam_tot_c": 0.0291,
-        "mkt_edge": 0.378
+        "rest_diff": 0.0807,
+        "lam_diff_abs": -0.005,
+        "lam_tot_c": 0.032,
+        "mkt_edge": 0.3782
       },
       "active": true,
       "source": "walkforward_oos"
     },
     "soccer:dc_x2": {
-      "n": 1480,
-      "n_oos": 1374,
-      "brier_raw": 0.2222,
-      "brier_platt": 0.2221,
-      "brier_ml": 0.2191,
-      "a": 1.1102,
-      "b": -0.0788,
+      "n": 1484,
+      "n_oos": 1378,
+      "brier_raw": 0.2223,
+      "brier_platt": 0.2222,
+      "brier_ml": 0.2192,
+      "a": 1.1113,
+      "b": -0.0837,
       "weights": {
-        "rest_diff": -0.0582,
-        "lam_diff_abs": -0.0224,
-        "lam_tot_c": 0.0101,
-        "mkt_edge": 0.5111
+        "rest_diff": -0.06,
+        "lam_diff_abs": -0.0196,
+        "lam_tot_c": 0.0096,
+        "mkt_edge": 0.5116
       },
       "active": true,
       "source": "walkforward_oos"
@@ -679,28 +679,28 @@
       "source": "walkforward_oos"
     },
     "soccer:home_win": {
-      "n": 1480,
-      "n_oos": 1374,
-      "brier_raw": 0.2226,
-      "brier_platt": 0.2226,
+      "n": 1483,
+      "n_oos": 1377,
+      "brier_raw": 0.2227,
+      "brier_platt": 0.2228,
       "brier_ml": 0.2192,
-      "a": 1.1042,
-      "b": 0.0802,
+      "a": 1.099,
+      "b": 0.0751,
       "weights": {
-        "rest_diff": 0.0561,
-        "lam_diff_abs": 0.0211,
-        "lam_tot_c": -0.0103,
-        "mkt_edge": 0.5299
+        "rest_diff": 0.056,
+        "lam_diff_abs": 0.0197,
+        "lam_tot_c": -0.0081,
+        "mkt_edge": 0.5401
       },
       "active": true,
       "source": "walkforward_oos"
     },
     "soccer:over_15": {
-      "n": 1483,
-      "n_oos": 1377,
-      "brier_raw": 0.1608,
-      "brier_platt": 0.1609,
-      "brier_ml": 0.1608,
+      "n": 1490,
+      "n_oos": 1384,
+      "brier_raw": 0.1607,
+      "brier_platt": 0.1607,
+      "brier_ml": 0.1606,
       "a": 1.0,
       "b": 0.0,
       "weights": {
@@ -713,56 +713,56 @@
       "source": "walkforward_oos"
     },
     "soccer:over_25": {
-      "n": 1482,
-      "n_oos": 1376,
-      "brier_raw": 0.2408,
-      "brier_platt": 0.2406,
-      "brier_ml": 0.2398,
-      "a": 0.9009,
-      "b": -0.0456,
+      "n": 1488,
+      "n_oos": 1382,
+      "brier_raw": 0.2407,
+      "brier_platt": 0.2405,
+      "brier_ml": 0.2397,
+      "a": 0.902,
+      "b": -0.0443,
       "weights": {
-        "rest_diff": -0.0474,
-        "lam_diff_abs": 0.1055,
-        "lam_tot_c": -0.045,
-        "mkt_edge": 0.2494
+        "rest_diff": -0.0461,
+        "lam_diff_abs": 0.1058,
+        "lam_tot_c": -0.0448,
+        "mkt_edge": 0.2497
       },
       "active": true,
       "source": "walkforward_oos"
     },
     "soccer:shots_over225": {
-      "n": 4,
+      "n": 9,
       "n_oos": 0,
       "active": false,
       "source": "walkforward_oos"
     },
     "soccer:sot_over75": {
-      "n": 4,
+      "n": 9,
       "n_oos": 0,
       "active": false,
       "source": "walkforward_oos"
     },
     "soccer:under_25": {
-      "n": 1478,
-      "n_oos": 1372,
-      "brier_raw": 0.2408,
-      "brier_platt": 0.2406,
+      "n": 1479,
+      "n_oos": 1373,
+      "brier_raw": 0.2409,
+      "brier_platt": 0.2407,
       "brier_ml": 0.2399,
-      "a": 0.8994,
-      "b": 0.043,
+      "a": 0.8952,
+      "b": 0.0398,
       "weights": {
-        "rest_diff": 0.0447,
-        "lam_diff_abs": -0.1031,
-        "lam_tot_c": 0.0452,
-        "mkt_edge": 0.2502
+        "rest_diff": 0.0448,
+        "lam_diff_abs": -0.1035,
+        "lam_tot_c": 0.0467,
+        "mkt_edge": 0.249
       },
       "active": true,
       "source": "walkforward_oos"
     },
     "soccer:under_35": {
-      "n": 1483,
-      "n_oos": 1377,
+      "n": 1490,
+      "n_oos": 1384,
       "brier_raw": 0.2213,
-      "brier_platt": 0.2198,
+      "brier_platt": 0.2199,
       "brier_ml": 0.2198,
       "a": 1.0,
       "b": 0.0,
