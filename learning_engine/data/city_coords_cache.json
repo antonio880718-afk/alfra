@@ -134,5 +134,293 @@
   "farum": {
     "lat": 55.80858,
     "lon": 12.36066
+  },
+  "west bromwich": {
+    "lat": 52.51868,
+    "lon": -1.9945
+  },
+  "cambridge": {
+    "lat": 52.2,
+    "lon": 0.11667
+  },
+  "frosinone": {
+    "lat": 41.63976,
+    "lon": 13.34109
+  },
+  "lecce": {
+    "lat": 40.35481,
+    "lon": 18.17244
+  },
+  "verona": {
+    "lat": 45.43854,
+    "lon": 10.9938
+  },
+  "münchen": {
+    "lat": 48.13743,
+    "lon": 11.57549
+  },
+  "nürnberg": {
+    "lat": 49.45421,
+    "lon": 11.07752
+  },
+  "cottbus": {
+    "lat": 51.75769,
+    "lon": 14.32888
+  },
+  "velsen-zuid": {
+    "lat": 52.46,
+    "lon": 4.65
+  },
+  "antwerp": {
+    "lat": 51.22047,
+    "lon": 4.40026
+  },
+  "diyarbakir": {
+    "lat": 37.91363,
+    "lon": 40.21721
+  },
+  "istanbul": {
+    "lat": 41.01384,
+    "lon": 28.94966
+  },
+  "vancouver": {
+    "lat": 49.24966,
+    "lon": -123.11934
+  },
+  "brentford": {
+    "lat": 45.16025,
+    "lon": -98.32287
+  },
+  "bournemouth": {
+    "lat": 50.72048,
+    "lon": -1.8795
+  },
+  "leeds": {
+    "lat": 53.79648,
+    "lon": -1.54785
+  },
+  "manchester": {
+    "lat": 53.48095,
+    "lon": -2.23743
+  },
+  "birmingham": {
+    "lat": 52.48142,
+    "lon": -1.89983
+  },
+  "bristol": {
+    "lat": 51.45523,
+    "lon": -2.59665
+  },
+  "swansea": {
+    "lat": 51.62079,
+    "lon": -3.94323
+  },
+  "watford": {
+    "lat": 51.65531,
+    "lon": -0.39602
+  },
+  "burnley": {
+    "lat": 53.8,
+    "lon": -2.23333
+  },
+  "derby": {
+    "lat": 52.92277,
+    "lon": -1.47663
+  },
+  "middlesbrough": {
+    "lat": 54.57623,
+    "lon": -1.23483
+  },
+  "norwich": {
+    "lat": 52.62783,
+    "lon": 1.29834
+  },
+  "southampton": {
+    "lat": 50.90395,
+    "lon": -1.40428
+  },
+  "wrexham": {
+    "lat": 53.04664,
+    "lon": -2.99132
+  },
+  "barnsley": {
+    "lat": 53.55,
+    "lon": -1.48333
+  },
+  "sheffield": {
+    "lat": 53.38297,
+    "lon": -1.4659
+  },
+  "blackpool": {
+    "lat": 53.81667,
+    "lon": -3.05
+  },
+  "bromley": {
+    "lat": 51.40606,
+    "lon": 0.01519
+  },
+  "plymouth": {
+    "lat": 50.37153,
+    "lon": -4.14305
+  },
+  "reading": {
+    "lat": 51.45625,
+    "lon": -0.97113
+  },
+  "stockport": {
+    "lat": 53.40979,
+    "lon": -2.15761
+  },
+  "wigan": {
+    "lat": 53.54296,
+    "lon": -2.63706
+  },
+  "wycombe": {
+    "lat": 51.62907,
+    "lon": -0.74934
+  },
+  "sevilla": {
+    "lat": 37.38283,
+    "lon": -5.97317
+  },
+  "manises": {
+    "lat": 39.49139,
+    "lon": -0.46349
+  },
+  "pamplona": {
+    "lat": 42.81687,
+    "lon": -1.64323
+  },
+  "sabadell": {
+    "lat": 41.54329,
+    "lon": 2.10942
+  },
+  "ceuta": {
+    "lat": 35.88919,
+    "lon": -5.32042
+  },
+  "burgos": {
+    "lat": 42.34106,
+    "lon": -3.70184
+  },
+  "san sebastian": {
+    "lat": 18.33662,
+    "lon": -66.99018
+  },
+  "almería": {
+    "lat": 36.83814,
+    "lon": -2.45974
+  },
+  "reggio emilia": {
+    "lat": 44.69825,
+    "lon": 10.63125
+  },
+  "milano": {
+    "lat": 30.71047,
+    "lon": -96.86331
+  },
+  "roma": {
+    "lat": 46.0,
+    "lon": 25.0
+  },
+  "benevento": {
+    "lat": 41.1307,
+    "lon": 14.77816
+  },
+  "carrara": {
+    "lat": 44.07926,
+    "lon": 10.09789
+  },
+  "castellammare di stabia": {
+    "lat": 40.70211,
+    "lon": 14.48685
+  },
+  "padova": {
+    "lat": 44.38225,
+    "lon": 11.14261
+  },
+  "vicenza": {
+    "lat": 45.54672,
+    "lon": 11.5475
+  },
+  "empoli": {
+    "lat": 43.71795,
+    "lon": 10.94758
+  },
+  "ascoli piceno": {
+    "lat": 42.85351,
+    "lon": 13.57395
+  },
+  "leverkusen": {
+    "lat": 51.0303,
+    "lon": 6.98432
+  },
+  "augsburg": {
+    "lat": 48.37154,
+    "lon": 10.89851
+  },
+  "mainz": {
+    "lat": 49.98185,
+    "lon": 8.28008
+  },
+  "spiesen-elversberg": {
+    "lat": 49.31667,
+    "lon": 7.13333
+  },
+  "leipzig": {
+    "lat": 51.33962,
+    "lon": 12.37129
+  },
+  "karlsruhe": {
+    "lat": 49.00937,
+    "lon": 8.40444
+  },
+  "wolfsburg": {
+    "lat": 52.4236,
+    "lon": 10.77597
+  },
+  "bochum": {
+    "lat": 51.48165,
+    "lon": 7.21648
+  },
+  "rotterdam": {
+    "lat": 51.9225,
+    "lon": 4.47917
+  },
+  "sittard": {
+    "lat": 50.99833,
+    "lon": 5.86944
+  },
+  "utrecht": {
+    "lat": 52.09083,
+    "lon": 5.12222
+  },
+  "beveren": {
+    "lat": 51.21187,
+    "lon": 4.25633
+  },
+  "brugge": {
+    "lat": 51.20892,
+    "lon": 3.22424
+  },
+  "lommel": {
+    "lat": 51.23074,
+    "lon": 5.31349
+  },
+  "charleroi": {
+    "lat": 50.41136,
+    "lon": 4.44448
+  },
+  "konya": {
+    "lat": 37.87135,
+    "lon": 32.48464
+  },
+  "volos": {
+    "lat": 39.36923,
+    "lon": 22.94769
+  },
+  "tripoli": {
+    "lat": 32.88743,
+    "lon": 13.18733
   }
 }

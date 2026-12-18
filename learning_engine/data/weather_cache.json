@@ -243,5 +243,558 @@
     "precip_prob": 23.0,
     "temp_c": 10.0,
     "available": true
+  },
+  "west bromwich|20261218|14": {
+    "is_dome": false,
+    "wind_kph": 14.0,
+    "precip_prob": 1.0,
+    "temp_c": 8.0,
+    "available": true
+  },
+  "cambridge|20261218|13": {
+    "is_dome": false,
+    "wind_kph": 17.3,
+    "precip_prob": 34.0,
+    "temp_c": 9.7,
+    "available": true
+  },
+  "frosinone|20261218|11": {
+    "is_dome": false,
+    "wind_kph": 6.8,
+    "precip_prob": 75.0,
+    "temp_c": 11.7,
+    "available": true
+  },
+  "lecce|20261218|13": {
+    "is_dome": false,
+    "wind_kph": 18.8,
+    "precip_prob": 0.0,
+    "temp_c": 16.1,
+    "available": true
+  },
+  "verona|20261218|13": {
+    "is_dome": false,
+    "wind_kph": 3.0,
+    "precip_prob": 80.0,
+    "temp_c": 11.3,
+    "available": true
+  },
+  "münchen|20261218|13": {
+    "is_dome": false,
+    "wind_kph": 4.3,
+    "precip_prob": 0.0,
+    "temp_c": 2.7,
+    "available": true
+  },
+  "nürnberg|20261218|11": {
+    "is_dome": false,
+    "wind_kph": 9.3,
+    "precip_prob": 0.0,
+    "temp_c": 3.7,
+    "available": true
+  },
+  "cottbus|20261218|11": {
+    "is_dome": false,
+    "wind_kph": 8.9,
+    "precip_prob": 0.0,
+    "temp_c": 2.8,
+    "available": true
+  },
+  "velsen-zuid|20261218|13": {
+    "is_dome": false,
+    "wind_kph": 18.0,
+    "precip_prob": 0.0,
+    "temp_c": 10.1,
+    "available": true
+  },
+  "antwerp|20261218|13": {
+    "is_dome": false,
+    "wind_kph": 18.0,
+    "precip_prob": 14.0,
+    "temp_c": 11.1,
+    "available": true
+  },
+  "diyarbakir|20261218|11": {
+    "is_dome": false,
+    "wind_kph": 9.3,
+    "precip_prob": 43.0,
+    "temp_c": 4.2,
+    "available": true
+  },
+  "istanbul|20261218|11": {
+    "is_dome": false,
+    "wind_kph": 1.5,
+    "precip_prob": 0.0,
+    "temp_c": 5.9,
+    "available": true
+  },
+  "vancouver|20261218|20": {
+    "is_dome": false,
+    "wind_kph": 15.0,
+    "precip_prob": 60.0,
+    "temp_c": 3.5,
+    "available": true
+  },
+  "brentford|20261219|6": {
+    "is_dome": false,
+    "wind_kph": 9.0,
+    "precip_prob": 1.0,
+    "temp_c": -1.2,
+    "available": true
+  },
+  "bournemouth|20261219|9": {
+    "is_dome": false,
+    "wind_kph": 18.4,
+    "precip_prob": 92.0,
+    "temp_c": 8.7,
+    "available": true
+  },
+  "leeds|20261219|9": {
+    "is_dome": false,
+    "wind_kph": 7.6,
+    "precip_prob": 35.0,
+    "temp_c": 7.8,
+    "available": true
+  },
+  "manchester|20261219|9": {
+    "is_dome": false,
+    "wind_kph": 8.3,
+    "precip_prob": 10.0,
+    "temp_c": 8.1,
+    "available": true
+  },
+  "liverpool|20261219|11": {
+    "is_dome": false,
+    "wind_kph": 15.8,
+    "precip_prob": 6.0,
+    "temp_c": 7.7,
+    "available": true
+  },
+  "birmingham|20261219|6": {
+    "is_dome": false,
+    "wind_kph": 14.8,
+    "precip_prob": 59.0,
+    "temp_c": 8.2,
+    "available": true
+  },
+  "bristol|20261219|6": {
+    "is_dome": false,
+    "wind_kph": 11.9,
+    "precip_prob": 29.0,
+    "temp_c": 8.2,
+    "available": true
+  },
+  "london|20261219|6": {
+    "is_dome": false,
+    "wind_kph": 14.0,
+    "precip_prob": 100.0,
+    "temp_c": 9.8,
+    "available": true
+  },
+  "swansea|20261219|6": {
+    "is_dome": false,
+    "wind_kph": 25.2,
+    "precip_prob": 96.0,
+    "temp_c": 9.0,
+    "available": true
+  },
+  "watford|20261219|6": {
+    "is_dome": false,
+    "wind_kph": 18.0,
+    "precip_prob": 100.0,
+    "temp_c": 9.3,
+    "available": true
+  },
+  "burnley|20261219|9": {
+    "is_dome": false,
+    "wind_kph": 11.5,
+    "precip_prob": 12.0,
+    "temp_c": 7.5,
+    "available": true
+  },
+  "derby|20261219|9": {
+    "is_dome": false,
+    "wind_kph": 11.2,
+    "precip_prob": 6.0,
+    "temp_c": 7.7,
+    "available": true
+  },
+  "middlesbrough|20261219|9": {
+    "is_dome": false,
+    "wind_kph": 10.8,
+    "precip_prob": 94.0,
+    "temp_c": 7.8,
+    "available": true
+  },
+  "norwich|20261219|9": {
+    "is_dome": false,
+    "wind_kph": 19.4,
+    "precip_prob": 92.0,
+    "temp_c": 8.8,
+    "available": true
+  },
+  "southampton|20261219|9": {
+    "is_dome": false,
+    "wind_kph": 15.5,
+    "precip_prob": 57.0,
+    "temp_c": 7.9,
+    "available": true
+  },
+  "wrexham|20261219|9": {
+    "is_dome": false,
+    "wind_kph": 7.2,
+    "precip_prob": 0.0,
+    "temp_c": 5.7,
+    "available": true
+  },
+  "barnsley|20261219|6": {
+    "is_dome": false,
+    "wind_kph": 13.7,
+    "precip_prob": 100.0,
+    "temp_c": 6.8,
+    "available": true
+  },
+  "sheffield|20261219|6": {
+    "is_dome": false,
+    "wind_kph": 11.2,
+    "precip_prob": 100.0,
+    "temp_c": 7.5,
+    "available": true
+  },
+  "london|20261219|9": {
+    "is_dome": false,
+    "wind_kph": 11.2,
+    "precip_prob": 25.0,
+    "temp_c": 8.9,
+    "available": true
+  },
+  "blackpool|20261219|9": {
+    "is_dome": false,
+    "wind_kph": 13.0,
+    "precip_prob": 2.0,
+    "temp_c": 7.5,
+    "available": true
+  },
+  "bromley|20261219|9": {
+    "is_dome": false,
+    "wind_kph": 10.1,
+    "precip_prob": 47.0,
+    "temp_c": 8.5,
+    "available": true
+  },
+  "plymouth|20261219|9": {
+    "is_dome": false,
+    "wind_kph": 25.6,
+    "precip_prob": 47.0,
+    "temp_c": 9.4,
+    "available": true
+  },
+  "reading|20261219|9": {
+    "is_dome": false,
+    "wind_kph": 10.4,
+    "precip_prob": 8.0,
+    "temp_c": 7.4,
+    "available": true
+  },
+  "stockport|20261219|9": {
+    "is_dome": false,
+    "wind_kph": 11.9,
+    "precip_prob": 10.0,
+    "temp_c": 8.0,
+    "available": true
+  },
+  "wigan|20261219|9": {
+    "is_dome": false,
+    "wind_kph": 8.6,
+    "precip_prob": 2.0,
+    "temp_c": 7.5,
+    "available": true
+  },
+  "wycombe|20261219|9": {
+    "is_dome": false,
+    "wind_kph": 11.2,
+    "precip_prob": 12.0,
+    "temp_c": 7.1,
+    "available": true
+  },
+  "sevilla|20261219|7": {
+    "is_dome": false,
+    "wind_kph": 8.3,
+    "precip_prob": 8.0,
+    "temp_c": 15.3,
+    "available": true
+  },
+  "manises|20261219|9": {
+    "is_dome": false,
+    "wind_kph": 12.6,
+    "precip_prob": 0.0,
+    "temp_c": 15.3,
+    "available": true
+  },
+  "pamplona|20261219|11": {
+    "is_dome": false,
+    "wind_kph": 5.3,
+    "precip_prob": 35.0,
+    "temp_c": 9.0,
+    "available": true
+  },
+  "barcelona|20261219|14": {
+    "is_dome": false,
+    "wind_kph": 11.2,
+    "precip_prob": 0.0,
+    "temp_c": 18.1,
+    "available": true
+  },
+  "sabadell|20261219|7": {
+    "is_dome": false,
+    "wind_kph": 5.9,
+    "precip_prob": 0.0,
+    "temp_c": 8.6,
+    "available": true
+  },
+  "ceuta|20261219|9": {
+    "is_dome": false,
+    "wind_kph": 25.5,
+    "precip_prob": 10.0,
+    "temp_c": 17.5,
+    "available": true
+  },
+  "burgos|20261219|11": {
+    "is_dome": false,
+    "wind_kph": 34.9,
+    "precip_prob": 28.0,
+    "temp_c": 9.7,
+    "available": true
+  },
+  "san sebastian|20261219|11": {
+    "is_dome": false,
+    "wind_kph": 4.0,
+    "precip_prob": 2.0,
+    "temp_c": 28.9,
+    "available": true
+  },
+  "almería|20261219|14": {
+    "is_dome": false,
+    "wind_kph": 21.2,
+    "precip_prob": 0.0,
+    "temp_c": 20.1,
+    "available": true
+  },
+  "reggio emilia|20261219|8": {
+    "is_dome": false,
+    "wind_kph": 8.9,
+    "precip_prob": 0.0,
+    "temp_c": 5.9,
+    "available": true
+  },
+  "milano|20261219|11": {
+    "is_dome": false,
+    "wind_kph": 2.3,
+    "precip_prob": 0.0,
+    "temp_c": 11.8,
+    "available": true
+  },
+  "roma|20261219|13": {
+    "is_dome": false,
+    "wind_kph": 2.8,
+    "precip_prob": 0.0,
+    "temp_c": 3.1,
+    "available": true
+  },
+  "benevento|20261219|8": {
+    "is_dome": false,
+    "wind_kph": 10.5,
+    "precip_prob": 65.0,
+    "temp_c": 12.0,
+    "available": true
+  },
+  "carrara|20261219|8": {
+    "is_dome": false,
+    "wind_kph": 6.3,
+    "precip_prob": 93.0,
+    "temp_c": 11.2,
+    "available": true
+  },
+  "castellammare di stabia|20261219|8": {
+    "is_dome": false,
+    "wind_kph": 10.7,
+    "precip_prob": 90.0,
+    "temp_c": 15.9,
+    "available": true
+  },
+  "padova|20261219|8": {
+    "is_dome": false,
+    "wind_kph": 5.8,
+    "precip_prob": 0.0,
+    "temp_c": 9.1,
+    "available": true
+  },
+  "vicenza|20261219|8": {
+    "is_dome": false,
+    "wind_kph": 3.8,
+    "precip_prob": 58.0,
+    "temp_c": 8.3,
+    "available": true
+  },
+  "empoli|20261219|10": {
+    "is_dome": false,
+    "wind_kph": 3.6,
+    "precip_prob": 60.0,
+    "temp_c": 11.6,
+    "available": true
+  },
+  "ascoli piceno|20261219|12": {
+    "is_dome": false,
+    "wind_kph": 1.6,
+    "precip_prob": 5.0,
+    "temp_c": 14.8,
+    "available": true
+  },
+  "leverkusen|20261219|8": {
+    "is_dome": false,
+    "wind_kph": 20.5,
+    "precip_prob": 24.0,
+    "temp_c": 7.2,
+    "available": true
+  },
+  "augsburg|20261219|8": {
+    "is_dome": false,
+    "wind_kph": 3.1,
+    "precip_prob": 0.0,
+    "temp_c": 0.5,
+    "available": true
+  },
+  "mainz|20261219|8": {
+    "is_dome": false,
+    "wind_kph": 11.1,
+    "precip_prob": 15.0,
+    "temp_c": 5.2,
+    "available": true
+  },
+  "spiesen-elversberg|20261219|8": {
+    "is_dome": false,
+    "wind_kph": 14.8,
+    "precip_prob": 68.0,
+    "temp_c": 6.1,
+    "available": true
+  },
+  "leipzig|20261219|11": {
+    "is_dome": false,
+    "wind_kph": 8.1,
+    "precip_prob": 25.0,
+    "temp_c": 6.6,
+    "available": true
+  },
+  "karlsruhe|20261219|6": {
+    "is_dome": false,
+    "wind_kph": 4.0,
+    "precip_prob": 0.0,
+    "temp_c": 3.8,
+    "available": true
+  },
+  "wolfsburg|20261219|6": {
+    "is_dome": false,
+    "wind_kph": 8.4,
+    "precip_prob": 0.0,
+    "temp_c": 6.6,
+    "available": true
+  },
+  "bochum|20261219|13": {
+    "is_dome": false,
+    "wind_kph": 27.4,
+    "precip_prob": 100.0,
+    "temp_c": 7.5,
+    "available": true
+  },
+  "rotterdam|20261219|9": {
+    "is_dome": false,
+    "wind_kph": 25.2,
+    "precip_prob": 71.0,
+    "temp_c": 7.7,
+    "available": true
+  },
+  "sittard|20261219|11": {
+    "is_dome": false,
+    "wind_kph": 16.2,
+    "precip_prob": 100.0,
+    "temp_c": 7.4,
+    "available": true
+  },
+  "utrecht|20261219|14": {
+    "is_dome": false,
+    "wind_kph": 19.8,
+    "precip_prob": 81.0,
+    "temp_c": 7.5,
+    "available": true
+  },
+  "beveren|20261219|9": {
+    "is_dome": false,
+    "wind_kph": 27.0,
+    "precip_prob": 85.0,
+    "temp_c": 7.4,
+    "available": true
+  },
+  "brugge|20261219|11": {
+    "is_dome": false,
+    "wind_kph": 25.6,
+    "precip_prob": 76.0,
+    "temp_c": 8.3,
+    "available": true
+  },
+  "lommel|20261219|13": {
+    "is_dome": false,
+    "wind_kph": 23.0,
+    "precip_prob": 96.0,
+    "temp_c": 8.0,
+    "available": true
+  },
+  "charleroi|20261219|13": {
+    "is_dome": false,
+    "wind_kph": 21.6,
+    "precip_prob": 27.0,
+    "temp_c": 8.2,
+    "available": true
+  },
+  "konya|20261219|4": {
+    "is_dome": false,
+    "wind_kph": 1.0,
+    "precip_prob": 0.0,
+    "temp_c": -2.8,
+    "available": true
+  },
+  "istanbul|20261219|7": {
+    "is_dome": false,
+    "wind_kph": 2.4,
+    "precip_prob": 0.0,
+    "temp_c": 6.8,
+    "available": true
+  },
+  "istanbul|20261219|10": {
+    "is_dome": false,
+    "wind_kph": 3.3,
+    "precip_prob": 0.0,
+    "temp_c": 8.5,
+    "available": true
+  },
+  "volos|20261219|9": {
+    "is_dome": false,
+    "wind_kph": 5.7,
+    "precip_prob": 0.0,
+    "temp_c": 7.3,
+    "available": true
+  },
+  "tripoli|20261219|11": {
+    "is_dome": false,
+    "wind_kph": 9.3,
+    "precip_prob": 0.0,
+    "temp_c": 16.9,
+    "available": true
+  },
+  "athens|20261219|12": {
+    "is_dome": false,
+    "wind_kph": 1.8,
+    "precip_prob": 0.0,
+    "temp_c": 14.3,
+    "available": true
   }
 }
