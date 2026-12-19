@@ -796,5 +796,229 @@
     "precip_prob": 0.0,
     "temp_c": 14.3,
     "available": true
+  },
+  "falmer|20261220|8": {
+    "is_dome": false,
+    "wind_kph": 17.3,
+    "precip_prob": 58.0,
+    "temp_c": 7.6,
+    "available": true
+  },
+  "nottingham|20261220|8": {
+    "is_dome": false,
+    "wind_kph": 8.3,
+    "precip_prob": 2.0,
+    "temp_c": 5.4,
+    "available": true
+  },
+  "sunderland|20261220|8": {
+    "is_dome": false,
+    "wind_kph": 9.4,
+    "precip_prob": 6.0,
+    "temp_c": 4.3,
+    "available": true
+  },
+  "london|20261220|10": {
+    "is_dome": false,
+    "wind_kph": 15.8,
+    "precip_prob": 39.0,
+    "temp_c": 8.3,
+    "available": true
+  },
+  "madrid|20261220|7": {
+    "is_dome": false,
+    "wind_kph": 14.0,
+    "precip_prob": 0.0,
+    "temp_c": 5.3,
+    "available": true
+  },
+  "vigo|20261220|9": {
+    "is_dome": false,
+    "wind_kph": 14.7,
+    "precip_prob": 13.0,
+    "temp_c": 11.3,
+    "available": true
+  },
+  "vitoria-gasteiz|20261220|11": {
+    "is_dome": false,
+    "wind_kph": 22.9,
+    "precip_prob": 85.0,
+    "temp_c": 6.2,
+    "available": true
+  },
+  "getafe|20261220|11": {
+    "is_dome": false,
+    "wind_kph": 16.6,
+    "precip_prob": 0.0,
+    "temp_c": 7.4,
+    "available": true
+  },
+  "la coruña|20261220|14": {
+    "is_dome": false,
+    "wind_kph": 9.0,
+    "precip_prob": 6.0,
+    "temp_c": 13.9,
+    "available": true
+  },
+  "albacete|20261220|7": {
+    "is_dome": false,
+    "wind_kph": 23.2,
+    "precip_prob": 3.0,
+    "temp_c": 6.3,
+    "available": true
+  },
+  "santa cruz de tenerife|20261220|9": {
+    "is_dome": false,
+    "wind_kph": 9.8,
+    "precip_prob": 3.0,
+    "temp_c": 19.5,
+    "available": true
+  },
+  "encamp|20261220|11": {
+    "is_dome": false,
+    "wind_kph": 1.1,
+    "precip_prob": 18.0,
+    "temp_c": 2.8,
+    "available": true
+  },
+  "castellón|20261220|14": {
+    "is_dome": false,
+    "wind_kph": 11.7,
+    "precip_prob": 0.0,
+    "temp_c": 19.0,
+    "available": true
+  },
+  "torino|20261220|8": {
+    "is_dome": false,
+    "wind_kph": 3.0,
+    "precip_prob": 5.0,
+    "temp_c": 5.6,
+    "available": true
+  },
+  "venezia|20261220|8": {
+    "is_dome": false,
+    "wind_kph": 3.1,
+    "precip_prob": 28.0,
+    "temp_c": 14.6,
+    "available": true
+  },
+  "catanzaro|20261220|8": {
+    "is_dome": false,
+    "wind_kph": 9.8,
+    "precip_prob": 0.0,
+    "temp_c": 13.7,
+    "available": true
+  },
+  "palermo|20261220|10": {
+    "is_dome": false,
+    "wind_kph": 9.1,
+    "precip_prob": 0.0,
+    "temp_c": 19.4,
+    "available": true
+  },
+  "freiburg im breisgau|20261220|8": {
+    "is_dome": false,
+    "wind_kph": 9.1,
+    "precip_prob": 0.0,
+    "temp_c": 5.7,
+    "available": true
+  },
+  "berlin|20261220|10": {
+    "is_dome": false,
+    "wind_kph": 7.9,
+    "precip_prob": 83.0,
+    "temp_c": 4.3,
+    "available": true
+  },
+  "gelsenkirchen|20261220|12": {
+    "is_dome": false,
+    "wind_kph": 9.7,
+    "precip_prob": 2.0,
+    "temp_c": 9.2,
+    "available": true
+  },
+  "heidenheim|20261220|6": {
+    "is_dome": false,
+    "wind_kph": 6.3,
+    "precip_prob": 75.0,
+    "temp_c": 4.2,
+    "available": true
+  },
+  "hannover|20261220|6": {
+    "is_dome": false,
+    "wind_kph": 7.1,
+    "precip_prob": 5.0,
+    "temp_c": 6.9,
+    "available": true
+  },
+  "darmstadt|20261220|6": {
+    "is_dome": false,
+    "wind_kph": 10.9,
+    "precip_prob": 8.0,
+    "temp_c": 8.0,
+    "available": true
+  },
+  "nijmegen|20261220|5": {
+    "is_dome": false,
+    "wind_kph": 16.6,
+    "precip_prob": 1.0,
+    "temp_c": 7.3,
+    "available": true
+  },
+  "rotterdam|20261220|7": {
+    "is_dome": false,
+    "wind_kph": 15.1,
+    "precip_prob": 8.0,
+    "temp_c": 7.5,
+    "available": true
+  },
+  "leeuwarden|20261220|7": {
+    "is_dome": false,
+    "wind_kph": 11.9,
+    "precip_prob": 2.0,
+    "temp_c": 4.4,
+    "available": true
+  },
+  "eindhoven|20261220|13": {
+    "is_dome": false,
+    "wind_kph": 9.0,
+    "precip_prob": 0.0,
+    "temp_c": 9.3,
+    "available": true
+  },
+  "liege|20261220|6": {
+    "is_dome": false,
+    "wind_kph": 9.0,
+    "precip_prob": 1.0,
+    "temp_c": 7.4,
+    "available": true
+  },
+  "westerlo|20261220|12": {
+    "is_dome": false,
+    "wind_kph": 7.9,
+    "precip_prob": 9.0,
+    "temp_c": 8.6,
+    "available": true
+  },
+  "ankara|20261220|4": {
+    "is_dome": false,
+    "wind_kph": 2.6,
+    "precip_prob": 0.0,
+    "temp_c": -1.0,
+    "available": true
+  },
+  "istanbul|20261220|10": {
+    "is_dome": false,
+    "wind_kph": 11.0,
+    "precip_prob": 0.0,
+    "temp_c": 12.9,
+    "available": true
+  },
+  "athens|20261220|9": {
+    "is_dome": false,
+    "wind_kph": 3.8,
+    "precip_prob": 0.0,
+    "temp_c": 9.9,
+    "available": true
   }
 }

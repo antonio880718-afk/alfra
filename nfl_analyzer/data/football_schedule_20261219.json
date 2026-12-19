@@ -16,7 +16,7 @@
     "home_1h_score": null,
     "away_1h_score": null,
     "total_1h_points": null,
-    "spread_str": "TENN -4",
+    "spread_str": "TENN -3.5",
     "over_under": 36.5,
     "is_dome": false,
     "weather": {
@@ -27,15 +27,15 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 1.505,
-      "moneyline_away": 2.64,
-      "spread_line": -4.0,
-      "spread_home_odds": 1.909,
-      "spread_away_odds": 1.909,
+      "moneyline_home": 1.556,
+      "moneyline_away": 2.5,
+      "spread_line": -3.5,
+      "spread_home_odds": 1.893,
+      "spread_away_odds": 1.926,
       "ou_line": 36.5,
-      "over_odds": 1.926,
-      "under_odds": 1.893,
-      "provider": "Draft Kings"
+      "over_odds": 1.893,
+      "under_odds": 1.926,
+      "provider": "DraftKings"
     },
     "venue": "Neyland Stadium",
     "home_defense": {
@@ -179,7 +179,7 @@
       "ou_line": 51.5,
       "over_odds": 1.926,
       "under_odds": 1.893,
-      "provider": "Draft Kings"
+      "provider": "DraftKings"
     },
     "venue": "DKR-Texas Memorial Stadium",
     "home_defense": {
@@ -308,7 +308,7 @@
     "home_1h_score": null,
     "away_1h_score": null,
     "total_1h_points": null,
-    "spread_str": "SDST -11.5",
+    "spread_str": "SDST -12.5",
     "over_under": 55.5,
     "is_dome": false,
     "weather": {
@@ -319,15 +319,15 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 1.246,
-      "moneyline_away": 4.0,
-      "spread_line": -11.5,
-      "spread_home_odds": 1.901,
-      "spread_away_odds": 1.901,
+      "moneyline_home": 1.202,
+      "moneyline_away": 4.53,
+      "spread_line": -12.5,
+      "spread_home_odds": 1.935,
+      "spread_away_odds": 1.862,
       "ou_line": 55.5,
       "over_odds": 1.917,
       "under_odds": 1.877,
-      "provider": "Draft Kings"
+      "provider": "DraftKings"
     },
     "venue": "Dana J. Dykhouse Stadium",
     "home_defense": {
@@ -455,7 +455,7 @@
     "away_1h_score": null,
     "total_1h_points": null,
     "spread_str": "SEA -11.5",
-    "over_under": 38.5,
+    "over_under": 39.5,
     "is_dome": false,
     "weather": {
       "is_dome": false,
@@ -465,15 +465,15 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 6.13,
-      "moneyline_away": 1.139,
+      "moneyline_home": 6.43,
+      "moneyline_away": 1.13,
       "spread_line": 11.5,
       "spread_home_odds": 1.901,
       "spread_away_odds": 1.926,
-      "ou_line": 38.5,
-      "over_odds": 1.862,
-      "under_odds": 1.971,
-      "provider": "Draft Kings"
+      "ou_line": 39.5,
+      "over_odds": 1.943,
+      "under_odds": 1.877,
+      "provider": "DraftKings"
     },
     "venue": "Lincoln Financial Field",
     "home_defense": {
@@ -696,8 +696,8 @@
     "home_1h_score": null,
     "away_1h_score": null,
     "total_1h_points": null,
-    "spread_str": "MIA -7",
-    "over_under": 64.5,
+    "spread_str": "MIA -7.5",
+    "over_under": 63.5,
     "is_dome": false,
     "weather": {
       "is_dome": false,
@@ -707,15 +707,15 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 1.36,
-      "moneyline_away": 3.25,
-      "spread_line": -7.0,
-      "spread_home_odds": 1.87,
-      "spread_away_odds": 1.952,
-      "ou_line": 64.5,
-      "over_odds": 1.926,
-      "under_odds": 1.893,
-      "provider": "Draft Kings"
+      "moneyline_home": 1.328,
+      "moneyline_away": 3.45,
+      "spread_line": -7.5,
+      "spread_home_odds": 1.909,
+      "spread_away_odds": 1.909,
+      "ou_line": 63.5,
+      "over_odds": 1.952,
+      "under_odds": 1.87,
+      "provider": "DraftKings"
     },
     "venue": "Hard Rock Stadium",
     "home_defense": {
@@ -840,7 +840,7 @@
     "home_1h_score": null,
     "away_1h_score": null,
     "total_1h_points": null,
-    "spread_str": "MTST -7.5",
+    "spread_str": "MTST -7",
     "over_under": 58.5,
     "is_dome": false,
     "weather": {
@@ -851,15 +851,15 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 1.331,
-      "moneyline_away": 3.31,
-      "spread_line": -7.5,
-      "spread_home_odds": 1.901,
-      "spread_away_odds": 1.901,
+      "moneyline_home": 1.342,
+      "moneyline_away": 3.25,
+      "spread_line": -7.0,
+      "spread_home_odds": 1.877,
+      "spread_away_odds": 1.917,
       "ou_line": 58.5,
-      "over_odds": 1.877,
-      "under_odds": 1.917,
-      "provider": "Draft Kings"
+      "over_odds": 1.847,
+      "under_odds": 1.943,
+      "provider": "DraftKings"
     },
     "venue": "Bobcat Stadium (MT)",
     "home_defense": {
@@ -997,15 +997,15 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 1.625,
-      "moneyline_away": 2.35,
+      "moneyline_home": 1.575,
+      "moneyline_away": 2.46,
       "spread_line": -3.0,
-      "spread_home_odds": 1.909,
-      "spread_away_odds": 1.917,
+      "spread_home_odds": 1.862,
+      "spread_away_odds": 1.971,
       "ou_line": 56.5,
-      "over_odds": 1.877,
-      "under_odds": 1.952,
-      "provider": "Draft Kings"
+      "over_odds": 1.952,
+      "under_odds": 1.877,
+      "provider": "DraftKings"
     },
     "venue": "Highmark Stadium",
     "home_defense": {

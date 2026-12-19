@@ -422,5 +422,121 @@
   "tripoli": {
     "lat": 32.88743,
     "lon": 13.18733
+  },
+  "falmer": {
+    "lat": 50.86529,
+    "lon": -0.07733
+  },
+  "nottingham": {
+    "lat": 52.9536,
+    "lon": -1.15047
+  },
+  "sunderland": {
+    "lat": 54.90465,
+    "lon": -1.38222
+  },
+  "vigo": {
+    "lat": 42.23282,
+    "lon": -8.72264
+  },
+  "vitoria-gasteiz": {
+    "lat": 42.84998,
+    "lon": -2.67268
+  },
+  "getafe": {
+    "lat": 40.30571,
+    "lon": -3.73295
+  },
+  "la coruña": {
+    "lat": 25.88048,
+    "lon": -103.29757
+  },
+  "albacete": {
+    "lat": 38.99424,
+    "lon": -1.85643
+  },
+  "santa cruz de tenerife": {
+    "lat": 28.46824,
+    "lon": -16.25462
+  },
+  "torino": {
+    "lat": 45.07049,
+    "lon": 7.68682
+  },
+  "venezia": {
+    "lat": 44.42329,
+    "lon": 11.17365
+  },
+  "genova": {
+    "lat": 14.62216,
+    "lon": -91.8358
+  },
+  "catanzaro": {
+    "lat": 38.88247,
+    "lon": 16.60086
+  },
+  "palermo": {
+    "lat": 38.1166,
+    "lon": 13.3636
+  },
+  "freiburg im breisgau": {
+    "lat": 47.9959,
+    "lon": 7.85222
+  },
+  "berlin": {
+    "lat": 52.52437,
+    "lon": 13.41053
+  },
+  "gelsenkirchen": {
+    "lat": 51.50508,
+    "lon": 7.09654
+  },
+  "heidenheim": {
+    "lat": 48.67798,
+    "lon": 10.15162
+  },
+  "hannover": {
+    "lat": 52.37052,
+    "lon": 9.73322
+  },
+  "darmstadt": {
+    "lat": 49.87167,
+    "lon": 8.65027
+  },
+  "nijmegen": {
+    "lat": 51.8425,
+    "lon": 5.85278
+  },
+  "leeuwarden": {
+    "lat": 53.20271,
+    "lon": 5.80973
+  },
+  "eindhoven": {
+    "lat": 51.44083,
+    "lon": 5.47778
+  },
+  "liege": {
+    "lat": 50.63373,
+    "lon": 5.56749
+  },
+  "westerlo": {
+    "lat": 51.09049,
+    "lon": 4.91544
+  },
+  "ankara": {
+    "lat": 39.91987,
+    "lon": 32.85427
+  },
+  "piraeus": {
+    "lat": 37.94203,
+    "lon": 23.64619
+  },
+  "crete": {
+    "lat": 35.20523,
+    "lon": 24.90308
+  },
+  "thessaloniki": {
+    "lat": 40.64072,
+    "lon": 22.93493
   }
 }
