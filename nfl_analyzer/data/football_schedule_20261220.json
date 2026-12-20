@@ -16,8 +16,8 @@
     "home_1h_score": null,
     "away_1h_score": null,
     "total_1h_points": null,
-    "spread_str": "GB -14",
-    "over_under": 42.5,
+    "spread_str": "GB -13.5",
+    "over_under": 44.5,
     "is_dome": false,
     "weather": {
       "is_dome": false,
@@ -27,14 +27,14 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 1.102,
-      "moneyline_away": 7.5,
-      "spread_line": -14.0,
-      "spread_home_odds": 1.926,
-      "spread_away_odds": 1.901,
-      "ou_line": 42.5,
-      "over_odds": 1.893,
-      "under_odds": 1.935,
+      "moneyline_home": 1.1,
+      "moneyline_away": 7.6,
+      "spread_line": -13.5,
+      "spread_home_odds": 1.893,
+      "spread_away_odds": 1.935,
+      "ou_line": 44.5,
+      "over_odds": 1.926,
+      "under_odds": 1.901,
       "provider": "DraftKings"
     },
     "venue": "Lambeau Field",
@@ -236,8 +236,8 @@
     "home_1h_score": null,
     "away_1h_score": null,
     "total_1h_points": null,
-    "spread_str": "IND -1.5",
-    "over_under": 48.5,
+    "spread_str": "TEN -1.5",
+    "over_under": 46.5,
     "is_dome": false,
     "weather": {
       "is_dome": false,
@@ -247,14 +247,14 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 2.0,
-      "moneyline_away": 1.847,
-      "spread_line": 1.5,
-      "spread_home_odds": 1.885,
-      "spread_away_odds": 1.943,
-      "ou_line": 48.5,
-      "over_odds": 1.943,
-      "under_odds": 1.885,
+      "moneyline_home": 1.8,
+      "moneyline_away": 2.06,
+      "spread_line": -1.5,
+      "spread_home_odds": 1.909,
+      "spread_away_odds": 1.917,
+      "ou_line": 46.5,
+      "over_odds": 1.917,
+      "under_odds": 1.909,
       "provider": "DraftKings"
     },
     "venue": "Nissan Stadium",
@@ -277,10 +277,8 @@
       "style": "Real ESPN (19.2 PF / 27.0 PA)"
     },
     "out_players": [
-      "Truman Jones",
       "Arden Key",
-      "Drew Ogletree",
-      "Will Mallory"
+      "Drew Ogletree"
     ],
     "home_wr_out": 0,
     "away_wr_out": 0,
@@ -442,7 +440,7 @@
     "home_1h_score": null,
     "away_1h_score": null,
     "total_1h_points": null,
-    "spread_str": "NYG -3",
+    "spread_str": "NYG -2.5",
     "over_under": 41.5,
     "is_dome": false,
     "weather": {
@@ -453,11 +451,11 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 1.662,
-      "moneyline_away": 2.27,
-      "spread_line": -3.0,
-      "spread_home_odds": 1.962,
-      "spread_away_odds": 1.87,
+      "moneyline_home": 1.68,
+      "moneyline_away": 2.24,
+      "spread_line": -2.5,
+      "spread_home_odds": 1.833,
+      "spread_away_odds": 2.0,
       "ou_line": 41.5,
       "over_odds": 1.943,
       "under_odds": 1.885,
@@ -692,14 +690,14 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 1.714,
-      "moneyline_away": 2.18,
+      "moneyline_home": 1.694,
+      "moneyline_away": 2.21,
       "spread_line": -2.5,
-      "spread_home_odds": 1.847,
-      "spread_away_odds": 1.98,
+      "spread_home_odds": 1.826,
+      "spread_away_odds": 2.0,
       "ou_line": 39.5,
-      "over_odds": 1.877,
-      "under_odds": 1.952,
+      "over_odds": 1.909,
+      "under_odds": 1.917,
       "provider": "DraftKings"
     },
     "venue": "Acrisure Stadium",
@@ -725,9 +723,7 @@
       "Jack Sawyer",
       "Donte Kent",
       "Sean Murphy-Bunting",
-      "Keyon Martin",
-      "Devontez Walker",
-      "Nate Wiggins"
+      "Keyon Martin"
     ],
     "home_wr_out": 0,
     "away_wr_out": 0,
@@ -923,7 +919,7 @@
     "away_1h_score": null,
     "total_1h_points": null,
     "spread_str": "TB -6.5",
-    "over_under": 42.5,
+    "over_under": 43.5,
     "is_dome": false,
     "weather": {
       "is_dome": false,
@@ -933,14 +929,14 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 1.331,
-      "moneyline_away": 3.45,
+      "moneyline_home": 1.302,
+      "moneyline_away": 3.67,
       "spread_line": -6.5,
-      "spread_home_odds": 1.909,
-      "spread_away_odds": 1.917,
-      "ou_line": 42.5,
-      "over_odds": 1.877,
-      "under_odds": 1.952,
+      "spread_home_odds": 1.87,
+      "spread_away_odds": 1.962,
+      "ou_line": 43.5,
+      "over_odds": 1.98,
+      "under_odds": 1.855,
       "provider": "DraftKings"
     },
     "venue": "Raymond James Stadium",
@@ -963,9 +959,9 @@
       "style": "Real ESPN (22.4 PF / 26.2 PA)"
     },
     "out_players": [
+      "Bucky Irving",
       "Justin Skule",
       "Antoine Winfield Jr.",
-      "Bucky Irving",
       "Martin Emerson Jr.",
       "Pete Werner",
       "Barion Brown"
@@ -1164,7 +1160,7 @@
     "away_1h_score": null,
     "total_1h_points": null,
     "spread_str": "WSH -5.5",
-    "over_under": 41.5,
+    "over_under": 43.5,
     "is_dome": false,
     "weather": {
       "is_dome": false,
@@ -1174,14 +1170,14 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 1.391,
-      "moneyline_away": 3.11,
+      "moneyline_home": 1.345,
+      "moneyline_away": 3.37,
       "spread_line": -5.5,
-      "spread_home_odds": 1.926,
-      "spread_away_odds": 1.901,
-      "ou_line": 41.5,
-      "over_odds": 1.935,
-      "under_odds": 1.893,
+      "spread_home_odds": 1.87,
+      "spread_away_odds": 1.952,
+      "ou_line": 43.5,
+      "over_odds": 1.952,
+      "under_odds": 1.877,
       "provider": "DraftKings"
     },
     "venue": "Northwest Stadium",
@@ -1205,7 +1201,6 @@
     },
     "out_players": [
       "Charles Omenihu",
-      "Dyami Brown",
       "Billy Bowman Jr."
     ],
     "home_wr_out": 0,
@@ -1401,8 +1396,8 @@
     "home_1h_score": null,
     "away_1h_score": null,
     "total_1h_points": null,
-    "spread_str": "CIN -3.5",
-    "over_under": 55.5,
+    "spread_str": "CIN -3",
+    "over_under": 56.5,
     "is_dome": false,
     "weather": {
       "is_dome": false,
@@ -1412,14 +1407,14 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 2.56,
-      "moneyline_away": 1.538,
-      "spread_line": 3.5,
-      "spread_home_odds": 1.855,
-      "spread_away_odds": 1.971,
-      "ou_line": 55.5,
-      "over_odds": 1.855,
-      "under_odds": 1.971,
+      "moneyline_home": 2.41,
+      "moneyline_away": 1.599,
+      "spread_line": 3.0,
+      "spread_home_odds": 1.98,
+      "spread_away_odds": 1.855,
+      "ou_line": 56.5,
+      "over_odds": 1.943,
+      "under_odds": 1.885,
       "provider": "DraftKings"
     },
     "venue": "Bank of America Stadium",
@@ -1443,8 +1438,7 @@
     },
     "out_players": [
       "Ikem Ekwonu",
-      "Patrick Jones II",
-      "Feleipe Franks"
+      "Patrick Jones II"
     ],
     "home_wr_out": 0,
     "away_wr_out": 0,
@@ -1650,14 +1644,14 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 1.49,
-      "moneyline_away": 2.7,
+      "moneyline_home": 1.488,
+      "moneyline_away": 2.71,
       "spread_line": -3.5,
-      "spread_home_odds": 1.84,
-      "spread_away_odds": 1.99,
+      "spread_home_odds": 1.855,
+      "spread_away_odds": 1.971,
       "ou_line": 40.5,
-      "over_odds": 1.962,
-      "under_odds": 1.87,
+      "over_odds": 1.917,
+      "under_odds": 1.909,
       "provider": "DraftKings"
     },
     "venue": "Reliant Stadium",
@@ -1681,8 +1675,8 @@
     },
     "out_players": [
       "Ed Ingram",
-      "Jalen McLeod",
-      "Trevor Lawrence"
+      "Trevor Lawrence",
+      "Jalen McLeod"
     ],
     "home_wr_out": 0,
     "away_wr_out": 0,
@@ -1878,8 +1872,8 @@
     "home_1h_score": null,
     "away_1h_score": null,
     "total_1h_points": null,
-    "spread_str": "NYJ -5.5",
-    "over_under": 43.5,
+    "spread_str": "NYJ -4.5",
+    "over_under": 42.5,
     "is_dome": true,
     "weather": {
       "is_dome": true,
@@ -1889,14 +1883,14 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 3.03,
-      "moneyline_away": 1.407,
-      "spread_line": 5.5,
-      "spread_home_odds": 1.909,
-      "spread_away_odds": 1.917,
-      "ou_line": 43.5,
-      "over_odds": 1.98,
-      "under_odds": 1.855,
+      "moneyline_home": 2.94,
+      "moneyline_away": 1.427,
+      "spread_line": 4.5,
+      "spread_home_odds": 1.943,
+      "spread_away_odds": 1.885,
+      "ou_line": 42.5,
+      "over_odds": 1.847,
+      "under_odds": 1.99,
       "provider": "DraftKings"
     },
     "venue": "State Farm Stadium",
@@ -2098,8 +2092,8 @@
     "home_1h_score": null,
     "away_1h_score": null,
     "total_1h_points": null,
-    "spread_str": "DEN -7",
-    "over_under": 45.5,
+    "spread_str": "DEN -6.5",
+    "over_under": 44.5,
     "is_dome": true,
     "weather": {
       "is_dome": true,
@@ -2109,14 +2103,14 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 3.49,
-      "moneyline_away": 1.327,
-      "spread_line": 7.0,
-      "spread_home_odds": 1.833,
-      "spread_away_odds": 2.0,
-      "ou_line": 45.5,
-      "over_odds": 1.943,
-      "under_odds": 1.885,
+      "moneyline_home": 3.39,
+      "moneyline_away": 1.341,
+      "spread_line": 6.5,
+      "spread_home_odds": 1.943,
+      "spread_away_odds": 1.885,
+      "ou_line": 44.5,
+      "over_odds": 1.885,
+      "under_odds": 1.935,
       "provider": "DraftKings"
     },
     "venue": "Allegiant Stadium",
@@ -2347,8 +2341,8 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 1.485,
-      "moneyline_away": 2.72,
+      "moneyline_home": 1.461,
+      "moneyline_away": 2.81,
       "spread_line": -3.5,
       "spread_home_odds": 1.885,
       "spread_away_odds": 1.943,
@@ -2556,8 +2550,8 @@
     "home_1h_score": null,
     "away_1h_score": null,
     "total_1h_points": null,
-    "spread_str": "MIN -4.5",
-    "over_under": 44.5,
+    "spread_str": "MIN -3.5",
+    "over_under": 45.5,
     "is_dome": true,
     "weather": {
       "is_dome": true,
@@ -2567,14 +2561,14 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 1.485,
-      "moneyline_away": 2.72,
-      "spread_line": -4.5,
-      "spread_home_odds": 2.0,
-      "spread_away_odds": 1.833,
-      "ou_line": 44.5,
-      "over_odds": 1.877,
-      "under_odds": 1.952,
+      "moneyline_home": 1.532,
+      "moneyline_away": 2.57,
+      "spread_line": -3.5,
+      "spread_home_odds": 1.893,
+      "spread_away_odds": 1.935,
+      "ou_line": 45.5,
+      "over_odds": 1.855,
+      "under_odds": 1.98,
       "provider": "DraftKings"
     },
     "venue": "U.S. Bank Stadium",
@@ -2597,6 +2591,7 @@
       "style": "Real ESPN (28.6 PF / 22.1 PA)"
     },
     "out_players": [
+      "DeAndre Carter",
       "Giovanni Manu",
       "Tyler Lacy"
     ],
