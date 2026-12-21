@@ -1,0 +1,18 @@
+[
+  {
+    "league": "League One (3ª Div)",
+    "code": "eng.3",
+    "country": "Inglaterra",
+    "home": "Mansfield Town",
+    "away": "Leyton Orient",
+    "home_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/304.png",
+    "away_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/309.png",
+    "time_cdmx": "13:45",
+    "hour_int": 13,
+    "id": "401880833",
+    "status_text": "Programado Oficial",
+    "espn_state": "pre",
+    "venue_name": "One Call Stadium",
+    "venue_city": "Mansfield"
+  }
+]

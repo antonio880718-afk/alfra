@@ -1104,5 +1104,12 @@
     "precip_prob": 0.0,
     "temp_c": 14.1,
     "available": true
+  },
+  "mansfield|20261222|13": {
+    "is_dome": false,
+    "wind_kph": 10.8,
+    "precip_prob": 0.0,
+    "temp_c": 6.8,
+    "available": true
   }
 }
