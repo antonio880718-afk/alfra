@@ -2322,7 +2322,7 @@ with t_escalera:
     
     col_q1, col_q2 = st.columns(2)
     with col_q1:
-        st.markdown("#### 💎 Top Picks Diamante (Reto Escalera - Certeza ≥ 91%):")
+        st.markdown("#### 💎 Top Picks Diamante (Reto Escalera - Alta Probabilidad):")
         for p_diam in q_data["top_escalera_picks"][:3]:
             st.markdown(f"""
             <div style="background-color: #0b132b; border: 1px solid #10b981; border-radius: 8px; padding: 10px 14px; margin-bottom: 8px;">
@@ -2668,7 +2668,7 @@ with t_audit:
         st.caption("Evaluación automática pick por pick contra los marcadores oficiales y actas en tiempo real:")
         
         # Desglose Parlay 100x
-        st.markdown("##### 🚀 Boleto Parlay Principal ({len(auto_audit['audited_100x'])} Selecciones):")
+        st.markdown(f"##### 🚀 Boleto Parlay Principal ({len(auto_audit['audited_100x'])} Selecciones):")
         for item in auto_audit["audited_100x"]:
             teams = item['match'].split(' vs ')
             l_h = get_team_logo(teams[0].strip() if len(teams) > 1 else item['match'])
@@ -2701,7 +2701,7 @@ with t_audit:
             """)
 
         st.markdown("---")
-        st.markdown("##### 🛡️ Boleto Parlay Conservador ({len(auto_audit['audited_11x'])} Selecciones):")
+        st.markdown(f"##### 🛡️ Boleto Parlay Conservador ({len(auto_audit['audited_11x'])} Selecciones):")
         for item in auto_audit["audited_11x"]:
             teams = item['match'].split(' vs ')
             l_h = get_team_logo(teams[0].strip() if len(teams) > 1 else item['match'])
