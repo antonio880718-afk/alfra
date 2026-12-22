@@ -91,7 +91,7 @@ html, body, .stApp, .main {
     color: var(--alfra-text) !important;
 }
 .block-container {
-    padding: 1.05rem 1.4rem 2.5rem 1.4rem !important;
+    padding: 3.2rem 1.4rem 2.5rem 1.4rem !important;
     max-width: 1440px !important;
 }
 @media (max-width: 768px) {

@@ -70,7 +70,7 @@ html, body, .stApp, .main {
     color: var(--alfra-text) !important;
 }
 .block-container {
-    padding: 1.05rem 1.4rem 2.5rem 1.4rem !important;
+    padding: 3.2rem 1.4rem 2.5rem 1.4rem !important;
     max-width: 1440px !important;
 }
 @media (max-width: 768px) {
@@ -320,9 +320,9 @@ with top_c2:
     _quick_days = [
         (_today_cdmx, "Hoy"),
         (_today_cdmx + timedelta(days=1), "Mañana"),
-        (_today_cdmx + timedelta(days=2), f"+2d ({(_today_cdmx + timedelta(days=2)).strftime('%d/%m')})"),
-        (_today_cdmx + timedelta(days=3), f"+3d ({(_today_cdmx + timedelta(days=3)).strftime('%d/%m')})"),
-        (_today_cdmx + timedelta(days=4), f"+4d ({(_today_cdmx + timedelta(days=4)).strftime('%d/%m')})"),
+        (_today_cdmx + timedelta(days=2), (_today_cdmx + timedelta(days=2)).strftime("%d/%m")),
+        (_today_cdmx + timedelta(days=3), (_today_cdmx + timedelta(days=3)).strftime("%d/%m")),
+        (_today_cdmx + timedelta(days=4), (_today_cdmx + timedelta(days=4)).strftime("%d/%m")),
         (_today_cdmx - timedelta(days=1), "Ayer"),
     ]
     _q_cols = st.columns(len(_quick_days))
@@ -810,7 +810,7 @@ with t2:
 
 with t3:
     st.markdown("### 🧮 Optimizador Inteligente NFL & NCAAF: 'Apuesta $X para Ganar $Y'")
-    st.caption("Ingresa tu inversión ($X) y la ganancia neta que deseas ($Y). El motor construye hasta 6 boletos probables y distintos combinando mercados verificados de la cartelera.")
+    st.caption("Ingresa tu inversión (X MXN) y la ganancia neta que deseas (Y MXN). El motor construye hasta 6 boletos probables y distintos combinando mercados verificados de la cartelera.")
     _nc1, _nc2 = st.columns(2)
     with _nc1:
         _nb_stake = st.number_input("💵 ¿Cuánto quieres apostar? ($ MXN)", min_value=10.0, max_value=50000.0, value=50.0, step=50.0, key="nfl_target_stake")
