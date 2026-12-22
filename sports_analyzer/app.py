@@ -70,32 +70,222 @@ st.set_page_config(page_title=_pt, page_icon=_pi, layout="wide", initial_sidebar
 
 st.markdown("""
 <style>
-    .block-container { padding-top: 1.1rem !important; }
-    @media (max-width: 768px) {
-        .block-container { padding: 0.75rem 0.65rem 2rem 0.65rem !important; }
-        div[data-testid="stTabs"] button { padding: 0.35rem 0.55rem !important; font-size: 0.8rem !important; }
-        h1, h2 { font-size: 1.25rem !important; }
-    }
-    .alfra-nav-caption {
-        font-size: 0.75rem;
-        color: #94a3b8;
-        margin: 0 0 6px 0;
-        text-align: center;
-    }
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
+
+:root {
+    --alfra-bg: #060912;
+    --alfra-surface: rgba(15, 23, 42, 0.84);
+    --alfra-surface-solid: #0f172a;
+    --alfra-border: rgba(148, 163, 184, 0.16);
+    --alfra-text: #f1f5f9;
+    --alfra-muted: #94a3b8;
+    --alfra-accent: #10b981;
+    --alfra-accent2: #38bdf8;
+}
+
+html, body, .stApp, .main {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    background: radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.08), transparent 36%),
+                radial-gradient(circle at 88% 4%, rgba(16, 185, 129, 0.07), transparent 32%),
+                var(--alfra-bg) !important;
+    color: var(--alfra-text) !important;
+}
+.block-container {
+    padding: 1.05rem 1.4rem 2.5rem 1.4rem !important;
+    max-width: 1440px !important;
+}
+@media (max-width: 768px) {
+    .block-container { padding: 0.7rem 0.6rem 2rem 0.6rem !important; }
+    h1, h2 { font-size: 1.2rem !important; }
+}
+
+/* Sidebar */
+section[data-testid="stSidebar"] {
+    background: #080d18 !important;
+    border-right: 1px solid var(--alfra-border) !important;
+}
+
+/* Modern Pill Tabs */
+div[data-testid="stTabs"] [role="tablist"] {
+    gap: 6px !important;
+    background: rgba(15, 23, 42, 0.72) !important;
+    padding: 6px !important;
+    border-radius: 12px !important;
+    border: 1px solid var(--alfra-border) !important;
+    overflow-x: auto !important;
+    scrollbar-width: thin !important;
+    flex-wrap: nowrap !important;
+}
+div[data-testid="stTabs"] button[role="tab"] {
+    border-radius: 8px !important;
+    padding: 8px 14px !important;
+    font-size: 0.84rem !important;
+    font-weight: 600 !important;
+    color: var(--alfra-muted) !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    white-space: nowrap !important;
+    transition: all 0.16s ease !important;
+}
+div[data-testid="stTabs"] button[role="tab"]:hover {
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+}
+div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
+    color: #ffffff !important;
+    background: linear-gradient(135deg, #10b9812e, #38bdf824) !important;
+    border: 1px solid #10b98188 !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25) !important;
+}
+div[data-testid="stTabs"] [data-baseweb="tab-highlight"] { display: none !important; }
+
+/* KPI Metrics */
+div[data-testid="stMetric"] {
+    background: var(--alfra-surface) !important;
+    border: 1px solid var(--alfra-border) !important;
+    border-radius: 12px !important;
+    padding: 12px 14px !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22) !important;
+}
+div[data-testid="stMetric"] label {
+    color: var(--alfra-muted) !important;
+    font-size: 0.72rem !important;
+    font-weight: 600 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.04em !important;
+}
+div[data-testid="stMetricValue"] {
+    font-family: 'JetBrains Mono', monospace !important;
+    font-variant-numeric: tabular-nums !important;
+    font-size: 1.4rem !important;
+    font-weight: 700 !important;
+    color: #f8fafc !important;
+}
+
+/* Buttons */
+div.stButton > button, div.stDownloadButton > button {
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    font-size: 0.84rem !important;
+    padding: 0.5rem 0.85rem !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    background: rgba(15, 23, 42, 0.9) !important;
+    color: #e2e8f0 !important;
+    transition: all 0.16s ease !important;
+}
+div.stButton > button:hover, div.stDownloadButton > button:hover {
+    border-color: #10b981 !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3) !important;
+}
+div.stButton > button[kind="primary"] {
+    background: linear-gradient(135deg, #10b981 0%, #38bdf8 100%) !important;
+    color: #041016 !important;
+    border: none !important;
+    font-weight: 700 !important;
+}
+
+/* Expanders & Tables */
+div[data-testid="stExpander"] {
+    background: var(--alfra-surface) !important;
+    border: 1px solid var(--alfra-border) !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+}
+div[data-testid="stDataFrame"] {
+    border: 1px solid var(--alfra-border) !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+}
+
+/* Shared Cards */
+.alfra-topbar {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(10, 18, 36, 0.92));
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 14px;
+    padding: 12px 18px;
+    margin-bottom: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.alfra-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    color: #6ee7b7;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+.hero-banner {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(17, 24, 62, 0.92) 55%, rgba(6, 78, 59, 0.65) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    border-radius: 16px;
+    padding: 18px 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+.metric-card {
+    background: linear-gradient(145deg, rgba(15, 23, 42, 0.94), rgba(17, 30, 58, 0.88));
+    border: 1px solid var(--alfra-border);
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+    transition: border-color 0.16s ease, transform 0.16s ease;
+}
+.metric-card:hover {
+    border-color: #10b98188;
+    transform: translateY(-2px);
+}
+.pick-intel-card {
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid var(--alfra-border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    transition: border-color 0.16s ease, transform 0.16s ease;
+}
+.pick-intel-card:hover {
+    border-color: #10b981;
+    transform: translateY(-1px);
+}
+.prob-val, .odds-val {
+    font-family: 'JetBrains Mono', monospace !important;
+    font-variant-numeric: tabular-nums !important;
+}
+.prob-val { color: #34d399; font-weight: 700; }
+.odds-val { color: #facc15; font-weight: 700; }
+.badge-nba { background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 0.7rem; }
+.badge-ncaab { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 0.7rem; }
+.badge-nfl { background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #fff; padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 0.7rem; }
+.badge-ncaaf { background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: #fff; padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 0.7rem; }
 </style>
 """, unsafe_allow_html=True)
 
-# BARRA DE NAVEGACIÓN MULTI-DEPORTE (Fútbol, NBA, NFL)
 st.markdown("""
-<div style="background: #111827; border: 1px solid #1e293b; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px;">
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-        <span style="font-weight: 700; color: #38bdf8; font-size: 0.95rem; letter-spacing: 0.5px;">
-            ⚡ SELECCIONAR WEB APP DEPORTIVA:
+<div class="alfra-topbar">
+    <div style="display: flex; align-items: center; gap: 10px;">
+        <span style="font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; background: linear-gradient(90deg, #34d399, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+            ALFRA QUANT
         </span>
-        <span style="font-size: 0.8rem; color: #94a3b8;">
-            Toca cualquier deporte para abrir su pantalla completa de análisis y picks
-        </span>
+        <span style="color: #475569;">|</span>
+        <span style="color: #cbd5e1; font-size: 0.82rem; font-weight: 500;">Centro Cuantitativo Deportivo</span>
     </div>
+    <span class="alfra-pill">● AUTOAPRENDIZAJE ACTIVO • CDMX</span>
 </div>
 """, unsafe_allow_html=True)
 
@@ -109,7 +299,7 @@ def _switch_sport(target: str):
 
 with _nav_c1:
     if st.button(
-        "⚽ FÚTBOL (26 Ligas)",
+        "⚽ Fútbol (26 Ligas)",
         key="nav_sport_futbol",
         type="primary" if _active_sport == "futbol" else "secondary",
         use_container_width=True,
@@ -119,7 +309,7 @@ with _nav_c1:
 
 with _nav_c2:
     if st.button(
-        "🏀 NBA & NCAAB Web App",
+        "🏀 NBA & NCAAB",
         key="nav_sport_nba",
         type="primary" if _active_sport == "nba" else "secondary",
         use_container_width=True,
@@ -129,7 +319,7 @@ with _nav_c2:
 
 with _nav_c3:
     if st.button(
-        "🏈 NFL & NCAAF Web App",
+        "🏈 NFL & NCAAF",
         key="nav_sport_nfl",
         type="primary" if _active_sport == "nfl" else "secondary",
         use_container_width=True,
@@ -614,7 +804,7 @@ _all_bs_mtime = _get_bs_mtime(_all_dates_tuple)
 pdf_col0, pdf_col1, pdf_col2 = st.columns(3)
 with pdf_col0:
     _k0 = f"prep_pdf_all_match_{date_str}"
-    if st.button(f"📂 Generar PDF: Todos los Picks ({selected_date.strftime('%d/%m/%Y')})", key=f"btn_{_k0}", use_container_width=True):
+    if st.button("📂 PDF Picks del Día", key=f"btn_{_k0}", use_container_width=True):
         st.session_state[_k0] = True
     if st.session_state.get(_k0):
         st.download_button(
@@ -627,7 +817,7 @@ with pdf_col0:
         )
 with pdf_col1:
     _k1 = f"prep_pdf_day_{date_str}"
-    if st.button(f"📄 Generar PDF Auditoría ({selected_date.strftime('%d/%m/%Y')})", key=f"btn_{_k1}", use_container_width=True):
+    if st.button("📄 PDF Auditoría", key=f"btn_{_k1}", use_container_width=True):
         st.session_state[_k1] = True
     if st.session_state.get(_k1):
         st.download_button(
@@ -640,7 +830,7 @@ with pdf_col1:
         )
 with pdf_col2:
     _k2 = "prep_pdf_all_weekend"
-    if st.button("📑 Generar PDF Auditoría Consolidada", key=f"btn_{_k2}", use_container_width=True):
+    if st.button("📑 PDF Consolidado", key=f"btn_{_k2}", use_container_width=True):
         st.session_state[_k2] = True
     if st.session_state.get(_k2):
         st.download_button(
@@ -918,14 +1108,14 @@ with st.expander(f"📋 VER LOS {slots_data['total_matches']} PARTIDOS REALES DE
         st.dataframe(pd.DataFrame(_all_day_rows), use_container_width=True, hide_index=True)
 
 t_slots, t_sgp, t_parlay, t_escalera, t_sniper, t_audit, t_chat, t_learn = st.tabs([
-    f"⏰ 1. Cartelera por Horarios ({slots_data['total_matches']} Juegos - {selected_date.strftime('%d/%m')})",
-    "🎯 2. Ingeniería de Datos, Clima & 'Tú Eliges' (SGP)",
-    f"🎟️ 3. Optimizador Parlays & Fijas (Apuesta $X ➔ Gana $Y)",
-    f"🪜 4. Reto Escalera 3 Fases ({selected_date.strftime('%d/%m')})",
-    "💎 5. Picks Sniper +EV (Mayor Certeza & Kelly)",
-    f"✅ 6. Auditoría de Aciertos & Fallos ({selected_date.strftime('%d/%m')})",
-    "💬 7. Asistente IA en Vivo (Órdenes desde Celular)",
-    "🧠 8. Autoaprendizaje & Balance Real"
+    f"⏰ Cartelera ({slots_data['total_matches']})",
+    "🎯 Matchups & SGP",
+    "🎟️ Parlays",
+    "🪜 Escalera",
+    "💎 Sniper +EV",
+    "✅ Auditoría",
+    "💬 Asistente IA",
+    "🧠 Autoaprendizaje"
 ])
 
 with t_slots:

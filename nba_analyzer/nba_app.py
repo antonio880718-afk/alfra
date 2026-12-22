@@ -47,39 +47,212 @@ if not globals().get("_ALFRA_EMBEDDED_WEBAPP"):
     )
 
 
-# Estilos Oscuros Modernos
+# ALFRA Pro Dark UI
 st.markdown("""
 <style>
-    .stApp { background-color: #0b0f19; color: #f8fafc; }
-    @media (max-width: 768px) {
-        .block-container { padding: 0.75rem 0.65rem 2rem 0.65rem !important; }
-        div[data-testid="stTabs"] button { padding: 0.35rem 0.55rem !important; font-size: 0.8rem !important; }
-        h2 { font-size: 1.2rem !important; }
-    }
-    div[data-testid="stTabs"] [role="tablist"] {
-        overflow-x: auto;
-        scrollbar-width: thin;
-        border-bottom: 1px solid #f97316;
-    }
-    .metric-card {
-        background: linear-gradient(135deg, #131c2e 0%, #1e293b 100%);
-        border: 1px solid #334155;
-        border-radius: 10px;
-        padding: 14px 18px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-    }
-    .badge-nba { background-color: #f97316; color: #ffffff; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 0.72rem; }
-    .badge-ncaab { background-color: #3b82f6; color: #ffffff; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 0.72rem; }
-    .pick-intel-card {
-        background: #111827;
-        border: 1px solid #374151;
-        border-radius: 8px;
-        padding: 12px 16px;
-        margin-bottom: 10px;
-    }
-    .pick-intel-card:hover {
-        border-color: #f97316;
-    }
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
+
+:root {
+    --alfra-bg: #060912;
+    --alfra-surface: rgba(15, 23, 42, 0.84);
+    --alfra-surface-solid: #0f172a;
+    --alfra-border: rgba(148, 163, 184, 0.16);
+    --alfra-text: #f1f5f9;
+    --alfra-muted: #94a3b8;
+    --alfra-accent: #f97316;
+    --alfra-accent2: #facc15;
+}
+
+html, body, .stApp, .main {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    background: radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.08), transparent 36%),
+                radial-gradient(circle at 88% 4%, rgba(16, 185, 129, 0.07), transparent 32%),
+                var(--alfra-bg) !important;
+    color: var(--alfra-text) !important;
+}
+.block-container {
+    padding: 1.05rem 1.4rem 2.5rem 1.4rem !important;
+    max-width: 1440px !important;
+}
+@media (max-width: 768px) {
+    .block-container { padding: 0.7rem 0.6rem 2rem 0.6rem !important; }
+    h1, h2 { font-size: 1.2rem !important; }
+}
+
+/* Sidebar */
+section[data-testid="stSidebar"] {
+    background: #080d18 !important;
+    border-right: 1px solid var(--alfra-border) !important;
+}
+
+/* Modern Pill Tabs */
+div[data-testid="stTabs"] [role="tablist"] {
+    gap: 6px !important;
+    background: rgba(15, 23, 42, 0.72) !important;
+    padding: 6px !important;
+    border-radius: 12px !important;
+    border: 1px solid var(--alfra-border) !important;
+    overflow-x: auto !important;
+    scrollbar-width: thin !important;
+    flex-wrap: nowrap !important;
+}
+div[data-testid="stTabs"] button[role="tab"] {
+    border-radius: 8px !important;
+    padding: 8px 14px !important;
+    font-size: 0.84rem !important;
+    font-weight: 600 !important;
+    color: var(--alfra-muted) !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    white-space: nowrap !important;
+    transition: all 0.16s ease !important;
+}
+div[data-testid="stTabs"] button[role="tab"]:hover {
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+}
+div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
+    color: #ffffff !important;
+    background: linear-gradient(135deg, #f973162e, #facc1524) !important;
+    border: 1px solid #f9731688 !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25) !important;
+}
+div[data-testid="stTabs"] [data-baseweb="tab-highlight"] { display: none !important; }
+
+/* KPI Metrics */
+div[data-testid="stMetric"] {
+    background: var(--alfra-surface) !important;
+    border: 1px solid var(--alfra-border) !important;
+    border-radius: 12px !important;
+    padding: 12px 14px !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22) !important;
+}
+div[data-testid="stMetric"] label {
+    color: var(--alfra-muted) !important;
+    font-size: 0.72rem !important;
+    font-weight: 600 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.04em !important;
+}
+div[data-testid="stMetricValue"] {
+    font-family: 'JetBrains Mono', monospace !important;
+    font-variant-numeric: tabular-nums !important;
+    font-size: 1.4rem !important;
+    font-weight: 700 !important;
+    color: #f8fafc !important;
+}
+
+/* Buttons */
+div.stButton > button, div.stDownloadButton > button {
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    font-size: 0.84rem !important;
+    padding: 0.5rem 0.85rem !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    background: rgba(15, 23, 42, 0.9) !important;
+    color: #e2e8f0 !important;
+    transition: all 0.16s ease !important;
+}
+div.stButton > button:hover, div.stDownloadButton > button:hover {
+    border-color: #f97316 !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3) !important;
+}
+div.stButton > button[kind="primary"] {
+    background: linear-gradient(135deg, #f97316 0%, #facc15 100%) !important;
+    color: #041016 !important;
+    border: none !important;
+    font-weight: 700 !important;
+}
+
+/* Expanders & Tables */
+div[data-testid="stExpander"] {
+    background: var(--alfra-surface) !important;
+    border: 1px solid var(--alfra-border) !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+}
+div[data-testid="stDataFrame"] {
+    border: 1px solid var(--alfra-border) !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+}
+
+/* Shared Cards */
+.alfra-topbar {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(10, 18, 36, 0.92));
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 14px;
+    padding: 12px 18px;
+    margin-bottom: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.alfra-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    color: #6ee7b7;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+.hero-banner {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(17, 24, 62, 0.92) 55%, rgba(6, 78, 59, 0.65) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    border-radius: 16px;
+    padding: 18px 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+.metric-card {
+    background: linear-gradient(145deg, rgba(15, 23, 42, 0.94), rgba(17, 30, 58, 0.88));
+    border: 1px solid var(--alfra-border);
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+    transition: border-color 0.16s ease, transform 0.16s ease;
+}
+.metric-card:hover {
+    border-color: #f9731688;
+    transform: translateY(-2px);
+}
+.pick-intel-card {
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid var(--alfra-border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    transition: border-color 0.16s ease, transform 0.16s ease;
+}
+.pick-intel-card:hover {
+    border-color: #f97316;
+    transform: translateY(-1px);
+}
+.prob-val, .odds-val {
+    font-family: 'JetBrains Mono', monospace !important;
+    font-variant-numeric: tabular-nums !important;
+}
+.prob-val { color: #34d399; font-weight: 700; }
+.odds-val { color: #facc15; font-weight: 700; }
+.badge-nba { background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 0.7rem; }
+.badge-ncaab { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 0.7rem; }
+.badge-nfl { background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #fff; padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 0.7rem; }
+.badge-ncaaf { background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: #fff; padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 0.7rem; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -88,7 +261,7 @@ st.markdown("""
 if not globals().get("_ALFRA_EMBEDDED_WEBAPP"):
     _nav_c1, _nav_c2, _nav_c3 = st.columns(3)
     with _nav_c1:
-        if st.button("⚽ FÚTBOL (26 Ligas)", key="nba_top_nav_futbol", use_container_width=True):
+        if st.button("⚽ Fútbol (26 Ligas)", key="nba_top_nav_futbol", use_container_width=True):
             st.session_state["alfra_active_sport"] = "futbol"
             try:
                 st.query_params["sport"] = "futbol"
@@ -96,9 +269,9 @@ if not globals().get("_ALFRA_EMBEDDED_WEBAPP"):
                 pass
             st.rerun()
     with _nav_c2:
-        st.button("🏀 NBA & NCAAB Web App", key="nba_top_nav_nba", type="primary", use_container_width=True, disabled=True)
+        st.button("🏀 NBA & NCAAB", key="nba_top_nav_nba", type="primary", use_container_width=True, disabled=True)
     with _nav_c3:
-        if st.button("🏈 NFL & NCAAF Web App", key="nba_top_nav_nfl", use_container_width=True):
+        if st.button("🏈 NFL & NCAAF", key="nba_top_nav_nfl", use_container_width=True):
             st.session_state["alfra_active_sport"] = "nfl"
             try:
                 st.query_params["sport"] = "nfl"
@@ -108,14 +281,12 @@ if not globals().get("_ALFRA_EMBEDDED_WEBAPP"):
 
 # Encabezado
 st.markdown("""
-<div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f97316; padding-bottom: 8px; margin-bottom: 14px;">
+<div class="alfra-topbar" style="border-left: 4px solid #f97316;">
     <div>
-        <h2 style="margin: 0; color: #f97316;">🏀 ALFRA NBA & NCAAB QUANTITATIVE ENGINE</h2>
-        <span style="color: #94a3b8; font-size: 0.88rem;">Baloncesto Profesional (NBA) y Colegial (NCAA) — Modelos de Ritmo, Puntos, Rebotes, Asistencias y PRA con +EV y Justificación Táctica</span>
+        <h2 style="margin: 0; font-size: 1.35rem; font-weight: 800; color: #f97316; letter-spacing: -0.02em;">🏀 ALFRA NBA & NCAAB</h2>
+        <span style="color: #94a3b8; font-size: 0.82rem;">Baloncesto Profesional y Colegial • Modelos de Ritmo, Totales, Spreads y Props</span>
     </div>
-    <div style="text-align: right;">
-        <span style="background-color: #065f46; color: #34d399; padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 0.8rem;">● MOTOR 100% EMPÍRICO EN LÍNEA (HORA CDMX / UTC-6)</span>
-    </div>
+    <span class="alfra-pill">● EN LÍNEA • CDMX</span>
 </div>
 """, unsafe_allow_html=True)
 
@@ -150,12 +321,12 @@ def _nba_on_cal_change():
 with top_c2:
     st.markdown("<span style='font-size:0.86rem; color:#cbd5e1;'>Seleccionar Fecha (Hora CDMX):</span>", unsafe_allow_html=True)
     _quick_days = [
-        (_today_cdmx, f"🔥 Hoy ({_fmt_fecha_es(_today_cdmx)})"),
-        (_today_cdmx + timedelta(days=1), f"⏭️ Mañana ({_fmt_fecha_es(_today_cdmx + timedelta(days=1))})"),
-        (_today_cdmx + timedelta(days=2), f"📅 {_fmt_fecha_es(_today_cdmx + timedelta(days=2))}"),
-        (_today_cdmx + timedelta(days=3), f"📅 {_fmt_fecha_es(_today_cdmx + timedelta(days=3))}"),
-        (_today_cdmx + timedelta(days=4), f"📅 {_fmt_fecha_es(_today_cdmx + timedelta(days=4))}"),
-        (_today_cdmx - timedelta(days=1), f"✅ Ayer ({_fmt_fecha_es(_today_cdmx - timedelta(days=1))})"),
+        (_today_cdmx, "Hoy"),
+        (_today_cdmx + timedelta(days=1), "Mañana"),
+        (_today_cdmx + timedelta(days=2), f"+2d ({(_today_cdmx + timedelta(days=2)).strftime('%d/%m')})"),
+        (_today_cdmx + timedelta(days=3), f"+3d ({(_today_cdmx + timedelta(days=3)).strftime('%d/%m')})"),
+        (_today_cdmx + timedelta(days=4), f"+4d ({(_today_cdmx + timedelta(days=4)).strftime('%d/%m')})"),
+        (_today_cdmx - timedelta(days=1), "Ayer"),
     ]
     _q_cols = st.columns(len(_quick_days))
     _cur_sel = st.session_state["nba_selected_date"]
@@ -324,32 +495,20 @@ else:
 
 p_col1, p_col2, p_col3 = st.columns(3)
 with p_col1:
-    st.download_button(
-        label=f"📂 DESCARGAR PDF: TODOS LOS PICKS ORGANIZADOS POR PARTIDO ({date_str})",
-        data=pdf_bytes,
-        file_name=f"Reporte_TODOS_Los_Picks_Organizados_Por_Partido_NBA_{date_str}.pdf",
-        mime="application/pdf",
-        use_container_width=True,
-        key=f"dl_pdf_nba_{date_str}"
-    )
+    if st.button("📂 PDF Picks del Día", key=f"btn_nba_p1_{date_str}", use_container_width=True):
+        st.session_state[f"prep_nba_p1_{date_str}"] = True
+    if st.session_state.get(f"prep_nba_p1_{date_str}"):
+        st.download_button("⬇️ Descargar Picks PDF", data=pdf_bytes, file_name=f"Reporte_NBA_{date_str}.pdf", mime="application/pdf", use_container_width=True, key=f"dl_pdf_nba_{date_str}")
 with p_col2:
-    st.download_button(
-        label=f"📄 DESCARGAR PDF AUDITORÍA NBA ({date_str}) — ACIERTOS / FALLOS",
-        data=_audit_pdf_bytes,
-        file_name=f"Reporte_Auditoria_NBA_{date_str}.pdf",
-        mime="application/pdf",
-        use_container_width=True,
-        key=f"dl_pdf_nba_audit_{date_str}"
-    )
+    if st.button("📄 PDF Auditoría", key=f"btn_nba_p2_{date_str}", use_container_width=True):
+        st.session_state[f"prep_nba_p2_{date_str}"] = True
+    if st.session_state.get(f"prep_nba_p2_{date_str}"):
+        st.download_button("⬇️ Descargar Auditoría PDF", data=_audit_pdf_bytes, file_name=f"Auditoria_NBA_{date_str}.pdf", mime="application/pdf", use_container_width=True, key=f"dl_pdf_nba_audit_{date_str}")
 with p_col3:
-    st.download_button(
-        label="📑 DESCARGAR PDF AUDITORÍA CONSOLIDADO (Últimas Jornadas)",
-        data=_consolidated_pdf_bytes,
-        file_name="Reporte_Auditoria_NBA_Consolidado.pdf",
-        mime="application/pdf",
-        use_container_width=True,
-        key="dl_pdf_nba_audit_all"
-    )
+    if st.button("📑 PDF Consolidado", key="btn_nba_p3", use_container_width=True):
+        st.session_state["prep_nba_p3"] = True
+    if st.session_state.get("prep_nba_p3"):
+        st.download_button("⬇️ Descargar Consolidado PDF", data=_consolidated_pdf_bytes, file_name=f"Auditoria_NBA_Consolidado.pdf", mime="application/pdf", use_container_width=True, key="dl_pdf_nba_audit_all")
 
 with st.expander(f"📋 VER REPORTE COMPLETO EN PANTALLA DE TODOS LOS PICKS SUGERIDOS ({date_str}) — ACIERTOS, FALLOS, VOID Y DATO OFICIAL", expanded=False):
     st.markdown(
@@ -436,12 +595,12 @@ else:
     st.info(f"No hay partidos de {league_sel} programados en ESPN para la fecha {date_str}. Prueba otra fecha o selecciona 'TODAS'.")
 
 t1, t2, t3, t4, t5, t6 = st.tabs([
-    f"🎯 1. Picks por Partido ({len(games_today)} Juegos)",
-    "🎯 2. Ingeniería de Datos & Player Props (Dossier Completo)",
-    f"🎟️ 3. Boleto Parlay ({parlay_odds:.1f}x)",
-    "🪜 4. Reto Escalera 3 Fases",
-    "✅ 5. Auditoría Oficial Empírica",
-    "💬 6. Asistente IA Baloncesto"
+    f"📋 Picks ({len(games_today)})",
+    "🔬 Matchups",
+    f"🎟️ Parlays ({parlay_odds:.1f}x)",
+    "🪜 Escalera",
+    "✅ Auditoría",
+    "💬 Asistente IA"
 ])
 
 with t1:
@@ -665,7 +824,7 @@ with t3:
     with _nc1:
         _nb_stake = st.number_input("💵 ¿Cuánto quieres apostar? ($ MXN)", min_value=10.0, max_value=50000.0, value=50.0, step=50.0, key="nba_target_stake")
     with _nc2:
-        _nb_profit = st.number_input("🏆 ¿Cuánto te gustaría ganar neto? ($ MXN)", min_value=20.0, max_value=200000.0, value=1000.0, step=100.0, key="nba_target_profit")
+        _nb_profit = st.number_input("🏆 ¿Cuánto te gustaría ganar neto? ($ MXN)", min_value=20.0, max_value=200000.0, value=(150.0 if len(_game_bundles) <= 3 else 500.0), step=50.0, key="nba_target_profit")
     _nb_todds = round((_nb_stake + _nb_profit) / max(1.0, _nb_stake), 2)
     st.info(f"🎯 **Meta Matemática NBA/NCAAB:** Apostar **${_nb_stake:,.2f} MXN** para ganar **+${_nb_profit:,.2f} MXN netos** (Cobro total: **${_nb_stake + _nb_profit:,.2f} MXN** | Cuota objetivo: **{_nb_todds:.2f}x**).")
 
@@ -729,7 +888,7 @@ with t3:
         _used_s = []
         for _c in _nb_combos:
             _s_set = set((g["match"], c["pick"]) for g, c, _ in _c["legs"])
-            if all(len(_s_set.intersection(u)) / max(1, len(_s_set)) <= 0.75 for u in _used_s):
+            if all((len(_s_set.intersection(u)) / max(1, len(_s_set)) < (0.67 if len(_s_set) >= 3 else 1.0)) and (len(_s_set.symmetric_difference(u)) > 0) for u in _used_s):
                 _used_s.append(_s_set)
                 _nb_top6.append(_c)
                 if len(_nb_top6) >= 6:

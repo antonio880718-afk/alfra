@@ -385,7 +385,7 @@ def get_daily_escalera_blocks(date_str: str = None) -> List[Dict[str, Any]]:
                 p["date_str"] = "20261107"
         return SAT_ESCALERA
     else:
-        picks = _build_dynamic_picks_for_date(date_str, limit=6)
+        picks = sorted(_build_dynamic_picks_for_date(date_str, limit=6), key=lambda x: str(x.get("time", "12:00")))
         if len(picks) >= 6:
             b1_p = picks[:2]
             b2_p = picks[2:4]

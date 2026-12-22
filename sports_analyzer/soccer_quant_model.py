@@ -946,8 +946,8 @@ def predict_csv_tier(csv_id: str, home_csv: str, away_csv: str, as_of=None, refe
     mkt_lam = _market_implied_lambdas(odds, fit["rho"])
     pred["market_anchored"] = mkt_lam is not None
     if mkt_lam is not None:
-        lh_v = 0.72 * lh_v + 0.28 * mkt_lam[0]
-        la_v = 0.72 * la_v + 0.28 * mkt_lam[1]
+        lh_v = 0.60 * lh_v + 0.40 * mkt_lam[0]
+        la_v = 0.60 * la_v + 0.40 * mkt_lam[1]
 
     pred["lam_home"] = max(0.25, float(lh_v))
     pred["lam_away"] = max(0.20, float(la_v))
@@ -1090,8 +1090,8 @@ def predict_match(m: Dict[str, Any], as_of=None, with_odds: bool = True) -> Dict
             if with_odds and odds:
                 mkt_l = _market_implied_lambdas(odds, float(p2.get("rho", -0.05)))
                 if mkt_l is not None:
-                    p2["lam_home"] = max(0.25, 0.72 * p2["lam_home"] + 0.28 * mkt_l[0])
-                    p2["lam_away"] = max(0.20, 0.72 * p2["lam_away"] + 0.28 * mkt_l[1])
+                    p2["lam_home"] = max(0.25, 0.60 * p2["lam_home"] + 0.40 * mkt_l[0])
+                    p2["lam_away"] = max(0.20, 0.60 * p2["lam_away"] + 0.40 * mkt_l[1])
                     p2["market_anchored"] = True
             pred = p2
         else:

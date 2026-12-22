@@ -94,7 +94,7 @@ def _make_opt(
     void_rule: str = "Si el jugador no disputa minutos oficiales (DNP), se anula a cuota 1.00 (VOID).",
 ) -> dict:
     raw_prob = max(0.52, min(0.96, float(prob)))
-    prob = max(0.50, min(0.96, float(apply_learned_calibration("nba", stat_type, raw_prob))))
+    prob = max(0.50, min(0.93, float(apply_learned_calibration("nba", stat_type, raw_prob))))
     cal_st = get_market_status("nba", stat_type)
     # Cuota de referencia realista (~4.5% vig de casa, NUNCA sobreprecio sintético)
     odds_num = round(min(2.60, max(1.08, (1.0 / prob) * 0.955)), 2)
@@ -735,7 +735,7 @@ def compute_full_nba_game_data_engineering(game: dict) -> dict:
             raw_p = float(opt.get("raw_prob_num", opt.get("prob_num", 50.0))) / 100.0
             p_ml = apply_feature_model("nba", opt.get("stat_type", ""), raw_p, game_feats)
             if p_ml is not None:
-                p_ml = max(0.50, min(0.96, float(p_ml)))
+                p_ml = max(0.50, min(0.93, float(p_ml)))
                 odd_ml = round(min(2.60, max(1.08, (1.0 / p_ml) * 0.955)), 2)
                 opt["prob_num"] = round(p_ml * 100.0, 1)
                 opt["odds_num"] = odd_ml
