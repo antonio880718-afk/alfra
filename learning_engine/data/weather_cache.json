@@ -1111,5 +1111,12 @@
     "precip_prob": 0.0,
     "temp_c": 6.8,
     "available": true
+  },
+  "piraeus|20261223|12": {
+    "is_dome": false,
+    "wind_kph": 0.8,
+    "precip_prob": 30.0,
+    "temp_c": 14.9,
+    "available": true
   }
 }
