@@ -125,6 +125,9 @@ def _grade_nba_item(p: Dict[str, Any], g: Dict[str, Any]) -> Optional[str]:
         else:
             return None
         return "VOID" if val == thr else ("WIN" if val > thr else "LOSS")
+    # Si el partido ya finalizó con boxscore poblado y el jugador no aparece -> DNP/lesión/placeholder -> VOID
+    if pl and box:
+        return "VOID"
     return None
 
 
@@ -183,6 +186,9 @@ def _grade_nfl_item(p: Dict[str, Any], g: Dict[str, Any]) -> Optional[str]:
         else:
             return None
         return "VOID" if val == thr else ("WIN" if val > thr else "LOSS")
+    # Si el partido ya finalizó con boxscore poblado y el jugador no aparece -> inactivo/placeholder -> VOID
+    if pl and box:
+        return "VOID"
     return None
 
 
@@ -205,6 +211,35 @@ def _load_soccer_results_for_date(date_str: str) -> Dict[Any, Dict[str, Any]]:
                     lookup[(p1.strip(), p2.strip())] = v
         except Exception:
             pass
+    # Fallback CSV oficial 2627_*.csv para partidos completados fuera de cartelera_boxscores
+    try:
+        import glob, pandas as pd
+        for csv_p in glob.glob(os.path.join(sa_dir, "data", "2627_*.csv")):
+            df = pd.read_csv(csv_p, encoding="latin1")
+            if "Date" not in df.columns or "FTHG" not in df.columns or "FTAG" not in df.columns:
+                continue
+            dt_col = pd.to_datetime(df["Date"], dayfirst=True, errors="coerce").dt.strftime("%Y%m%d")
+            sub = df[(dt_col == date_str) & df["FTHG"].notna() & df["FTAG"].notna()]
+            for _, r in sub.iterrows():
+                hn = _norm_txt(r.get("HomeTeam", ""))
+                an = _norm_txt(r.get("AwayTeam", ""))
+                if (hn, an) in lookup:
+                    continue
+                bs_obj = {
+                    "match": f"{r.get('HomeTeam')} vs {r.get('AwayTeam')}",
+                    "status": "FINALIZADO (FT)",
+                    "home_goals": int(r["FTHG"]),
+                    "away_goals": int(r["FTAG"]),
+                    "total_corners": (float(r["HC"]) + float(r["AC"])) if (pd.notna(r.get("HC")) and pd.notna(r.get("AC"))) else None,
+                    "total_cards": (float(r.get("HY", 0)) + float(r.get("AY", 0)) + float(r.get("HR", 0)) + float(r.get("AR", 0))) if pd.notna(r.get("HY")) else None,
+                    "home_sot": float(r["HST"]) if pd.notna(r.get("HST")) else None,
+                    "away_sot": float(r["AST"]) if pd.notna(r.get("AST")) else None,
+                    "total_shots": (float(r["HS"]) + float(r["AS"])) if (pd.notna(r.get("HS")) and pd.notna(r.get("AS"))) else None,
+                }
+                lookup[(hn, an)] = bs_obj
+                lookup[f"{hn} vs {an}"] = bs_obj
+    except Exception:
+        pass
     return lookup
 
 

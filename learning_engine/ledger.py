@@ -355,6 +355,8 @@ def freeze_daily_predictions(date_str: Optional[str] = None) -> Dict[str, int]:
                         thr = float(opt.get("threshold", 0.0))
                         direc = str(opt.get("direction", "OVER"))
                         pl = str(opt.get("player", "") or "").strip()
+                        if pl and pl.lower().startswith(("líder ", "lider ", "qb ", "rb ", "wr ")):
+                            continue
 
                         m_odd = _match_real_game_odds(pc_odds, st, thr, direc)
                         pid = make_pred_id(date_str, "nba", eid, st, thr, direc, pl)
@@ -420,6 +422,8 @@ def freeze_daily_predictions(date_str: Optional[str] = None) -> Dict[str, int]:
                         thr = float(opt.get("threshold", 0.0))
                         direc = str(opt.get("direction", "OVER"))
                         pl = str(opt.get("player", "") or "").strip()
+                        if pl and pl.lower().startswith(("líder ", "lider ", "qb ", "rb ", "wr ")):
+                            continue
 
                         m_odd = _match_real_game_odds(pc_odds, st, thr, direc)
                         pid = make_pred_id(date_str, "nfl", eid, st, thr, direc, pl)

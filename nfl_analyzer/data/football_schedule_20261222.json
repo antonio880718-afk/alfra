@@ -35,7 +35,7 @@
       "ou_line": 55.5,
       "over_odds": 1.893,
       "under_odds": 1.926,
-      "provider": "Draft Kings"
+      "provider": "DraftKings"
     },
     "venue": "Juan Ramón Loubriel Stadium",
     "home_defense": {
@@ -165,7 +165,7 @@
     "away_1h_score": null,
     "total_1h_points": null,
     "spread_str": "GASO -10.5",
-    "over_under": 53.5,
+    "over_under": 52.5,
     "is_dome": false,
     "weather": {
       "is_dome": false,
@@ -175,15 +175,15 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 1.235,
-      "moneyline_away": 4.3,
+      "moneyline_home": 1.244,
+      "moneyline_away": 4.2,
       "spread_line": -10.5,
       "spread_home_odds": 1.893,
       "spread_away_odds": 1.926,
-      "ou_line": 53.5,
+      "ou_line": 52.5,
       "over_odds": 1.909,
       "under_odds": 1.909,
-      "provider": "Draft Kings"
+      "provider": "DraftKings"
     },
     "venue": "Acrisure Bounce House",
     "home_defense": {
@@ -329,7 +329,7 @@
       "ou_line": 49.5,
       "over_odds": 1.893,
       "under_odds": 1.926,
-      "provider": "Draft Kings"
+      "provider": "DraftKings"
     },
     "venue": "Independence Stadium",
     "home_defense": {

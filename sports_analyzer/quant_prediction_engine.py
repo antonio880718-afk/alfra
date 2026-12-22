@@ -477,14 +477,15 @@ def get_match_quant_profile(home_team: str, away_team: str, league_code: str = "
         "traps_detected": traps_pool
     }
 
-def scan_all_cartelera_for_winning_picks() -> Dict[str, Any]:
-    """Audita los 116 partidos de la jornada identificando selecciones de Ultra-Certeza, Duplas y Trampas."""
+def scan_all_cartelera_for_winning_picks(date_str: str = None) -> Dict[str, Any]:
+    """Audita los partidos de la jornada seleccionada identificando selecciones de Alta Certeza, Duplas y Trampas."""
     global _QUANT_CACHE
-    if "daily_scan_v4" in _QUANT_CACHE:
-        return _QUANT_CACHE["daily_scan_v4"]
+    ck = f"daily_scan_v5_{date_str or 'today'}"
+    if ck in _QUANT_CACHE:
+        return _QUANT_CACHE[ck]
 
     from hourly_slots_engine import get_chronological_slots
-    slots = get_chronological_slots()
+    slots = get_chronological_slots(date_str)
     all_matches = [m for s in slots.get("slots", []) for m in s.get("matches", [])]
     
     all_evaluated_picks = []
@@ -570,5 +571,5 @@ def scan_all_cartelera_for_winning_picks() -> Dict[str, Any]:
         "traps_detected": all_traps[:6]
     }
     
-    _QUANT_CACHE["daily_scan_v4"] = result
+    _QUANT_CACHE[ck] = result
     return result

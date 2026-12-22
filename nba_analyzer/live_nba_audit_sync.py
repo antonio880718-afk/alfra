@@ -413,13 +413,9 @@ def sync_nba_date_from_espn(date_str: str) -> list:
                 if len(stars) >= 8:
                     break
 
+        # Nunca inyectar jugadores ficticios ("Líder X"): dejar lista vacía si no hay roster/líder real
         if not stars:
-            h_short = h_team.split()[-1]
-            a_short = a_team.split()[-1]
-            stars = [
-                {"name": f"Líder {h_short}", "team": h_team, "pos": "G", "jersey": "1", "pts": 19.5, "reb": 4.5, "ast": 4.2, "stl": 1.0, "blk": 0.4, "threes": 2.2, "pra": 28.2, "role": f"Anotador {h_team}"},
-                {"name": f"Líder {a_short}", "team": a_team, "pos": "G", "jersey": "2", "pts": 18.2, "reb": 4.0, "ast": 4.0, "stl": 0.9, "blk": 0.4, "threes": 2.0, "pra": 26.2, "role": f"Anotador {a_team}"}
-            ]
+            stars = []
 
         _fb_pa = 114.5 if l_key == "NBA" else 73.5
         _fb_pc = 99.8 if l_key == "NBA" else 68.5

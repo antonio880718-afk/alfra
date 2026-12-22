@@ -333,7 +333,9 @@ def _bootstrap_nba_walkforward() -> Dict[str, List[Dict[str, Any]]]:
         for g in games:
             if g.get("status") != "FINALIZADO":
                 continue
-            eng = compute_full_nba_game_data_engineering(g)
+            _g_clean = dict(g)
+            _g_clean["stars"] = [s for s in (g.get("stars") or []) if s.get("gp") and not str(s.get("role", "")).startswith("Rotación ")]
+            eng = compute_full_nba_game_data_engineering(_g_clean)
             hs = float(g.get("home_score", 0))
             as_ = float(g.get("away_score", 0))
             tot = hs + as_
@@ -408,7 +410,9 @@ def _bootstrap_nfl_walkforward() -> Dict[str, List[Dict[str, Any]]]:
         for g in games:
             if g.get("status") != "FINALIZADO":
                 continue
-            eng = compute_full_nfl_game_data_engineering(g)
+            _g_clean = dict(g)
+            _g_clean["stars"] = [s for s in (g.get("stars") or []) if s.get("gp") and not str(s.get("role", "")).startswith(("QB ", "RB ", "WR/TE "))]
+            eng = compute_full_nfl_game_data_engineering(_g_clean)
             hs = float(g.get("home_score", 0))
             as_ = float(g.get("away_score", 0))
             tot = hs + as_
@@ -489,6 +493,7 @@ def recalibrate_all(
     live_rows_by_key: Dict[str, List[Dict[str, Any]]] = {}
     live_graded_list: List[Dict[str, Any]] = []
     live_pending_count = 0
+    live_void_count = 0
 
     for p in preds:
         pid = p.get("pred_id")
@@ -497,6 +502,7 @@ def recalibrate_all(
             live_pending_count += 1
             continue
         if g.get("outcome") not in ("WIN", "LOSS"):
+            live_void_count += 1
             continue
         yv = 1 if g["outcome"] == "WIN" else 0
         key = f"{str(p.get('sport', '')).lower()}:{p.get('market_key', '')}"
@@ -560,6 +566,7 @@ def recalibrate_all(
             "total_frozen": len(preds),
             "pending": live_pending_count,
             "graded": len(live_graded_list),
+            "void": live_void_count,
             "hit_rate": round(float(ly.mean()) * 100.0, 2),
             "brier_raw": round(float(np.mean((lp_raw - ly) ** 2)), 4),
             "brier_cal": round(float(np.mean((lp_cal - ly) ** 2)), 4),
@@ -572,6 +579,7 @@ def recalibrate_all(
             "total_frozen": len(preds),
             "pending": live_pending_count,
             "graded": 0,
+            "void": live_void_count,
             "hit_rate": None,
             "brier_raw": None,
             "brier_cal": None,
@@ -622,6 +630,7 @@ def refresh_report_live_section(
 
     live_graded_list: List[Dict[str, Any]] = []
     live_pending_count = 0
+    live_void_count = 0
     for p in preds:
         g = grades.get(p.get("pred_id"))
         if not g:
@@ -629,6 +638,8 @@ def refresh_report_live_section(
             continue
         if g.get("outcome") in ("WIN", "LOSS"):
             live_graded_list.append({**p, **g})
+        else:
+            live_void_count += 1
 
     if live_graded_list:
         lp_raw = np.array([float(x.get("raw_prob", 0.5)) for x in live_graded_list], dtype=float)
@@ -639,6 +650,7 @@ def refresh_report_live_section(
             "total_frozen": len(preds),
             "pending": live_pending_count,
             "graded": len(live_graded_list),
+            "void": live_void_count,
             "hit_rate": round(float(ly.mean()) * 100.0, 2),
             "brier_raw": round(float(np.mean((lp_raw - ly) ** 2)), 4),
             "brier_cal": round(float(np.mean((lp_cal - ly) ** 2)), 4),
@@ -651,6 +663,7 @@ def refresh_report_live_section(
             "total_frozen": len(preds),
             "pending": live_pending_count,
             "graded": 0,
+            "void": live_void_count,
             "hit_rate": None,
             "brier_raw": None,
             "brier_cal": None,

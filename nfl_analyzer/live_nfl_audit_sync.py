@@ -467,15 +467,9 @@ def sync_nfl_date_from_espn(date_str: str) -> list:
                 if len(stars) >= 10:
                     break
 
+        # Nunca inyectar jugadores ficticios ("QB X" / "RB X"): dejar lista vacía si no hay roster/líder real
         if not stars:
-            h_short = h_team.split()[-1]
-            a_short = a_team.split()[-1]
-            stars = [
-                {"name": f"QB {h_short}", "team": h_team, "pos": "QB", "jersey": "1", "pass_yds": 235.0, "pass_tds": 1.6, "rush_yds": 12.0, "rec_yds": 0.0, "receptions": 0.0, "anytime_td_pct": 22.0, "role": f"QB Titular {h_team}"},
-                {"name": f"RB {h_short}", "team": h_team, "pos": "RB", "jersey": "24", "pass_yds": 0.0, "pass_tds": 0.0, "rush_yds": 68.0, "rec_yds": 16.0, "receptions": 2.0, "anytime_td_pct": 54.0, "role": f"RB #1 {h_team}"},
-                {"name": f"QB {a_short}", "team": a_team, "pos": "QB", "jersey": "2", "pass_yds": 220.0, "pass_tds": 1.4, "rush_yds": 8.0, "rec_yds": 0.0, "receptions": 0.0, "anytime_td_pct": 20.0, "role": f"QB Titular {a_team}"},
-                {"name": f"RB {a_short}", "team": a_team, "pos": "RB", "jersey": "26", "pass_yds": 0.0, "pass_tds": 0.0, "rush_yds": 64.0, "rec_yds": 14.0, "receptions": 1.8, "anytime_td_pct": 50.0, "role": f"RB #1 {a_team}"}
-            ]
+            stars = []
 
         _fb_pa = 22.0 if l_key == "NFL" else 26.5
         try:

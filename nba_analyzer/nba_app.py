@@ -85,25 +85,26 @@ st.markdown("""
 
 
 # Barra de Navegación Rápida Multi-Deporte
-_nav_c1, _nav_c2, _nav_c3 = st.columns(3)
-with _nav_c1:
-    if st.button("⚽ FÚTBOL (26 Ligas)", key="nba_top_nav_futbol", use_container_width=True):
-        st.session_state["alfra_active_sport"] = "futbol"
-        try:
-            st.query_params["sport"] = "futbol"
-        except Exception:
-            pass
-        st.rerun()
-with _nav_c2:
-    st.button("🏀 NBA & NCAAB Web App", key="nba_top_nav_nba", type="primary", use_container_width=True, disabled=True)
-with _nav_c3:
-    if st.button("🏈 NFL & NCAAF Web App", key="nba_top_nav_nfl", use_container_width=True):
-        st.session_state["alfra_active_sport"] = "nfl"
-        try:
-            st.query_params["sport"] = "nfl"
-        except Exception:
-            pass
-        st.rerun()
+if not globals().get("_ALFRA_EMBEDDED_WEBAPP"):
+    _nav_c1, _nav_c2, _nav_c3 = st.columns(3)
+    with _nav_c1:
+        if st.button("⚽ FÚTBOL (26 Ligas)", key="nba_top_nav_futbol", use_container_width=True):
+            st.session_state["alfra_active_sport"] = "futbol"
+            try:
+                st.query_params["sport"] = "futbol"
+            except Exception:
+                pass
+            st.rerun()
+    with _nav_c2:
+        st.button("🏀 NBA & NCAAB Web App", key="nba_top_nav_nba", type="primary", use_container_width=True, disabled=True)
+    with _nav_c3:
+        if st.button("🏈 NFL & NCAAF Web App", key="nba_top_nav_nfl", use_container_width=True):
+            st.session_state["alfra_active_sport"] = "nfl"
+            try:
+                st.query_params["sport"] = "nfl"
+            except Exception:
+                pass
+            st.rerun()
 
 # Encabezado
 st.markdown("""
@@ -882,7 +883,7 @@ with t4:
     st.markdown("#### 🪜 Reto Escalera NBA & NCAAB — 3 Fases Secuenciales sin Traslape")
     c_f1, c_f2, c_f3 = st.columns(3)
     with c_f1:
-        st.markdown("**Fase 1: Turno Temprano (18:00 - 19:15 hs CDMX)**")
+        st.markdown(f"**Fase 1 ({len(esc_data['fase1'])} picks — {esc_data['fase1'][0]['time'] if esc_data['fase1'] else '—'} hs CDMX)**")
         for it in esc_data["fase1"]:
             st.markdown(f"""
             <div class="pick-intel-card" style="border-left: 4px solid #10b981;">
@@ -892,7 +893,7 @@ with t4:
             </div>
             """, unsafe_allow_html=True)
     with c_f2:
-        st.markdown("**Fase 2: Turno Central (19:30 - 21:00 hs CDMX)**")
+        st.markdown(f"**Fase 2 ({len(esc_data['fase2'])} picks — {esc_data['fase2'][0]['time'] if esc_data['fase2'] else 'Sin juegos'} hs CDMX)**")
         for it in esc_data["fase2"]:
             st.markdown(f"""
             <div class="pick-intel-card" style="border-left: 4px solid #38bdf8;">
@@ -902,7 +903,7 @@ with t4:
             </div>
             """, unsafe_allow_html=True)
     with c_f3:
-        st.markdown("**Fase 3: Costa Oeste (21:15+ hs CDMX)**")
+        st.markdown(f"**Fase 3 ({len(esc_data['fase3'])} picks — {esc_data['fase3'][0]['time'] if esc_data['fase3'] else 'Sin juegos'} hs CDMX)**")
         for it in esc_data["fase3"]:
             st.markdown(f"""
             <div class="pick-intel-card" style="border-left: 4px solid #a855f7;">

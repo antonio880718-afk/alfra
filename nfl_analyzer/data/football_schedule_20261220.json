@@ -1257,6 +1257,8 @@
     },
     "out_players": [
       "Truman Jones",
+      "Grover Stewart",
+      "CJ Allen",
       "Arden Key",
       "Drew Ogletree"
     ],
@@ -3654,10 +3656,10 @@
       "style": "Real ESPN (20.9 PF / 25.9 PA)"
     },
     "out_players": [
+      "Mason Rudolph",
       "Jack Sawyer",
       "Sean Murphy-Bunting",
       "Chris Boswell",
-      "Donte Kent",
       "Nate Wiggins",
       "Keyon Martin"
     ],
@@ -4936,12 +4938,12 @@
       "style": "Real ESPN (22.4 PF / 26.2 PA)"
     },
     "out_players": [
+      "Kameron Johnson",
       "Bucky Irving",
       "Antoine Winfield Jr.",
       "Justin Skule",
-      "Kameron Johnson",
-      "Pete Werner",
       "Tyler Shough",
+      "Pete Werner",
       "Barion Brown",
       "Martin Emerson Jr."
     ],
@@ -6204,10 +6206,12 @@
       "style": "Real ESPN (20.1 PF / 25.8 PA)"
     },
     "out_players": [
+      "Quan Martin",
+      "Treylon Burks",
       "Charles Omenihu",
       "Billy Bowman Jr."
     ],
-    "home_wr_out": 0,
+    "home_wr_out": 1,
     "away_wr_out": 0,
     "home_rb_out": 0,
     "away_rb_out": 0,
@@ -6261,23 +6265,6 @@
         "receptions_std": 2.1,
         "anytime_td_pct": 60.0,
         "role": "WR ESPN (5 PJ, 50.2 Scrim/J)"
-      },
-      {
-        "name": "Treylon Burks",
-        "team": "Washington Commanders",
-        "pos": "WR",
-        "jersey": "13",
-        "gp": 5,
-        "pass_yds": 0.0,
-        "pass_tds": 0.0,
-        "rush_yds": 0.0,
-        "rush_yds_std": 18.0,
-        "rec_yds": 49.4,
-        "rec_yds_std": 23.7,
-        "receptions": 2.4,
-        "receptions_std": 1.5,
-        "anytime_td_pct": 20.0,
-        "role": "WR ESPN (5 PJ, 49.4 Scrim/J)"
       },
       {
         "name": "Chig Okonkwo",
@@ -8922,12 +8909,10 @@
     },
     "out_players": [
       "Marlin Klein",
-      "Ed Ingram",
-      "Logan Hall",
+      "Cole Van Lanen",
       "Trevor Lawrence",
       "Jalen McLeod",
-      "Kaevon Merriweather",
-      "Cole Van Lanen"
+      "Kaevon Merriweather"
     ],
     "home_wr_out": 0,
     "away_wr_out": 0,
@@ -10173,6 +10158,9 @@
       "style": "Real ESPN (19.4 PF / 25.4 PA)"
     },
     "out_players": [
+      "L.J. Collier",
+      "Jayden Williams",
+      "Hjalte Froholdt",
       "Tyler Baron"
     ],
     "home_wr_out": 0,
@@ -14105,12 +14093,12 @@
       "style": "Real ESPN (28.6 PF / 22.1 PA)"
     },
     "out_players": [
+      "Kyle Van Noy",
       "Carson Wentz",
+      "Blake Miller",
       "Sione Vaki",
       "Isiah Pacheco",
-      "Tyler Lacy",
-      "Blake Miller",
-      "DeAndre Carter"
+      "Tyler Lacy"
     ],
     "home_wr_out": 0,
     "away_wr_out": 0,

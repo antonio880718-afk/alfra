@@ -416,4 +416,23 @@ def get_daily_escalera_blocks(date_str: str = None) -> List[Dict[str, Any]]:
                     "picks": b3_p, "strategy": f"{b3_p[0]['pick']} + {b3_p[1]['pick']}", "phase_prob": 68.4
                 }
             ]
-        return MON_ESCALERA
+        if len(picks) >= 2:
+            dyn_blocks = []
+            prev_stake = 50.0
+            for bi in range(0, len(picks) - 1, 2):
+                bp = picks[bi:bi + 2]
+                if len(bp) < 2:
+                    break
+                bo = round(bp[0]["odds"] * bp[1]["odds"], 2)
+                bpay = round(prev_stake * bo, 2)
+                dyn_blocks.append({
+                    "block_id": len(dyn_blocks) + 1,
+                    "title": f"Fase {len(dyn_blocks) + 1}: Jornada {date_str} ({bp[0]['time']})",
+                    "target_odds": bo, "stake_suggested": prev_stake, "payout_expected": bpay,
+                    "net_profit": round(bpay - prev_stake, 2), "picks": bp,
+                    "strategy": f"{bp[0]['pick']} + {bp[1]['pick']}",
+                    "phase_prob": round((float(bp[0].get('prob', 75)) * float(bp[1].get('prob', 75))) / 100.0, 1),
+                })
+                prev_stake = bpay
+            return dyn_blocks
+        return []

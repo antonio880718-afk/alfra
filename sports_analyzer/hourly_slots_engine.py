@@ -665,7 +665,7 @@ VERIFIED_FORWARDS_DB = {
         "prob": 89.0,
         "odds": 1.16
     },
-    "inter": {
+    "internazionale": {
         "name": "Lautaro Martínez",
         "jersey": "10",
         "pos": "Delantero Centro",

@@ -2,32 +2,32 @@
   "athletic club vs real betis": {
     "match": "Athletic Club vs Real Betis",
     "league": "LaLiga",
-    "status": "PROGRAMADO (14:00 hs CDMX)",
+    "status": "FINALIZADO (FT)",
     "time_cdmx": "14:00",
-    "score": "vs",
-    "home_goals": 0,
-    "away_goals": 0,
+    "score": "2 - 1",
+    "home_goals": 2,
+    "away_goals": 1,
     "ht_home": 0,
-    "ht_away": 0,
-    "ht_goals": 0,
-    "home_corners": 0,
-    "away_corners": 0,
-    "total_corners": 0,
-    "home_cards": 0,
-    "away_cards": 0,
-    "total_cards": 0,
-    "home_sot": 0,
-    "away_sot": 0,
-    "home_fouls": null,
-    "away_fouls": null,
-    "total_fouls": null,
-    "home_offsides": null,
-    "away_offsides": null,
-    "total_offsides": null,
-    "home_shots": null,
-    "away_shots": null,
-    "total_shots": null,
-    "btts": false,
+    "ht_away": 1,
+    "ht_goals": 1,
+    "home_corners": 5,
+    "away_corners": 3,
+    "total_corners": 8,
+    "home_cards": 2,
+    "away_cards": 3,
+    "total_cards": 5,
+    "home_sot": 4,
+    "away_sot": 4,
+    "home_fouls": 7,
+    "away_fouls": 7,
+    "total_fouls": 14,
+    "home_offsides": 3,
+    "away_offsides": 4,
+    "total_offsides": 7,
+    "home_shots": 18,
+    "away_shots": 11,
+    "total_shots": 29,
+    "btts": true,
     "referee": "Árbitro Oficial Designado",
     "player_stats": {
       "Unai Simón": {
@@ -39,18 +39,18 @@
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Aymeric Laporte": {
         "team": "Athletic Club",
         "sot": 0,
-        "total_shots": 0,
+        "total_shots": 1,
         "goals": 0,
         "assists": 0,
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Dani Vivian": {
         "team": "Athletic Club",
@@ -61,7 +61,7 @@
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Yuri Berchiche": {
         "team": "Athletic Club",
@@ -72,29 +72,29 @@
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Hugo Rincón": {
         "team": "Athletic Club",
         "sot": 0,
-        "total_shots": 0,
+        "total_shots": 1,
         "goals": 0,
         "assists": 0,
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Oihan Sancet": {
         "team": "Athletic Club",
-        "sot": 0,
-        "total_shots": 0,
+        "sot": 1,
+        "total_shots": 4,
         "goals": 0,
-        "assists": 0,
+        "assists": 1,
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Beñat Gerenabarrena": {
         "team": "Athletic Club",
@@ -105,51 +105,51 @@
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Iñigo Ruiz de Galarreta": {
         "team": "Athletic Club",
         "sot": 0,
-        "total_shots": 0,
+        "total_shots": 1,
         "goals": 0,
         "assists": 0,
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Iñaki Williams": {
         "team": "Athletic Club",
         "sot": 0,
-        "total_shots": 0,
+        "total_shots": 1,
         "goals": 0,
         "assists": 0,
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Nico Williams": {
         "team": "Athletic Club",
-        "sot": 0,
-        "total_shots": 0,
-        "goals": 0,
+        "sot": 2,
+        "total_shots": 4,
+        "goals": 1,
         "assists": 0,
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Robert Navarro": {
         "team": "Athletic Club",
-        "sot": 0,
-        "total_shots": 0,
-        "goals": 0,
+        "sot": 1,
+        "total_shots": 4,
+        "goals": 1,
         "assists": 0,
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Mikel Jauregizar": {
         "team": "Athletic Club",
@@ -160,7 +160,7 @@
         "started": false,
         "played": true,
         "mins": 25,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Álex Padilla": {
         "team": "Athletic Club",
@@ -169,9 +169,9 @@
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": true,
-        "mins": 25,
-        "opta_tracked": false
+        "played": false,
+        "mins": 0,
+        "opta_tracked": true
       },
       "Johaneko Louis Jean": {
         "team": "Athletic Club",
@@ -180,9 +180,9 @@
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": true,
-        "mins": 25,
-        "opta_tracked": false
+        "played": false,
+        "mins": 0,
+        "opta_tracked": true
       },
       "Álex Berenguer": {
         "team": "Athletic Club",
@@ -191,20 +191,20 @@
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": true,
-        "mins": 25,
-        "opta_tracked": false
+        "played": false,
+        "mins": 0,
+        "opta_tracked": true
       },
       "Beñat Prados": {
         "team": "Athletic Club",
         "sot": 0,
-        "total_shots": 0,
+        "total_shots": 1,
         "goals": 0,
         "assists": 0,
         "started": false,
         "played": true,
         "mins": 25,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Christian Imga": {
         "team": "Athletic Club",
@@ -213,9 +213,9 @@
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": true,
-        "mins": 25,
-        "opta_tracked": false
+        "played": false,
+        "mins": 0,
+        "opta_tracked": true
       },
       "Maroan Sannadi": {
         "team": "Athletic Club",
@@ -224,9 +224,9 @@
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": true,
-        "mins": 25,
-        "opta_tracked": false
+        "played": false,
+        "mins": 0,
+        "opta_tracked": true
       },
       "Nico Serrano": {
         "team": "Athletic Club",
@@ -235,9 +235,9 @@
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": true,
-        "mins": 25,
-        "opta_tracked": false
+        "played": false,
+        "mins": 0,
+        "opta_tracked": true
       },
       "Jesús Areso": {
         "team": "Athletic Club",
@@ -248,7 +248,7 @@
         "started": false,
         "played": true,
         "mins": 25,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Alejandro Rego": {
         "team": "Athletic Club",
@@ -259,18 +259,18 @@
         "started": false,
         "played": true,
         "mins": 25,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Peio Canales": {
         "team": "Athletic Club",
         "sot": 0,
-        "total_shots": 0,
+        "total_shots": 1,
         "goals": 0,
         "assists": 0,
         "started": false,
         "played": true,
         "mins": 25,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Aitor Paredes": {
         "team": "Athletic Club",
@@ -279,9 +279,9 @@
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": true,
-        "mins": 25,
-        "opta_tracked": false
+        "played": false,
+        "mins": 0,
+        "opta_tracked": true
       },
       "Álvaro Valles": {
         "team": "Real Betis",
@@ -292,7 +292,7 @@
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Natan": {
         "team": "Real Betis",
@@ -303,7 +303,7 @@
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Marc Bartra": {
         "team": "Real Betis",
@@ -314,7 +314,7 @@
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Junior Firpo": {
         "team": "Real Betis",
@@ -325,7 +325,7 @@
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Héctor Bellerín": {
         "team": "Real Betis",
@@ -336,18 +336,18 @@
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Isco": {
         "team": "Real Betis",
-        "sot": 0,
-        "total_shots": 0,
+        "sot": 1,
+        "total_shots": 1,
         "goals": 0,
         "assists": 0,
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Marc Roca": {
         "team": "Real Betis",
@@ -358,51 +358,51 @@
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Nelson Deossa": {
         "team": "Real Betis",
-        "sot": 0,
-        "total_shots": 0,
-        "goals": 0,
+        "sot": 1,
+        "total_shots": 2,
+        "goals": 1,
         "assists": 0,
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Cucho Hernández": {
         "team": "Real Betis",
         "sot": 0,
-        "total_shots": 0,
+        "total_shots": 1,
         "goals": 0,
         "assists": 0,
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Abde Ezzalzouli": {
         "team": "Real Betis",
         "sot": 0,
-        "total_shots": 0,
+        "total_shots": 1,
         "goals": 0,
         "assists": 0,
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Aitor Ruibal": {
         "team": "Real Betis",
-        "sot": 0,
-        "total_shots": 0,
+        "sot": 1,
+        "total_shots": 3,
         "goals": 0,
-        "assists": 0,
+        "assists": 1,
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Manu González": {
         "team": "Real Betis",
@@ -411,9 +411,9 @@
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": true,
-        "mins": 25,
-        "opta_tracked": false
+        "played": false,
+        "mins": 0,
+        "opta_tracked": true
       },
       "Diego Conde": {
         "team": "Real Betis",
@@ -422,9 +422,9 @@
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": true,
-        "mins": 25,
-        "opta_tracked": false
+        "played": false,
+        "mins": 0,
+        "opta_tracked": true
       },
       "Ángel Ortiz": {
         "team": "Real Betis",
@@ -433,9 +433,9 @@
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": true,
-        "mins": 25,
-        "opta_tracked": false
+        "played": false,
+        "mins": 0,
+        "opta_tracked": true
       },
       "Diego Llorente": {
         "team": "Real Betis",
@@ -444,20 +444,20 @@
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": true,
-        "mins": 25,
-        "opta_tracked": false
+        "played": false,
+        "mins": 0,
+        "opta_tracked": true
       },
       "Troy Parrott": {
         "team": "Real Betis",
         "sot": 0,
-        "total_shots": 0,
+        "total_shots": 1,
         "goals": 0,
         "assists": 0,
         "started": false,
         "played": true,
         "mins": 25,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Facundo Bernal": {
         "team": "Real Betis",
@@ -466,20 +466,20 @@
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": true,
-        "mins": 25,
-        "opta_tracked": false
+        "played": false,
+        "mins": 0,
+        "opta_tracked": true
       },
       "Rodrigo Riquelme": {
         "team": "Real Betis",
-        "sot": 0,
-        "total_shots": 0,
+        "sot": 1,
+        "total_shots": 2,
         "goals": 0,
         "assists": 0,
         "started": false,
         "played": true,
         "mins": 25,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Iker Losada": {
         "team": "Real Betis",
@@ -488,9 +488,9 @@
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": true,
-        "mins": 25,
-        "opta_tracked": false
+        "played": false,
+        "mins": 0,
+        "opta_tracked": true
       },
       "Álvaro Fidalgo": {
         "team": "Real Betis",
@@ -501,7 +501,7 @@
         "started": false,
         "played": true,
         "mins": 25,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "José Morante": {
         "team": "Real Betis",
@@ -512,7 +512,7 @@
         "started": false,
         "played": true,
         "mins": 25,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Fran García": {
         "team": "Real Betis",
@@ -523,7 +523,7 @@
         "started": false,
         "played": true,
         "mins": 25,
-        "opta_tracked": false
+        "opta_tracked": true
       }
     },
     "source": "ESPN / SofaScore Official Match Center (Sync en Vivo)"
@@ -1027,31 +1027,31 @@
   "chelsea vs aston villa": {
     "match": "Chelsea vs Aston Villa",
     "league": "Premier League",
-    "status": "PROGRAMADO (14:00 hs CDMX)",
+    "status": "FINALIZADO (FT)",
     "time_cdmx": "14:00",
-    "score": "vs",
+    "score": "0 - 2",
     "home_goals": 0,
-    "away_goals": 0,
+    "away_goals": 2,
     "ht_home": 0,
-    "ht_away": 0,
-    "ht_goals": 0,
-    "home_corners": 0,
+    "ht_away": 2,
+    "ht_goals": 2,
+    "home_corners": 8,
     "away_corners": 0,
-    "total_corners": 0,
-    "home_cards": 0,
-    "away_cards": 0,
-    "total_cards": 0,
-    "home_sot": 0,
-    "away_sot": 0,
-    "home_fouls": null,
-    "away_fouls": null,
-    "total_fouls": null,
-    "home_offsides": null,
-    "away_offsides": null,
-    "total_offsides": null,
-    "home_shots": null,
-    "away_shots": null,
-    "total_shots": null,
+    "total_corners": 8,
+    "home_cards": 2,
+    "away_cards": 4,
+    "total_cards": 6,
+    "home_sot": 5,
+    "away_sot": 3,
+    "home_fouls": 12,
+    "away_fouls": 24,
+    "total_fouls": 36,
+    "home_offsides": 5,
+    "away_offsides": 0,
+    "total_offsides": 5,
+    "home_shots": 19,
+    "away_shots": 8,
+    "total_shots": 27,
     "btts": false,
     "referee": "Árbitro Oficial Designado",
     "player_stats": {
@@ -1064,7 +1064,18 @@
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
+      },
+      "Levi Colwill": {
+        "team": "Chelsea",
+        "sot": 0,
+        "total_shots": 1,
+        "goals": 0,
+        "assists": 0,
+        "started": true,
+        "played": true,
+        "mins": 90,
+        "opta_tracked": true
       },
       "Josh Acheampong": {
         "team": "Chelsea",
@@ -1075,51 +1086,40 @@
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
-      },
-      "Malo Gusto": {
-        "team": "Chelsea",
-        "sot": 0,
-        "total_shots": 0,
-        "goals": 0,
-        "assists": 0,
-        "started": true,
-        "played": true,
-        "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Pep Chavarría": {
         "team": "Chelsea",
         "sot": 0,
-        "total_shots": 0,
+        "total_shots": 1,
         "goals": 0,
         "assists": 0,
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
-      "Levi Colwill": {
+      "Malo Gusto": {
         "team": "Chelsea",
         "sot": 0,
-        "total_shots": 0,
+        "total_shots": 1,
         "goals": 0,
         "assists": 0,
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Morgan Rogers": {
         "team": "Chelsea",
-        "sot": 0,
-        "total_shots": 0,
+        "sot": 2,
+        "total_shots": 3,
         "goals": 0,
         "assists": 0,
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Romeo Lavia": {
         "team": "Chelsea",
@@ -1130,29 +1130,7 @@
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
-      },
-      "Estêvão": {
-        "team": "Chelsea",
-        "sot": 0,
-        "total_shots": 0,
-        "goals": 0,
-        "assists": 0,
-        "started": true,
-        "played": true,
-        "mins": 90,
-        "opta_tracked": false
-      },
-      "Pedro Neto": {
-        "team": "Chelsea",
-        "sot": 0,
-        "total_shots": 0,
-        "goals": 0,
-        "assists": 0,
-        "started": true,
-        "played": true,
-        "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Moisés Caicedo": {
         "team": "Chelsea",
@@ -1163,29 +1141,51 @@
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Danny Welbeck": {
         "team": "Chelsea",
-        "sot": 0,
-        "total_shots": 0,
+        "sot": 1,
+        "total_shots": 1,
         "goals": 0,
         "assists": 0,
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
+      },
+      "Pedro Neto": {
+        "team": "Chelsea",
+        "sot": 0,
+        "total_shots": 2,
+        "goals": 0,
+        "assists": 0,
+        "started": true,
+        "played": true,
+        "mins": 90,
+        "opta_tracked": true
+      },
+      "Estêvão": {
+        "team": "Chelsea",
+        "sot": 1,
+        "total_shots": 5,
+        "goals": 0,
+        "assists": 0,
+        "started": true,
+        "played": true,
+        "mins": 90,
+        "opta_tracked": true
       },
       "João Pedro": {
         "team": "Chelsea",
         "sot": 0,
-        "total_shots": 0,
+        "total_shots": 1,
         "goals": 0,
         "assists": 0,
         "started": false,
         "played": true,
         "mins": 25,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Geovany Quenda": {
         "team": "Chelsea",
@@ -1194,20 +1194,20 @@
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": true,
-        "mins": 25,
-        "opta_tracked": false
+        "played": false,
+        "mins": 0,
+        "opta_tracked": true
       },
       "Valentín Barco": {
         "team": "Chelsea",
         "sot": 0,
-        "total_shots": 0,
+        "total_shots": 1,
         "goals": 0,
         "assists": 0,
         "started": false,
         "played": true,
         "mins": 25,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Mike Penders": {
         "team": "Chelsea",
@@ -1216,9 +1216,9 @@
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": true,
-        "mins": 25,
-        "opta_tracked": false
+        "played": false,
+        "mins": 0,
+        "opta_tracked": true
       },
       "Maxence Lacroix": {
         "team": "Chelsea",
@@ -1227,9 +1227,9 @@
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": true,
-        "mins": 25,
-        "opta_tracked": false
+        "played": false,
+        "mins": 0,
+        "opta_tracked": true
       },
       "Jordan Henderson": {
         "team": "Chelsea",
@@ -1238,20 +1238,20 @@
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": true,
-        "mins": 25,
-        "opta_tracked": false
+        "played": false,
+        "mins": 0,
+        "opta_tracked": true
       },
       "Cole Palmer": {
         "team": "Chelsea",
-        "sot": 0,
-        "total_shots": 0,
+        "sot": 1,
+        "total_shots": 3,
         "goals": 0,
         "assists": 0,
         "started": false,
         "played": true,
         "mins": 25,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Marco Palestra": {
         "team": "Chelsea",
@@ -1260,9 +1260,9 @@
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": true,
-        "mins": 25,
-        "opta_tracked": false
+        "played": false,
+        "mins": 0,
+        "opta_tracked": true
       },
       "Wesley Fofana": {
         "team": "Chelsea",
@@ -1271,9 +1271,9 @@
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": true,
-        "mins": 25,
-        "opta_tracked": false
+        "played": false,
+        "mins": 0,
+        "opta_tracked": true
       },
       "Zion Suzuki": {
         "team": "Aston Villa",
@@ -1284,7 +1284,7 @@
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Pau Torres": {
         "team": "Aston Villa",
@@ -1295,29 +1295,7 @@
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
-      },
-      "Matty Cash": {
-        "team": "Aston Villa",
-        "sot": 0,
-        "total_shots": 0,
-        "goals": 0,
-        "assists": 0,
-        "started": true,
-        "played": true,
-        "mins": 90,
-        "opta_tracked": false
-      },
-      "Ian Maatsen": {
-        "team": "Aston Villa",
-        "sot": 0,
-        "total_shots": 0,
-        "goals": 0,
-        "assists": 0,
-        "started": true,
-        "played": true,
-        "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Taylor Harwood-Bellis": {
         "team": "Aston Villa",
@@ -1328,9 +1306,20 @@
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
-      "Boubacar Kamara": {
+      "Ian Maatsen": {
+        "team": "Aston Villa",
+        "sot": 1,
+        "total_shots": 1,
+        "goals": 0,
+        "assists": 0,
+        "started": true,
+        "played": true,
+        "mins": 90,
+        "opta_tracked": true
+      },
+      "Matty Cash": {
         "team": "Aston Villa",
         "sot": 0,
         "total_shots": 0,
@@ -1339,40 +1328,18 @@
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
-      },
-      "Alysson": {
-        "team": "Aston Villa",
-        "sot": 0,
-        "total_shots": 0,
-        "goals": 0,
-        "assists": 0,
-        "started": true,
-        "played": true,
-        "mins": 90,
-        "opta_tracked": false
-      },
-      "Johan Manzambi": {
-        "team": "Aston Villa",
-        "sot": 0,
-        "total_shots": 0,
-        "goals": 0,
-        "assists": 0,
-        "started": true,
-        "played": true,
-        "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "John McGinn": {
         "team": "Aston Villa",
         "sot": 0,
-        "total_shots": 0,
+        "total_shots": 1,
         "goals": 0,
         "assists": 0,
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "João Gomes": {
         "team": "Aston Villa",
@@ -1383,9 +1350,9 @@
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
       },
-      "Nicolas Jackson": {
+      "Boubacar Kamara": {
         "team": "Aston Villa",
         "sot": 0,
         "total_shots": 0,
@@ -1394,7 +1361,40 @@
         "started": true,
         "played": true,
         "mins": 90,
-        "opta_tracked": false
+        "opta_tracked": true
+      },
+      "Nicolas Jackson": {
+        "team": "Aston Villa",
+        "sot": 0,
+        "total_shots": 2,
+        "goals": 0,
+        "assists": 0,
+        "started": true,
+        "played": true,
+        "mins": 90,
+        "opta_tracked": true
+      },
+      "Johan Manzambi": {
+        "team": "Aston Villa",
+        "sot": 0,
+        "total_shots": 1,
+        "goals": 0,
+        "assists": 2,
+        "started": true,
+        "played": true,
+        "mins": 90,
+        "opta_tracked": true
+      },
+      "Alysson": {
+        "team": "Aston Villa",
+        "sot": 2,
+        "total_shots": 3,
+        "goals": 2,
+        "assists": 0,
+        "started": true,
+        "played": true,
+        "mins": 90,
+        "opta_tracked": true
       },
       "Aaron Wan-Bissaka": {
         "team": "Aston Villa",
@@ -1405,7 +1405,7 @@
         "started": false,
         "played": true,
         "mins": 25,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Marco Bizot": {
         "team": "Aston Villa",
@@ -1414,9 +1414,9 @@
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": true,
-        "mins": 25,
-        "opta_tracked": false
+        "played": false,
+        "mins": 0,
+        "opta_tracked": true
       },
       "Emiliano Buendía": {
         "team": "Aston Villa",
@@ -1427,7 +1427,7 @@
         "started": false,
         "played": true,
         "mins": 25,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Matteo Ruggeri": {
         "team": "Aston Villa",
@@ -1436,9 +1436,9 @@
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": true,
-        "mins": 25,
-        "opta_tracked": false
+        "played": false,
+        "mins": 0,
+        "opta_tracked": true
       },
       "Tyrone Mings": {
         "team": "Aston Villa",
@@ -1449,7 +1449,7 @@
         "started": false,
         "played": true,
         "mins": 25,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Ross Barkley": {
         "team": "Aston Villa",
@@ -1460,7 +1460,7 @@
         "started": false,
         "played": true,
         "mins": 25,
-        "opta_tracked": false
+        "opta_tracked": true
       },
       "Brian Madjo": {
         "team": "Aston Villa",
@@ -1469,9 +1469,9 @@
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": true,
-        "mins": 25,
-        "opta_tracked": false
+        "played": false,
+        "mins": 0,
+        "opta_tracked": true
       },
       "Modou Cissé": {
         "team": "Aston Villa",
@@ -1480,9 +1480,9 @@
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": true,
-        "mins": 25,
-        "opta_tracked": false
+        "played": false,
+        "mins": 0,
+        "opta_tracked": true
       },
       "Ibrahim Mbaye": {
         "team": "Aston Villa",
@@ -1493,7 +1493,7 @@
         "started": false,
         "played": true,
         "mins": 25,
-        "opta_tracked": false
+        "opta_tracked": true
       }
     },
     "source": "ESPN / SofaScore Official Match Center (Sync en Vivo)"
@@ -1501,32 +1501,32 @@
   "rc celta fortuna vs eldense": {
     "match": "RC Celta Fortuna vs Eldense",
     "league": "LaLiga 2",
-    "status": "EN JUEGO (HT)",
+    "status": "FINALIZADO (FT)",
     "time_cdmx": "13:30",
-    "score": "0 - 0",
-    "home_goals": 0,
-    "away_goals": 0,
-    "ht_home": 0,
-    "ht_away": 0,
-    "ht_goals": 0,
-    "home_corners": 1,
-    "away_corners": 0,
-    "total_corners": 1,
-    "home_cards": 0,
-    "away_cards": 1,
-    "total_cards": 1,
-    "home_sot": 0,
-    "away_sot": 0,
-    "home_fouls": 1,
-    "away_fouls": 1,
-    "total_fouls": 2,
-    "home_offsides": 0,
-    "away_offsides": 0,
-    "total_offsides": 0,
-    "home_shots": 2,
-    "away_shots": 0,
-    "total_shots": 2,
-    "btts": false,
+    "score": "1 - 3",
+    "home_goals": 1,
+    "away_goals": 3,
+    "ht_home": 1,
+    "ht_away": 2,
+    "ht_goals": 3,
+    "home_corners": 4,
+    "away_corners": 4,
+    "total_corners": 8,
+    "home_cards": 2,
+    "away_cards": 4,
+    "total_cards": 6,
+    "home_sot": 2,
+    "away_sot": 4,
+    "home_fouls": 8,
+    "away_fouls": 19,
+    "total_fouls": 27,
+    "home_offsides": 7,
+    "away_offsides": 4,
+    "total_offsides": 11,
+    "home_shots": 12,
+    "away_shots": 15,
+    "total_shots": 27,
+    "btts": true,
     "referee": "Árbitro Oficial Designado",
     "player_stats": {
       "Coke Carrillo": {
@@ -1545,7 +1545,7 @@
         "sot": 0,
         "total_shots": 0,
         "goals": 0,
-        "assists": 0,
+        "assists": 1,
         "started": true,
         "played": true,
         "mins": 90,
@@ -1573,17 +1573,6 @@
         "mins": 90,
         "opta_tracked": true
       },
-      "Stefan Bajcetic": {
-        "team": "RC Celta Fortuna",
-        "sot": 0,
-        "total_shots": 1,
-        "goals": 0,
-        "assists": 0,
-        "started": true,
-        "played": true,
-        "mins": 90,
-        "opta_tracked": true
-      },
       "Mateo Sobral": {
         "team": "RC Celta Fortuna",
         "sot": 0,
@@ -1595,10 +1584,21 @@
         "mins": 90,
         "opta_tracked": true
       },
+      "Stefan Bajcetic": {
+        "team": "RC Celta Fortuna",
+        "sot": 0,
+        "total_shots": 1,
+        "goals": 0,
+        "assists": 0,
+        "started": true,
+        "played": true,
+        "mins": 90,
+        "opta_tracked": true
+      },
       "Jan Oliveras": {
         "team": "RC Celta Fortuna",
         "sot": 0,
-        "total_shots": 0,
+        "total_shots": 1,
         "goals": 0,
         "assists": 0,
         "started": true,
@@ -1619,9 +1619,9 @@
       },
       "Alvaro Marin": {
         "team": "RC Celta Fortuna",
-        "sot": 0,
-        "total_shots": 1,
-        "goals": 0,
+        "sot": 1,
+        "total_shots": 3,
+        "goals": 1,
         "assists": 0,
         "started": true,
         "played": true,
@@ -1641,8 +1641,8 @@
       },
       "Hugo Cuenca": {
         "team": "RC Celta Fortuna",
-        "sot": 0,
-        "total_shots": 0,
+        "sot": 1,
+        "total_shots": 4,
         "goals": 0,
         "assists": 0,
         "started": true,
@@ -1664,12 +1664,12 @@
       "Angel Davila Outerelo": {
         "team": "RC Celta Fortuna",
         "sot": 0,
-        "total_shots": 0,
+        "total_shots": 1,
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": false,
-        "mins": 0,
+        "played": true,
+        "mins": 25,
         "opta_tracked": true
       },
       "Vladimir Silva": {
@@ -1679,8 +1679,8 @@
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": false,
-        "mins": 0,
+        "played": true,
+        "mins": 25,
         "opta_tracked": true
       },
       "Alexis Olmedo": {
@@ -1690,19 +1690,19 @@
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": false,
-        "mins": 0,
+        "played": true,
+        "mins": 25,
         "opta_tracked": true
       },
       "Adrià Capdevila": {
         "team": "RC Celta Fortuna",
         "sot": 0,
-        "total_shots": 0,
+        "total_shots": 2,
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": false,
-        "mins": 0,
+        "played": true,
+        "mins": 25,
         "opta_tracked": true
       },
       "Jorge Pérez-Lafuente Rey": {
@@ -1734,8 +1734,8 @@
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": false,
-        "mins": 0,
+        "played": true,
+        "mins": 25,
         "opta_tracked": true
       },
       "Caio Albado Barone": {
@@ -1763,7 +1763,7 @@
       "Iker Ortega": {
         "team": "Eldense",
         "sot": 0,
-        "total_shots": 0,
+        "total_shots": 1,
         "goals": 0,
         "assists": 0,
         "started": true,
@@ -1785,9 +1785,9 @@
       "David Ruiz Montero": {
         "team": "Eldense",
         "sot": 0,
-        "total_shots": 0,
+        "total_shots": 1,
         "goals": 0,
-        "assists": 0,
+        "assists": 1,
         "started": true,
         "played": true,
         "mins": 90,
@@ -1795,8 +1795,8 @@
       },
       "Álex Ibarrondo": {
         "team": "Eldense",
-        "sot": 0,
-        "total_shots": 0,
+        "sot": 1,
+        "total_shots": 2,
         "goals": 0,
         "assists": 0,
         "started": true,
@@ -1829,7 +1829,7 @@
       "Jordi Martín": {
         "team": "Eldense",
         "sot": 0,
-        "total_shots": 0,
+        "total_shots": 1,
         "goals": 0,
         "assists": 0,
         "started": true,
@@ -1842,7 +1842,7 @@
         "sot": 0,
         "total_shots": 0,
         "goals": 0,
-        "assists": 0,
+        "assists": 1,
         "started": true,
         "played": true,
         "mins": 90,
@@ -1850,10 +1850,10 @@
       },
       "Roberto López": {
         "team": "Eldense",
-        "sot": 0,
-        "total_shots": 0,
-        "goals": 0,
-        "assists": 0,
+        "sot": 2,
+        "total_shots": 4,
+        "goals": 2,
+        "assists": 1,
         "started": true,
         "played": true,
         "mins": 90,
@@ -1877,8 +1877,8 @@
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": false,
-        "mins": 0,
+        "played": true,
+        "mins": 25,
         "opta_tracked": true
       },
       "Javier Olaizola": {
@@ -1895,12 +1895,12 @@
       "Aingeru Olabarrieta": {
         "team": "Eldense",
         "sot": 0,
-        "total_shots": 0,
+        "total_shots": 1,
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": false,
-        "mins": 0,
+        "played": true,
+        "mins": 25,
         "opta_tracked": true
       },
       "Dinis Rodrigues": {
@@ -1971,9 +1971,9 @@
       },
       "Manuel Nieto": {
         "team": "Eldense",
-        "sot": 0,
-        "total_shots": 0,
-        "goals": 0,
+        "sot": 1,
+        "total_shots": 5,
+        "goals": 1,
         "assists": 0,
         "started": false,
         "played": true,
@@ -1987,8 +1987,8 @@
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": false,
-        "mins": 0,
+        "played": true,
+        "mins": 25,
         "opta_tracked": true
       },
       "Javier Martínez": {
@@ -1998,8 +1998,8 @@
         "goals": 0,
         "assists": 0,
         "started": false,
-        "played": false,
-        "mins": 0,
+        "played": true,
+        "mins": 25,
         "opta_tracked": true
       }
     },

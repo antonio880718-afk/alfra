@@ -94,6 +94,33 @@ def _sync_network_feeds(today_str: str, yesterday_str: str, tomorrow_str: str):
         print(f"[daily_loop] NFL sync note: {e}")
 
     _refresh_football_data_csvs()
+    # Re-sincronizar fechas pasadas (últimos 7 días) con predicciones aún pendientes
+    try:
+        from .grader import _load_jsonl, LEDGER_FILE, GRADES_FILE
+        _graded_ids = {g["pred_id"] for g in _load_jsonl(GRADES_FILE) if "pred_id" in g}
+        _min_dt = (datetime.strptime(today_str, "%Y%m%d") - timedelta(days=7)).strftime("%Y%m%d")
+        _stuck_dates = {}
+        for _p in _load_jsonl(LEDGER_FILE):
+            _dt_p = str(_p.get("date", ""))
+            if _p.get("pred_id") not in _graded_ids and _min_dt <= _dt_p < yesterday_str:
+                _stuck_dates.setdefault(str(_p.get("sport", "")).lower(), set()).add(_dt_p)
+        if _stuck_dates.get("nba"):
+            from live_nba_audit_sync import sync_nba_date_from_espn
+            for _sd in sorted(_stuck_dates["nba"]):
+                print(f"[daily_loop] Re-sync stuck NBA date: {_sd}")
+                sync_nba_date_from_espn(_sd)
+        if _stuck_dates.get("nfl"):
+            from live_nfl_audit_sync import sync_nfl_date_from_espn
+            for _sd in sorted(_stuck_dates["nfl"]):
+                print(f"[daily_loop] Re-sync stuck NFL date: {_sd}")
+                sync_nfl_date_from_espn(_sd)
+        if _stuck_dates.get("soccer"):
+            from live_espn_audit_sync import sync_soccer_date_from_espn
+            for _sd in sorted(_stuck_dates["soccer"]):
+                print(f"[daily_loop] Re-sync stuck Soccer date: {_sd}")
+                sync_soccer_date_from_espn(_sd, force=True)
+    except Exception as _e_st:
+        print(f"[daily_loop] Stuck dates sync note: {_e_st}")
     try:
         l5_res = update_nba_l5_rosters()
         print(f"[daily_loop] NBA L5 rosters actualizados: {l5_res}")

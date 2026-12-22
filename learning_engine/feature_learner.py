@@ -314,7 +314,9 @@ def _collect_nba_nfl_ml_rows(sport: str) -> Dict[str, List[Dict[str, Any]]]:
         for g in games:
             if g.get("status") != "FINALIZADO":
                 continue
-            eng = _eng_fn(g)
+            _g_clean = dict(g)
+            _g_clean["stars"] = [s for s in (g.get("stars") or []) if s.get("gp") and not str(s.get("role", "")).startswith(("Rotación ", "QB ", "RB ", "WR/TE "))]
+            eng = _eng_fn(_g_clean)
             home, away = g.get("home", ""), g.get("away", "")
             lg = g.get("league", "NBA" if is_nba else "NFL")
             ou = float(g.get("over_under", 226.5 if lg == "NBA" else (145.5 if lg == "NCAAB" else (46.5 if lg == "NFL" else 54.5))))
@@ -420,7 +422,7 @@ def train_feature_models() -> Dict[str, Any]:
         sp, mk = k.split(":", 1)
         lr = live_by_key.get(k, [])
         wr = wf_by_key.get(k, [])
-        src_rows = lr if len(lr) >= 45 else (wr + lr)
+        src_rows = lr if len(lr) >= 40 else (wr + lr)
         res = _walkforward_ml_eval(sp, src_rows)
         res["source"] = "live_frozen" if len(lr) >= 45 else "walkforward_oos"
         markets_out[k] = res

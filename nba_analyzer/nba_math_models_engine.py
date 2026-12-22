@@ -110,7 +110,7 @@ def _make_opt(
         "player_role": player_role,
         "season_avg": season_avg,
         "safe_line": safe_line,
-        "buffer_pct": buffer_pct,
+        "buffer_pct": str(buffer_pct).replace("-0.0 ", "0.0 ").replace("-0.0%", "0.0%"),
         "defense_matchup": defense_matchup,
         "why_selected": why_selected,
         "raw_prob_num": round(raw_prob * 100.0, 1),
@@ -172,7 +172,7 @@ def compute_full_nba_game_data_engineering(game: dict) -> dict:
 
     has_vegas_spread = bool(spread_str and str(spread_str).strip())
     tot_std = 18.5 if is_nba else 15.5
-    margin_std = (14.0 if has_vegas_spread else 15.5) if is_nba else (13.8 if has_vegas_spread else 17.5)
+    margin_std = (15.2 if has_vegas_spread else 16.5) if is_nba else (14.8 if has_vegas_spread else 18.0)
     expected_pace = round((float(h_def.get("pace", 99.8)) + float(a_def.get("pace", 99.8))) / 2.0, 1) if is_nba else 68.5
     h_pa = float(h_def.get("pts_allowed", 114.5 if is_nba else 74.0))
     a_pa = float(a_def.get("pts_allowed", 114.5 if is_nba else 74.0))
@@ -190,7 +190,7 @@ def compute_full_nba_game_data_engineering(game: dict) -> dict:
         exp_margin = ((h_pf - h_pa + _b2b_h_pen + _inj_h_pen) - (a_pf - a_pa + _b2b_a_pen + _inj_a_pen)) * 0.55 + hca
         home_spread = round(max(-14.5, min(14.5, -exp_margin)), 1)
     is_default_ou = (is_nba and abs(ou_line - 226.5) < 0.05) or ((not is_nba) and abs(ou_line - 145.5) < 0.05)
-    proj_total = round((0.35 * ou_line + 0.65 * def_cross_total) if (is_default_ou and not has_vegas_spread) else (0.78 * ou_line + 0.22 * def_cross_total), 1)
+    proj_total = round((0.35 * ou_line + 0.65 * def_cross_total) if (is_default_ou and not has_vegas_spread) else (0.94 * ou_line + 0.06 * def_cross_total), 1)
     exp_home = round((proj_total - home_spread) / 2.0, 1)
     exp_away = round((proj_total + home_spread) / 2.0, 1)
     match_lbl = f"{away} @ {home}"

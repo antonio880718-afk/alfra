@@ -313,7 +313,18 @@ user_stake = st.sidebar.number_input("Inversión Inicial ($ MXN):", min_value=10
 target_goal = st.sidebar.number_input("Meta del Reto ($ MXN):", min_value=100.0, max_value=100000.0, value=5000.0, step=500.0)
 
 st.sidebar.markdown("---")
-render_html("""
+_live_banner_txt = "Auditoría en vivo activa en pestaña 8."
+try:
+    _lr_sb_p = os.path.join(os.path.dirname(_app_dir), "learning_engine", "data", "learning_report.json")
+    if os.path.exists(_lr_sb_p):
+        _ls_sb = json.load(open(_lr_sb_p, "r", encoding="utf-8")).get("live_frozen_summary") or {}
+        if _ls_sb.get("graded", 0) > 0:
+            _roi_sb = _ls_sb.get("real_odds_roi")
+            _roi_str = f"{_roi_sb:+.2f}%" if _roi_sb is not None else "N/D"
+            _live_banner_txt = f"{int(_ls_sb.get('graded', 0))} picks congelados calificados • Acierto real: <b>{float(_ls_sb.get('hit_rate', 0)):.1f}%</b> • ROI real ({int(_ls_sb.get('real_odds_bets', 0))}): <b>{_roi_str}</b>"
+except Exception:
+    pass
+render_html(f"""
 <div style="background-color: #064e3b; border: 1px solid #10b981; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px;">
     <b style="color: #6ee7b7; font-size: 0.85rem;">🛡️ Garantía Bookmaker Activa:</b><br>
     <span style="color: #cbd5e1; font-size: 0.78rem;">
@@ -321,9 +332,9 @@ render_html("""
     </span>
 </div>
 <div style="background-color: #0b1329; border: 1px solid #1e293b; border-radius: 8px; padding: 10px 14px;">
-    <b style="color: #38bdf8; font-size: 0.85rem;">📊 Auditoría Temporada 2026/27:</b><br>
+    <b style="color: #38bdf8; font-size: 0.85rem;">📊 Auditoría en Vivo (Ledger Pre-Partido):</b><br>
     <span style="color: #94a3b8; font-size: 0.78rem;">
-        7,296 partidos oficiales en 32 CSVs y 582 plantillas auditadas. Efectividad comprobada: <b style="color: #10b981;">86.1%</b>.
+        {_live_banner_txt}
     </span>
 </div>
 """)
@@ -736,7 +747,7 @@ if _all_screen_matches:
                             <span style="color: #facc15; font-weight: bold; font-size: 0.84rem;">@{_v.get('odds', 1.25)}</span>
                         </div>
                         <div style="color: #ffffff; font-weight: 700; font-size: 0.86rem; margin-bottom: 4px;">{_v.get('pick', '')}</div>
-                        <div style="color: #94a3b8; font-size: 0.74rem; margin-bottom: 4px;">Cuota Justa: <b>{_v.get('fair_odds', '')}</b> | EV: <b style="color: #a78bfa;">{_v.get('ev', '')}</b></div>
+                        <div style="color: #94a3b8; font-size: 0.74rem; margin-bottom: 4px;">Cuota Justa: <b>{_v.get('fair_odds', '')}</b> | EV: <b style="color: #a78bfa;">{_v.get('ev') or (f'{(float(_v.get("prob", 0))/100.0 * float(_v.get("odds", 1.0)) - 1.0)*100.0:+.1f}%' if _v.get('prob') and _v.get('odds') else 'N/D')}</b></div>
                         <div style="color: {_out_col}; font-size: 0.76rem; font-weight: 700;">{_out_ico} — <span style="color: #cbd5e1; font-weight: 400;">{_aud.get('stat_actual', '')}</span></div>
                     </div>
                     """, unsafe_allow_html=True)
@@ -2165,6 +2176,7 @@ with t_parlay:
     st.markdown(f"### 🎟️ Boleto Parlay Tradicional {parlay_odds_val}x ({selected_date.strftime('%d/%m')})")
     st.caption("Auditoría de las 11 selecciones del parlay de jornada corrida con linaje a CSVs oficiales:")
     try:
+        safe_11x_odds_val = round(float(safe_odds_val), 2) if "safe_odds_val" in locals() else round(float(parlay_odds_val), 2)
         from custom_target_parlay_engine import generate_universal_parlay_pdf_bytes as _gen_u_pdf
         _trad_pdf_b = _gen_u_pdf(
             title=f"ALFRA SPORTS - BOLETOS PARLAY MAESTROS DEL DIA ({selected_date.strftime('%d/%m/%Y')})",
@@ -2296,7 +2308,7 @@ with t_escalera:
     st.markdown("### ⚡ Algoritmo QUANT-EDGE V4: Motor de Ultra-Certeza Matemática & Radar Anti-Trampas")
     st.caption("Modelo cuantitativo bivariado Dixon-Coles con corrección Binomial Negativa (r=4.2), filtro de trampas asimétricas y pisos inquebrantables (88% - 95% de certeza). 100% datos empíricos de 32 datasets oficiales.")
     
-    q_data = scan_all_cartelera_for_winning_picks()
+    q_data = scan_all_cartelera_for_winning_picks(date_str)
     
     col_q1, col_q2 = st.columns(2)
     with col_q1:
@@ -2646,7 +2658,7 @@ with t_audit:
         st.caption("Evaluación automática pick por pick contra los marcadores oficiales y actas en tiempo real:")
         
         # Desglose Parlay 100x
-        st.markdown("##### 🚀 Boleto Parlay 100x Real (11 Selecciones):")
+        st.markdown("##### 🚀 Boleto Parlay Principal ({len(auto_audit['audited_100x'])} Selecciones):")
         for item in auto_audit["audited_100x"]:
             teams = item['match'].split(' vs ')
             l_h = get_team_logo(teams[0].strip() if len(teams) > 1 else item['match'])
@@ -2665,7 +2677,7 @@ with t_audit:
                         <span style="color: #f8fafc; font-weight: bold;">#{item['n']}. {item['match']}: <span style="color: #7ee787;">{item['pick']}</span></span>
                     </div>
                     <div style="display: flex; align-items: center; gap: 10px;">
-                        <span style="color: #facc15; font-weight: bold;">Cuota: ~{item['odds']}</span>
+                        <span style="color: #facc15; font-weight: bold;">Cuota: {(f"~{item['odds']}" if float(item.get("odds", 0) or 0) > 1.0 else "N/D")}</span>
                         <span style="background-color: {b_bg}; color: {b_col}; font-size: 0.78rem; padding: 2px 10px; border-radius: 4px; font-weight: bold; border: 1px solid {b_border};">{item['badge']}</span>
                     </div>
                 </div>
@@ -2679,7 +2691,7 @@ with t_audit:
             """)
 
         st.markdown("---")
-        st.markdown("##### 🛡️ Boleto Parlay Ultra-Seguro 11x Calibrado (11 Selecciones):")
+        st.markdown("##### 🛡️ Boleto Parlay Conservador ({len(auto_audit['audited_11x'])} Selecciones):")
         for item in auto_audit["audited_11x"]:
             teams = item['match'].split(' vs ')
             l_h = get_team_logo(teams[0].strip() if len(teams) > 1 else item['match'])
@@ -2698,7 +2710,7 @@ with t_audit:
                         <span style="color: #f8fafc; font-weight: bold;">#{item['n']}. {item['match']}: <span style="color: #7ee787;">{item['pick']}</span></span>
                     </div>
                     <div style="display: flex; align-items: center; gap: 10px;">
-                        <span style="color: #facc15; font-weight: bold;">Cuota: ~{item['odds']}</span>
+                        <span style="color: #facc15; font-weight: bold;">Cuota: {(f"~{item['odds']}" if float(item.get("odds", 0) or 0) > 1.0 else "N/D")}</span>
                         <span style="background-color: {b_bg}; color: {b_col}; font-size: 0.78rem; padding: 2px 10px; border-radius: 4px; font-weight: bold; border: 1px solid {b_border};">{item['badge']}</span>
                     </div>
                 </div>
@@ -3067,9 +3079,12 @@ with t_learn:
             _roi_live = _ls.get("real_odds_roi")
             _bets_live = int(_ls.get("real_odds_bets", 0))
             _lc5.metric(
-                f"ROI Real ({_bets_live} apuestas)",
-                f"{_roi_live:+.2f}% ({_ls.get('real_odds_pnl_units', 0.0):+.2f}u)" if _roi_live is not None else "Sin cuota real / 0 cerradas",
+                f"ROI Real ({_bets_live})",
+                f"{_roi_live:+.1f}%" if _roi_live is not None else "Sin cuota real",
+                delta=f"{_ls.get('real_odds_pnl_units', 0.0):+.2f}u" if _roi_live is not None else None,
             )
+            if int(_ls.get("void", 0)) > 0:
+                st.caption(f"Anuladas / VOID (DNP, lesión o push): **{int(_ls.get('void', 0))}** (Congeladas = Pendientes + Calificadas + VOID)")
             if _ls.get("brier_raw") is not None and _ls.get("brier_cal") is not None:
                 st.caption(f"Calibración en vivo — Brier crudo: `{_ls['brier_raw']:.4f}` ➔ Brier calibrado: `{_ls['brier_cal']:.4f}`")
 

@@ -35,7 +35,7 @@
       "ou_line": 37.5,
       "over_odds": 1.926,
       "under_odds": 1.893,
-      "provider": "DraftKings"
+      "provider": "Draft Kings"
     },
     "venue": "Neyland Stadium",
     "home_defense": {
@@ -1176,7 +1176,7 @@
       "ou_line": 51.5,
       "over_odds": 1.926,
       "under_odds": 1.893,
-      "provider": "DraftKings"
+      "provider": "Draft Kings"
     },
     "venue": "DKR-Texas Memorial Stadium",
     "home_defense": {
@@ -2561,7 +2561,7 @@
       "ou_line": 57.5,
       "over_odds": 1.901,
       "under_odds": 1.901,
-      "provider": "DraftKings"
+      "provider": "Draft Kings"
     },
     "venue": "Dana J. Dykhouse Stadium",
     "home_defense": {
@@ -3752,7 +3752,7 @@
       "ou_line": 40.5,
       "over_odds": 1.917,
       "under_odds": 1.909,
-      "provider": "DraftKings"
+      "provider": "Draft Kings"
     },
     "venue": "Lincoln Financial Field",
     "home_defense": {
@@ -3774,8 +3774,8 @@
       "style": "Real ESPN (22.3 PF / 17.5 PA)"
     },
     "out_players": [
-      "Cole Payton",
-      "Nick Mullens",
+      "Darius Cooper",
+      "Ty Okada",
       "Nehemiah Pritchett",
       "DeMarcus Lawrence"
     ],
@@ -5016,7 +5016,7 @@
       "ou_line": 61.5,
       "over_odds": 1.952,
       "under_odds": 1.87,
-      "provider": "DraftKings"
+      "provider": "Draft Kings"
     },
     "venue": "Hard Rock Stadium",
     "home_defense": {
@@ -6205,7 +6205,7 @@
       "ou_line": 62.5,
       "over_odds": 1.943,
       "under_odds": 1.855,
-      "provider": "DraftKings"
+      "provider": "Draft Kings"
     },
     "venue": "Bobcat Stadium (MT)",
     "home_defense": {
@@ -7428,7 +7428,7 @@
       "ou_line": 55.5,
       "over_odds": 1.862,
       "under_odds": 1.971,
-      "provider": "DraftKings"
+      "provider": "Draft Kings"
     },
     "venue": "Highmark Stadium",
     "home_defense": {
@@ -7451,13 +7451,15 @@
     },
     "out_players": [
       "Greg Rousseau",
-      "T.J. Sanders",
       "Keleki Latu",
-      "Jalon Kilgore",
-      "Salvon Ahmed"
+      "Kyler Gordon",
+      "Clark Phillips III",
+      "Cam Lewis",
+      "Colston Loveland",
+      "Austin Booker"
     ],
     "home_wr_out": 0,
-    "away_wr_out": 0,
+    "away_wr_out": 1,
     "home_rb_out": 0,
     "away_rb_out": 0,
     "stars": [
