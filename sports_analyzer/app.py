@@ -859,7 +859,7 @@ for _item in p100_auds:
             <span style="background-color: {_b_bg}; color: #ecfdf5; font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; font-weight: bold;">{_b_txt}</span>
         </div>
         <div style="color: #ffffff; font-weight: bold; font-size: 0.98rem; margin: 3px 0;">{_item['match']}</div>
-        <div style="color: #fde047; font-size: 0.8rem; font-weight: 600;">🎯 {_item['pick']} (~{_item['odds']})</div>
+        <div style="color: #fde047; font-size: 0.8rem; font-weight: 600;">🎯 {_item['pick']} ({f"~{_item['odds']}" if float(_item.get("odds", 0) or 0) > 1.0 else "N/D"})</div>
         <div style="color: #cbd5e1; font-size: 0.75rem; margin-top: 2px;">📊 {_item['stat_actual']}</div>
     </div>
     """)
@@ -2176,7 +2176,12 @@ with t_parlay:
     st.markdown(f"### 🎟️ Boleto Parlay Tradicional {parlay_odds_val}x ({selected_date.strftime('%d/%m')})")
     st.caption("Auditoría de las 11 selecciones del parlay de jornada corrida con linaje a CSVs oficiales:")
     try:
-        safe_11x_odds_val = round(float(safe_odds_val), 2) if "safe_odds_val" in locals() else round(float(parlay_odds_val), 2)
+        _s11_p = 1.0
+        for _it11 in TICKET_11X:
+            _o11 = float(_it11.get("odds", 1.0) or 1.0)
+            if _o11 > 1.0:
+                _s11_p *= _o11
+        safe_11x_odds_val = round(_s11_p, 2) if _s11_p > 1.0 else 1.0
         from custom_target_parlay_engine import generate_universal_parlay_pdf_bytes as _gen_u_pdf
         _trad_pdf_b = _gen_u_pdf(
             title=f"ALFRA SPORTS - BOLETOS PARLAY MAESTROS DEL DIA ({selected_date.strftime('%d/%m/%Y')})",
@@ -2308,7 +2313,12 @@ with t_escalera:
     st.markdown("### ⚡ Algoritmo QUANT-EDGE V4: Motor de Ultra-Certeza Matemática & Radar Anti-Trampas")
     st.caption("Modelo cuantitativo bivariado Dixon-Coles con corrección Binomial Negativa (r=4.2), filtro de trampas asimétricas y pisos inquebrantables (88% - 95% de certeza). 100% datos empíricos de 32 datasets oficiales.")
     
-    q_data = scan_all_cartelera_for_winning_picks(date_str)
+    import importlib as _imp_q, quant_prediction_engine as _qpe_m
+    try:
+        _imp_q.reload(_qpe_m)
+        q_data = _qpe_m.scan_all_cartelera_for_winning_picks(date_str)
+    except TypeError:
+        q_data = _qpe_m.scan_all_cartelera_for_winning_picks()
     
     col_q1, col_q2 = st.columns(2)
     with col_q1:
