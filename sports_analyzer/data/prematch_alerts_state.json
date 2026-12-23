@@ -1,0 +1,23 @@
+{
+  "matches": {
+    "20261223|401896717": {
+      "date": "20261223",
+      "event_id": "401896717",
+      "league": "Super League Grecia",
+      "match": "Olympiacos vs AEK Athens",
+      "time_cdmx": "12:00",
+      "referee": "",
+      "referee_source": "",
+      "referee_alerted": false,
+      "lineups_confirmed": false,
+      "home_formation": "",
+      "away_formation": "",
+      "home_xi": [],
+      "away_xi": [],
+      "lineups_alerted": false,
+      "match_finished": false,
+      "in_daily_ticket": true
+    }
+  },
+  "last_run_utc": "2026-12-23T08:47:31Z"
+}
