@@ -1,15 +1,20 @@
-name: Prematch Soccer Alerts (Telegram 24/7)
+name: ALFRA QUANT Telegram Bot & Prematch Alerts (24/7)
 
 on:
   schedule:
     - cron: '*/15 * * * *'
   workflow_dispatch:
     inputs:
-      send_test_ping:
-        description: 'Enviar mensaje de prueba a Telegram'
+      action:
+        description: 'Acción manual a ejecutar'
         required: false
-        type: boolean
-        default: false
+        type: choice
+        default: scan_alerts
+        options:
+          - scan_alerts
+          - send_test_ping
+          - send_briefing
+          - send_night_audit
 
 permissions:
   contents: write
@@ -35,24 +40,57 @@ jobs:
         run: |
           pip install --quiet -r requirements.txt
 
-      - name: Send Telegram test ping (manual)
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.send_test_ping == true }}
+      - name: Send Telegram test menu (manual)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.action == 'send_test_ping' }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          python -m sports_analyzer.prematch_alerts_engine --test
+          python -m sports_analyzer.telegram_bot --test
+
+      - name: Send morning briefing (manual)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.action == 'send_briefing' }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python -m sports_analyzer.telegram_bot --briefing
+
+      - name: Send nightly audit & balance (manual)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.action == 'send_night_audit' }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python -m sports_analyzer.telegram_bot --night-audit
 
       - name: Scan 26 leagues & send confirmed XI/referee alerts
-        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.send_test_ping == true) }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.action == 'scan_alerts' }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           python -m sports_analyzer.prematch_alerts_engine
 
+      - name: Scheduled morning briefing (08:00 CDMX / 14:00 UTC) & night audit (22:30 CDMX / 04:30 UTC)
+        if: ${{ github.event_name == 'schedule' }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then
+            echo "Telegram secrets not configured — skipping scheduled briefing/audit."
+            exit 0
+          fi
+          HM=$(date -u +%H%M)
+          if [ "$HM" -ge 1400 ] && [ "$HM" -lt 1415 ]; then
+            python -m sports_analyzer.telegram_bot --briefing || true
+          elif [ "$HM" -ge 0430 ] && [ "$HM" -lt 0445 ]; then
+            python -m sports_analyzer.telegram_bot --night-audit || true
+          fi
+
       - name: Commit & push updated alert state & verified referees
-        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.send_test_ping == true) }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.action == 'scan_alerts' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"

@@ -239,11 +239,34 @@ with st.sidebar:
                         _al_xi_cnt += 1
     except Exception:
         pass
+    @st.cache_resource(show_spinner=False)
+    def _ensure_telegram_bot_running():
+        _tok = str(os.environ.get("TELEGRAM_BOT_TOKEN", "")).strip()
+        _cids = str(os.environ.get("TELEGRAM_CHAT_ID", "")).strip()
+        if not _tok:
+            try:
+                _tok = str(st.secrets.get("TELEGRAM_BOT_TOKEN", "")).strip()
+                if not _cids:
+                    _cids = str(st.secrets.get("TELEGRAM_CHAT_ID", "")).strip()
+            except Exception:
+                pass
+        if not _tok:
+            return False
+        try:
+            from telegram_bot import start_bot_background_thread
+            _allowed = [c.strip() for c in _cids.split(",") if c.strip()]
+            return start_bot_background_thread(_tok, allowed_chat_ids=_allowed)
+        except Exception:
+            return False
+
+    _bot_active = _ensure_telegram_bot_running()
+    _bot_lbl = "Bot Interactivo ACTIVO" if _bot_active else "Pendiente de token en Secrets"
+    _bot_col = "#6ee7b7" if _bot_active else "#fcd34d"
     _al_sub = f"{_al_refs_cnt} árbitros · {_al_xi_cnt} XIs confirmados hoy"
     _al_note = f"Revisión 24/7 cada 15 min (26 ligas)" + (f" · Último: {_al_last_utc} UTC" if _al_last_utc else "")
     render_html(f"""
-<div class="aq-card aq-card--live" style="padding: 10px 12px;">
-    <div style="color: #fcd34d; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;">Alertas Telegram · Prematch</div>
+<div class="aq-card aq-card--{'hit' if _bot_active else 'live'}" style="padding: 10px 12px;">
+    <div style="color: {_bot_col}; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;">Telegram · {_bot_lbl}</div>
     <div style="color: #cbd5e1; font-size: 0.74rem; font-weight: 600; line-height: 1.35;">{_al_sub}</div>
     <div style="color: #94a3b8; font-size: 0.69rem; line-height: 1.3;">{_al_note}</div>
 </div>

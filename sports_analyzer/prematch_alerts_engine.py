@@ -523,6 +523,13 @@ def run_prematch_alerts(dry_run: bool = False) -> Dict[str, Any]:
             print(f"\n--- MSG #{idx} ({kind}) ---\n{msg}\n")
         return {"new_refs": new_refs, "new_xis": new_xis, "queued": len(messages_plan), "sent": 0}
 
+    if token:
+        try:
+            import telegram_bot as _tb
+            _tb.setup_bot_profile(token)
+        except Exception:
+            pass
+
     if messages_plan:
         if not token or not chat_ids:
             print(
@@ -553,23 +560,9 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.test:
-        token, chat_ids = _get_telegram_creds()
-        if not token or not chat_ids:
-            print("[TEST] Faltan TELEGRAM_BOT_TOKEN o TELEGRAM_CHAT_ID en variables de entorno / Secrets.")
-            return 1
-        now_lbl = datetime.now(CDMX_TZ).strftime("%d/%m/%Y %H:%M CDMX")
-        msg = (
-            "✅ <b>ALFRA QUANT — Alertas de Fútbol Conectadas</b>\n\n"
-            f"🕒 Verificación: {_esc(now_lbl)}\n"
-            "📡 Cobertura: <b>26 ligas oficiales</b> (cada 15 min, 24/7)\n"
-            "🔔 Te avisaré automáticamente en cuanto se confirmen:\n"
-            "• ⚖️ Árbitros oficiales designados\n"
-            "• 📋 Alineaciones titulares (XI vs XI)\n\n"
-            f"🔗 <a href=\"{APP_URL}\">Abrir ALFRA QUANT</a>"
-        )
-        ok = send_telegram_message(msg, token=token, chat_ids=chat_ids)
-        print(f"[TEST] Resultado envío Telegram: {'OK' if ok else 'ERROR'}")
-        return 0 if ok else 1
+        import telegram_bot as _tb
+        sys.argv = ["telegram_bot", "--test"]
+        return _tb.main()
 
     run_prematch_alerts(dry_run=args.dry_run)
     return 0
