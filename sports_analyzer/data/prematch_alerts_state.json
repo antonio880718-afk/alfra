@@ -9,15 +9,40 @@
       "referee": "",
       "referee_source": "",
       "referee_alerted": false,
-      "lineups_confirmed": false,
-      "home_formation": "",
-      "away_formation": "",
-      "home_xi": [],
-      "away_xi": [],
-      "lineups_alerted": false,
-      "match_finished": false,
-      "in_daily_ticket": true
+      "lineups_confirmed": true,
+      "home_formation": "4-1-4-1",
+      "away_formation": "4-4-2",
+      "home_xi": [
+        "1 S. Ortega",
+        "5 L. Pirola",
+        "45 P. Retsos",
+        "32 S. Hezze",
+        "71 N. Tiknizyan",
+        "2 M. Saliakas",
+        "8 G. Sá",
+        "19 R. Freuler",
+        "7 K. Fortounis",
+        "20 J. Silva",
+        "11 R. Yaremchuk"
+      ],
+      "away_xi": [
+        "1 T. Strakosha",
+        "44 Filipe Relvas",
+        "2 H. Moukoudi",
+        "3 S. Pilios",
+        "12 L. Rota",
+        "27 M. Vitális",
+        "18 R. Marin",
+        "8 M. Gacinovic",
+        "11 A. Koita",
+        "9 L. Jovic",
+        "90 Zini"
+      ],
+      "lineups_alerted": true,
+      "match_finished": true,
+      "in_daily_ticket": true,
+      "lineups_confirmed_at": "2026-12-23 15:26 CDMX"
     }
   },
-  "last_run_utc": "2026-12-23T16:16:42Z"
+  "last_run_utc": "2026-12-23T21:26:45Z"
 }
