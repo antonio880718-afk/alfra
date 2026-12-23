@@ -218,9 +218,34 @@ with st.sidebar:
     <div style="color: #6ee7b7; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;">Garantía VOID Activa</div>
     <div style="color: #cbd5e1; font-size: 0.74rem; line-height: 1.35;">En remates a puerta de jugador, si no inicia de titular se anula a cuota 1.00 (VOID).</div>
 </div>
-<div class="aq-card aq-card--pending" style="padding: 10px 12px;">
+<div class="aq-card aq-card--pending" style="margin-bottom: 8px; padding: 10px 12px;">
     <div style="color: #7dd3fc; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;">Auditoría en Vivo</div>
     <div style="color: #94a3b8; font-size: 0.74rem; line-height: 1.35;">{_live_banner_txt}</div>
+</div>
+""")
+    _al_refs_cnt = 0
+    _al_xi_cnt = 0
+    _al_last_utc = ""
+    try:
+        _al_p = os.path.join(_app_dir, "data", "prematch_alerts_state.json")
+        if os.path.exists(_al_p):
+            _al_d = json.load(open(_al_p, "r", encoding="utf-8"))
+            _al_last_utc = str(_al_d.get("last_run_utc", ""))[:16].replace("T", " ")
+            for _rv in (_al_d.get("matches") or {}).values():
+                if str(_rv.get("date", "")) == date_str:
+                    if _rv.get("referee"):
+                        _al_refs_cnt += 1
+                    if _rv.get("lineups_confirmed"):
+                        _al_xi_cnt += 1
+    except Exception:
+        pass
+    _al_sub = f"{_al_refs_cnt} árbitros · {_al_xi_cnt} XIs confirmados hoy"
+    _al_note = f"Revisión 24/7 cada 15 min (26 ligas)" + (f" · Último: {_al_last_utc} UTC" if _al_last_utc else "")
+    render_html(f"""
+<div class="aq-card aq-card--live" style="padding: 10px 12px;">
+    <div style="color: #fcd34d; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;">Alertas Telegram · Prematch</div>
+    <div style="color: #cbd5e1; font-size: 0.74rem; font-weight: 600; line-height: 1.35;">{_al_sub}</div>
+    <div style="color: #94a3b8; font-size: 0.69rem; line-height: 1.3;">{_al_note}</div>
 </div>
 """)
 

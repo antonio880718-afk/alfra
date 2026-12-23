@@ -1382,7 +1382,7 @@ def _fetch_espn_event_referee(event_id: str, league_code: str) -> str:
     if not event_id or not str(event_id).isdigit() or not league_code:
         return ""
     import urllib.request
-    url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{league_code}/summary?event={event_id}"
+    url = f"https://site.web.api.espn.com/apis/site/v2/sports/soccer/{league_code}/summary?event={event_id}"
     try:
         req = urllib.request.Request(url, headers={
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",

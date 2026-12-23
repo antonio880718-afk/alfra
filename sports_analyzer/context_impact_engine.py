@@ -292,18 +292,20 @@ def compute_full_context_and_5pages_report(
         )
 
     # Impacto del Árbitro
-    ref_name = ref_info.get("referee_name", "Árbitro Oficial Designado")
+    ref_name = ref_info.get("referee_name", "Pendiente de designación oficial")
+    _ref_is_off = bool(ref_info.get("is_official", False)) and "Pendiente" not in str(ref_name)
     ref_cards = float(ref_info.get("referee_cards_avg", 4.35))
     ref_ratio = float(ref_info.get("foul_to_card_ratio", 5.4))
+    _ref_subj = f"El colegiado {ref_name}" if _ref_is_off else "El promedio empírico de la liga (árbitro pendiente)"
     if ref_cards >= 4.5:
         ref_impact = (
-            f"El colegiado {ref_name} promedia {ref_cards} tarjetas/partido (1 tarjeta cada {ref_ratio} faltas). "
+            f"{_ref_subj} promedia {ref_cards} tarjetas/partido (1 tarjeta cada {ref_ratio} faltas). "
             f"Su criterio estricto eleva la probabilidad de Más de 3.5 Tarjetas al {ref_info.get('over35_prob', 81.0)}% "
             f"y obliga a los defensas amonestados a reducir el contacto físico en el área durante el 2do tiempo (+8% prob. de gol o penal)."
         )
     else:
         ref_impact = (
-            f"El colegiado {ref_name} promedia {ref_cards} tarjetas/partido (1 tarjeta cada {ref_ratio} faltas). "
+            f"{_ref_subj} promedia {ref_cards} tarjetas/partido (1 tarjeta cada {ref_ratio} faltas). "
             f"Su manejo fluido da continuidad al ritmo ofensivo, favoreciendo el volumen de córners y tiros a puerta de {star_info.get('name', home_team)}."
         )
 
@@ -342,7 +344,7 @@ def compute_full_context_and_5pages_report(
         },
         {
             "page": "🟠 4. FlashScore",
-            "verified_data": f"Árbitro confirmado: {ref_name} ({ref_cards} tarj/juego) • Sede: {stad_name} ({stad_city}, {cap:,} esp.).",
+            "verified_data": f"Árbitro: {'Confirmado — ' + ref_name if _ref_is_off else 'Pendiente de designación oficial'} ({ref_cards} tarj/juego) • Sede: {stad_name} ({stad_city}, {cap:,} esp.).",
             "impact_rule": "Cruza designaciones arbitrales federativas, bajas médicas de última hora y cronómetro en vivo."
         },
         {
