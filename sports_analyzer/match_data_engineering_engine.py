@@ -4330,7 +4330,7 @@ def get_team_raw_matches(team_name: str, preferred_league: str = "") -> pd.DataF
 
 _DE_CACHE: Dict[tuple, Dict[str, Any]] = {}
 
-def compute_full_match_data_engineering(home_team: str, away_team: str, league_code: str = "") -> Dict[str, Any]:
+def compute_full_match_data_engineering(home_team: str, away_team: str, league_code: str = "", event_id: str = "", match_date: str = "") -> Dict[str, Any]:
     cache_key = (str(home_team).strip(), str(away_team).strip(), str(league_code).strip())
     if cache_key in _DE_CACHE:
         return _DE_CACHE[cache_key]
@@ -4453,7 +4453,7 @@ def compute_full_match_data_engineering(home_team: str, away_team: str, league_c
 
     mean_f_h = float(ph_prof.get("fouls_avg", 11.4))
     mean_f_a = float(pa_prof.get("fouls_avg", 11.8))
-    ref_info = get_referee_for_match(home_team, away_team, league_code)
+    ref_info = get_referee_for_match(home_team, away_team, league_code, event_id=event_id, match_date=match_date)
     cards_model = compute_card_expectations(home_team, away_team, mean_f_h, mean_f_a, ref_info)
     injuries_model = get_match_injuries_report(home_team, away_team)
 

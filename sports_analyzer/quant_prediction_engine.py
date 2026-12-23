@@ -411,21 +411,25 @@ def get_match_quant_profile(home_team: str, away_team: str, league_code: str = "
     p_cards_over25 = round((1.0 - (poisson_pmf(0, ref_cards_avg) + poisson_pmf(1, ref_cards_avg) + poisson_pmf(2, ref_cards_avg))) * 100.0, 1)
     p_cards_over35 = round((1.0 - (poisson_pmf(0, ref_cards_avg) + poisson_pmf(1, ref_cards_avg) + poisson_pmf(2, ref_cards_avg) + poisson_pmf(3, ref_cards_avg))) * 100.0, 1)
     
+    _rn_q = ref_info.get("name", "")
+    _q_ref_off = bool(ref_info.get("is_official", False)) and _rn_q and "Pendiente" not in _rn_q
+    _q_ref_lbl = f"Árbitro {_rn_q}" if _q_ref_off else "Línea Disciplinaria"
+    _q_ref_note = f"El colegiado confirmado {_rn_q} promedia {ref_cards_avg} tarjetas/partido" if _q_ref_off else f"Promedio empírico de liga ({ref_cards_avg} tarjetas/partido, árbitro pendiente)"
     if p_cards_over25 >= 85.0:
         picks_pool.append(evaluate_bet_value(
-            f"Árbitro {ref_info.get('name', 'Oficial')}: Más de 2.5 Tarjetas Totales",
+            f"{_q_ref_lbl}: Más de 2.5 Tarjetas Totales",
             "Tarjetas Disciplinarias",
             min(95.0, p_cards_over25),
             1.22,
-            f"El colegiado designado {ref_info.get('name')} promedia {ref_cards_avg} tarjetas/partido con rigor {ref_info.get('rigor', 'Oficial')}."
+            f"{_q_ref_note} con rigor {ref_info.get('rigor', 'Promedio de Liga')}."
         ))
     if p_cards_over35 >= 70.0 and ref_cards_avg >= 4.4:
         picks_pool.append(evaluate_bet_value(
-            f"Árbitro {ref_info.get('name', 'Oficial')}: Más de 3.5 Tarjetas Totales",
+            f"{_q_ref_lbl}: Más de 3.5 Tarjetas Totales",
             "Tarjetas Disciplinarias",
             min(90.0, p_cards_over35),
             1.35,
-            f"Colegiado estricto ({ref_info.get('name')}) con promedio de {ref_cards_avg} amonestaciones por 90 min."
+            f"{_q_ref_note}. Proyección disciplinaria de 90 min."
         ))
 
     # 5. Props de Jugadores Titulares (SOT >= 1 y G+A con VOID)

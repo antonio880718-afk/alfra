@@ -2101,7 +2101,9 @@ def analyze_match_for_slot(m: Dict[str, Any]) -> Dict[str, Any]:
     a = m["away"]
     league = m["league"]
     code = m.get("code", "")
-    ck = (str(h).strip(), str(a).strip(), str(code).strip())
+    _m_eid = str(m.get("id", ""))
+    _m_date = str(m.get("date_str", ""))
+    ck = (str(h).strip(), str(a).strip(), str(code).strip(), _m_date)
     if ck in _SLOT_ANALYSIS_CACHE:
         cached = dict(_SLOT_ANALYSIS_CACHE[ck])
         cached["home_logo"] = m.get("home_logo", cached["home_logo"])
@@ -2111,8 +2113,8 @@ def analyze_match_for_slot(m: Dict[str, Any]) -> Dict[str, Any]:
     ph = get_team_exact_profile(h, code)
     pa = get_team_exact_profile(a, code)
 
-    # Auditoría Arbitral Oficial para el Partido
-    ref_info = get_referee_for_match(h, a, code)
+    # Auditoría Arbitral (solo confirmado real ESPN/SofaScore o promedio de liga honesto)
+    ref_info = get_referee_for_match(h, a, code, event_id=_m_eid, match_date=_m_date)
     ref_data = compute_card_expectations(h, a, ph["fouls_avg"], pa["fouls_avg"], ref_info)
     ref_name = ref_data.get("referee_name", "Colegiado Oficial")
     ref_avg = float(ref_data.get("referee_cards_avg", 4.15))
@@ -2469,7 +2471,7 @@ def analyze_match_for_slot(m: Dict[str, Any]) -> Dict[str, Any]:
         "Tarjetas", "Tarjetas Disciplinarias",
         f"{_ref_tag}: Más de 2.5 Tarjetas", f"{_ref_tag} Over 2.5 Tarjetas",
         p_card25,
-        f"Árbitro {ref_name} ({ref_avg} tarj/juego) + fricción cruzada ({f_exp_tot} faltas esperadas) -> {ref_data['expected_cards']} tarjetas.",
+        (f"Árbitro {ref_name} ({ref_avg} tarj/juego)" if _is_off else f"Promedio de liga ({ref_avg} tarj/juego, árbitro pendiente)") + f" + fricción cruzada ({f_exp_tot} faltas esperadas) -> {ref_data['expected_cards']} tarjetas.",
         cols_used="HY, AY, HF, AF + Colegiado (Binomial Negativa disp=1.33)", min_o=1.15,
     )
     _add_cand(
@@ -2836,6 +2838,7 @@ def get_chronological_slots(date_str: str = None) -> Dict[str, Any]:
                                 "status_text": e.get("status_text", "Programado Oficial"),
                                 "venue_name": e.get("venue_name", "Estadio Oficial"),
                                 "venue_city": e.get("venue_city", ""),
+                                "date_str": date_str,
                             })
                         else:
                             comp = (e.get("competitions") or [{}])[0]
@@ -2870,6 +2873,7 @@ def get_chronological_slots(date_str: str = None) -> Dict[str, Any]:
                                 "espn_state": e.get("status", {}).get("type", {}).get("state", "pre"),
                                 "venue_name": ven.get("fullName", "Estadio Oficial"),
                                 "venue_city": (ven.get("address") or {}).get("city", ""),
+                                "date_str": date_str,
                             })
                 except Exception:
                     pass

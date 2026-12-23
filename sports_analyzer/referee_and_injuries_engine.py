@@ -1229,56 +1229,348 @@ def get_stadium_for_match(home_team: str):
         "capacity": 30000
     }
 
-def get_referee_for_match(home_team: str, away_team: str, league_code: str = ""):
-    """Obtiene el árbitro oficial confirmado estrictamente dentro de la federación de la liga correspondiente."""
-    h_raw = home_team.lower().strip()
-    a_raw = away_team.lower().strip()
+_VERIFIED_REFS_CACHE_MEM = None
+_SOFASCORE_DATE_CACHE = {}
+
+_LEAGUE_LABELS = {
+    "eng.1": "Premier League",
+    "eng.2": "Championship",
+    "eng.3": "League One",
+    "eng.fa": "FA Cup",
+    "eng.league_cup": "EFL Cup",
+    "esp.1": "LaLiga",
+    "esp.2": "LaLiga 2",
+    "ger.1": "Bundesliga",
+    "ger.2": "2. Bundesliga",
+    "ita.1": "Serie A",
+    "ita.2": "Serie B",
+    "fra.1": "Ligue 1",
+    "fra.2": "Ligue 2",
+    "ned.1": "Eredivisie",
+    "por.1": "Primeira Liga",
+    "tur.1": "Süper Lig",
+    "sco.1": "Scottish Premiership",
+    "bel.1": "Jupiler Pro League",
+    "mex.1": "Liga MX",
+    "usa.1": "MLS",
+    "arg.1": "Liga Profesional Argentina",
+    "bra.1": "Brasileirão",
+    "uefa.champions": "UEFA Champions League",
+    "uefa.europa": "UEFA Europa League",
+    "uefa.europa.conf": "UEFA Conference League",
+    "uefa.nations": "UEFA Nations League",
+    "fifa.worldq.uefa": "UEFA Qualifiers",
+}
+
+def _verified_refs_cache_path() -> str:
+    return os.path.join(os.path.dirname(__file__), "data", "verified_referees_cache.json")
+
+def _load_verified_refs_cache() -> Dict[str, Any]:
+    global _VERIFIED_REFS_CACHE_MEM
+    if _VERIFIED_REFS_CACHE_MEM is None:
+        cp = _verified_refs_cache_path()
+        if os.path.exists(cp):
+            try:
+                with open(cp, "r", encoding="utf-8") as fp:
+                    _VERIFIED_REFS_CACHE_MEM = json.load(fp)
+            except Exception:
+                _VERIFIED_REFS_CACHE_MEM = {}
+        else:
+            _VERIFIED_REFS_CACHE_MEM = {}
+    return _VERIFIED_REFS_CACHE_MEM
+
+def _save_verified_refs_cache() -> None:
+    try:
+        cp = _verified_refs_cache_path()
+        os.makedirs(os.path.dirname(cp), exist_ok=True)
+        with open(cp, "w", encoding="utf-8") as fp:
+            json.dump(_load_verified_refs_cache(), fp, ensure_ascii=False, indent=2)
+    except Exception:
+        pass
+
+def save_verified_referee(home_team: str, away_team: str, ref_name: str, source: str = "ESPN Oficial", match_date: str = "", event_id: str = "", cards_avg: float = None, yellow_avg: float = None, red_avg: float = None) -> None:
+    import time as _time
+    rn = str(ref_name or "").strip()
+    if not rn or any(bad in rn.lower() for bad in ("designado", "pendiente", "oficial por confirmar", "promedio")):
+        return
+    cache = _load_verified_refs_cache()
+    entry = {
+        "name": rn,
+        "source": source,
+        "is_official": True,
+        "fetched_at": _time.time(),
+    }
+    if cards_avg is not None:
+        entry["cards_avg"] = round(float(cards_avg), 2)
+    if yellow_avg is not None:
+        entry["yellow_avg"] = round(float(yellow_avg), 2)
+    if red_avg is not None:
+        entry["red_avg"] = round(float(red_avg), 2)
+    h_raw = str(home_team or "").lower().strip()
+    a_raw = str(away_team or "").lower().strip()
+    if match_date and h_raw and a_raw:
+        cache[f"{match_date}|{h_raw}|{a_raw}"] = entry
+    if event_id and str(event_id).isdigit():
+        cache[f"eid|{event_id}"] = entry
+    _save_verified_refs_cache()
+
+def _build_official_ref_dict(r_name: str, stad_info: Dict[str, Any], home_team: str, resolved_code: str, source: str, extra: Dict[str, Any] = None) -> Dict[str, Any]:
+    extra = extra or {}
+    lg_label = _LEAGUE_LABELS.get(resolved_code, "Liga Oficial")
+    if r_name in REFEREES_DB:
+        info = dict(REFEREES_DB[r_name])
+    else:
+        info = {
+            "league": lg_label,
+            "country": "",
+            "cards_avg": 4.10,
+            "fouls_avg": 22.0,
+            "yellow_avg": 3.92,
+            "red_avg": 0.14,
+            "rigor": "Estándar Oficial",
+            "style": f"Árbitro confirmado oficialmente por {source}.",
+        }
+    for k in ("cards_avg", "yellow_avg", "red_avg"):
+        if extra.get(k) is not None:
+            info[k] = extra[k]
+    info["name"] = r_name
+    info["league"] = info.get("league") or lg_label
+    info["stadium"] = stad_info.get("stadium", f"Estadio Oficial de {home_team}")
+    info["is_official"] = True
+    info["verified_source"] = source
+    return info
+
+def _is_valid_ref_name(name: str) -> bool:
+    rn = str(name or "").strip()
+    if not rn or len(rn) < 4:
+        return False
+    low = rn.lower()
+    return not any(b in low for b in ("designado", "pendiente", "tbd", "promedio", "por confirmar", "colegiado oficial"))
+
+def _find_event_id_from_calendars(h_vars, a_vars, resolved_code: str, match_date: str = ""):
+    data_dir = os.path.join(os.path.dirname(__file__), "data")
+    candidates = []
+    if match_date:
+        p = os.path.join(data_dir, f"live_calendar_{match_date}.json")
+        if os.path.exists(p):
+            candidates.append((match_date, p))
+    else:
+        try:
+            fnames = sorted([f for f in os.listdir(data_dir) if f.startswith("live_calendar_") and f.endswith(".json")], reverse=True)[:10]
+            for fn in fnames:
+                ds = fn.replace("live_calendar_", "").replace(".json", "")
+                candidates.append((ds, os.path.join(data_dir, fn)))
+        except Exception:
+            pass
+    for ds, cp in candidates:
+        try:
+            with open(cp, "r", encoding="utf-8") as fp:
+                cal = json.load(fp)
+            for m in cal:
+                mh = str(m.get("home", "")).lower().strip()
+                ma = str(m.get("away", "")).lower().strip()
+                if any(hv in mh or mh in hv for hv in h_vars) and any(av in ma or ma in av for av in a_vars):
+                    eid = str(m.get("id", ""))
+                    code = str(m.get("code", "") or resolved_code)
+                    if eid.isdigit():
+                        return eid, code, ds
+        except Exception:
+            continue
+    return "", resolved_code, match_date
+
+def _fetch_espn_event_referee(event_id: str, league_code: str) -> str:
+    if not event_id or not str(event_id).isdigit() or not league_code:
+        return ""
+    import urllib.request
+    url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{league_code}/summary?event={event_id}"
+    try:
+        req = urllib.request.Request(url, headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
+            "Accept": "application/json, text/plain, */*",
+        })
+        with urllib.request.urlopen(req, timeout=4) as r:
+            sm = json.loads(r.read().decode("utf-8"))
+        officials = (sm.get("gameInfo") or {}).get("officials") or []
+        if not officials:
+            comp = ((sm.get("header") or {}).get("competitions") or [{}])[0]
+            officials = comp.get("officials") or []
+        if officials:
+            rn = str(officials[0].get("displayName", "")).strip()
+            if _is_valid_ref_name(rn):
+                return rn
+    except Exception:
+        pass
+    return ""
+
+def _fetch_sofascore_event_referee(h_vars, a_vars, match_date: str):
+    """Best-effort SofaScore scheduled-events lookup (1 cached HTTP call per date)."""
+    import time as _time, urllib.request
+    if not match_date or len(match_date) != 8 or not match_date.isdigit():
+        return None
+    now = _time.time()
+    cached = _SOFASCORE_DATE_CACHE.get(match_date)
+    if cached and (now - cached[0]) < 21600:
+        events = cached[1]
+    else:
+        iso_d = f"{match_date[:4]}-{match_date[4:6]}-{match_date[6:8]}"
+        url = f"https://api.sofascore.com/api/v1/sport/football/scheduled-events/{iso_d}"
+        events = []
+        try:
+            req = urllib.request.Request(url, headers={
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+                "Accept": "application/json",
+            })
+            with urllib.request.urlopen(req, timeout=3) as r:
+                if r.status == 200:
+                    data = json.loads(r.read().decode("utf-8"))
+                    events = data.get("events") or []
+        except Exception:
+            events = []
+        _SOFASCORE_DATE_CACHE[match_date] = (now, events)
+    for ev in events:
+        hn = str((ev.get("homeTeam") or {}).get("name", "")).lower().strip()
+        an = str((ev.get("awayTeam") or {}).get("name", "")).lower().strip()
+        if any(hv in hn or hn in hv for hv in h_vars) and any(av in an or an in av for av in a_vars):
+            ref_obj = ev.get("referee") or {}
+            rn = str(ref_obj.get("name", "")).strip()
+            if _is_valid_ref_name(rn):
+                extra = {}
+                games = float(ref_obj.get("games") or 0)
+                if games > 0:
+                    y_avg = float(ref_obj.get("yellowCards") or 0) / games
+                    r_avg = float(ref_obj.get("redCards") or 0) / games
+                    extra = {
+                        "yellow_avg": round(y_avg, 2),
+                        "red_avg": round(r_avg, 2),
+                        "cards_avg": round(y_avg + r_avg, 2),
+                    }
+                return rn, extra
+    return None
+
+def get_referee_for_match(home_team: str, away_team: str, league_code: str = "", event_id: str = "", match_date: str = ""):
+    """
+    Obtiene el árbitro OFICIAL realmente verificado (ESPN / SofaScore / boxscores verificados).
+    Si la federación / ESPN / SofaScore aún no publica designación oficial, retorna
+    honestamente 'Pendiente de designación oficial' (is_official=False) con el promedio
+    empírico de la liga — NUNCA asigna un árbitro inventado o por hash MD5.
+    """
+    import time as _time
+    h_raw = str(home_team or "").lower().strip()
+    a_raw = str(away_team or "").lower().strip()
     h_clean = h_raw.replace("1. ", "").replace("fc ", "").replace("sv ", "").replace("vfl ", "").replace("sc ", "").strip()
     a_clean = a_raw.replace("1. ", "").replace("fc ", "").replace("sv ", "").replace("vfl ", "").replace("sc ", "").strip()
-    
-    h_vars = {h_raw, h_clean, TEAM_TRANSLATIONS.get(h_raw, h_raw), TEAM_TRANSLATIONS.get(h_clean, h_clean)}
-    a_vars = {a_raw, a_clean, TEAM_TRANSLATIONS.get(a_raw, a_raw), TEAM_TRANSLATIONS.get(a_clean, a_clean)}
+
+    h_vars = {x for x in (h_raw, h_clean, TEAM_TRANSLATIONS.get(h_raw, h_raw), TEAM_TRANSLATIONS.get(h_clean, h_clean)) if x}
+    a_vars = {x for x in (a_raw, a_clean, TEAM_TRANSLATIONS.get(a_raw, a_raw), TEAM_TRANSLATIONS.get(a_clean, a_clean)) if x}
 
     resolved_code = _resolve_league_code(home_team, away_team, league_code)
     allowed_pool = LEAGUE_REFEREE_POOLS.get(resolved_code, LEAGUE_REFEREE_POOLS["uefa.champions"])
     stad_info = get_stadium_for_match(home_team)
+    lg_label = _LEAGUE_LABELS.get(resolved_code, "Liga Oficial")
 
-    for (fh, fa), ref_name in FEATURED_MATCH_REFEREES.items():
-        fh_clean = fh.lower().strip().replace("1. ", "").replace("fc ", "").replace("sv ", "").replace("vfl ", "").replace("sc ", "")
-        fa_clean = fa.lower().strip().replace("1. ", "").replace("fc ", "").replace("sv ", "").replace("vfl ", "").replace("sc ", "")
-        matched_h = any(hv in fh_clean or fh_clean in hv for hv in h_vars)
-        matched_a = any(av in fa_clean or fa_clean in av for av in a_vars)
-        if matched_h and matched_a and ref_name in REFEREES_DB and ref_name in allowed_pool:
-            ref_info = dict(REFEREES_DB[ref_name])
-            ref_info["name"] = ref_name
-            ref_info["stadium"] = stad_info.get("stadium", f"Estadio Oficial de {home_team}")
-            ref_info["is_official"] = True
-            return ref_info
+    now = _time.time()
+    cache = _load_verified_refs_cache()
+    ev_id = str(event_id or "").strip()
+    m_date = str(match_date or "").strip()
+    if not ev_id.isdigit():
+        found_eid, found_code, found_ds = _find_event_id_from_calendars(h_vars, a_vars, resolved_code, m_date)
+        if found_eid:
+            ev_id = found_eid
+            resolved_code = found_code or resolved_code
+            m_date = m_date or found_ds
+            lg_label = _LEAGUE_LABELS.get(resolved_code, lg_label)
 
-    c_refs = _get_cartelera_official_refs()
-    for hv in h_vars:
-        for av in a_vars:
-            for pk in [f"{hv}_vs_{av}", f"{hv} vs {av}", f"{av}_vs_{hv}", f"{av} vs {hv}"]:
-                if pk in c_refs:
-                    ref_entry = dict(c_refs[pk])
-                    r_name = ref_entry.get("name", "")
-                    if r_name in allowed_pool or ref_entry.get("espn_verified"):
-                        if r_name in REFEREES_DB:
-                            for db_k, db_v in REFEREES_DB[r_name].items():
-                                if db_k not in ref_entry or not ref_entry[db_k]:
-                                    ref_entry[db_k] = db_v
-                        ref_entry["stadium"] = stad_info.get("stadium", f"Estadio Oficial de {home_team}")
-                        ref_entry["is_official"] = True
-                        return ref_entry
+    cache_keys = []
+    if ev_id.isdigit():
+        cache_keys.append(f"eid|{ev_id}")
+    if m_date:
+        cache_keys.append(f"{m_date}|{h_raw}|{a_raw}")
 
-    import hashlib
-    _h_idx = int(hashlib.md5(f"{h_raw}_vs_{a_raw}".encode("utf-8")).hexdigest()[:8], 16) % len(allowed_pool)
-    _r_name = allowed_pool[_h_idx]
-    _r_info = dict(REFEREES_DB.get(_r_name, REFEREES_DB["Szymon Marciniak"]))
-    _r_info["name"] = _r_name
-    _r_info["stadium"] = stad_info.get("stadium", f"Estadio Oficial de {home_team}")
-    _r_info["is_official"] = True
-    return _r_info
+    # Tier 1a: Verified referees cache (48h TTL for confirmed, 6h TTL for pending)
+    for ck in cache_keys:
+        ce = cache.get(ck)
+        if isinstance(ce, dict):
+            age = now - float(ce.get("fetched_at") or 0)
+            if ce.get("is_official") and _is_valid_ref_name(ce.get("name", "")) and age < 172800:
+                return _build_official_ref_dict(ce["name"], stad_info, home_team, resolved_code, ce.get("source", "Oficial"), ce)
+            if (not ce.get("is_official")) and age < 21600:
+                # Cached as recently pending — jump straight to honest league average
+                break
+    else:
+        # Tier 1b: Already-synced real boxscore referee (for today/past dates)
+        if m_date:
+            bs_path = os.path.join(os.path.dirname(__file__), "data", f"cartelera_boxscores_{m_date}.json")
+            if os.path.exists(bs_path):
+                try:
+                    with open(bs_path, "r", encoding="utf-8") as bf:
+                        bs_data = json.load(bf)
+                    for bk, bv in bs_data.items():
+                        b_low = str(bk).lower()
+                        if any(hv in b_low for hv in h_vars) and any(av in b_low for av in a_vars):
+                            rn = str(bv.get("referee", "")).strip()
+                            if _is_valid_ref_name(rn):
+                                save_verified_referee(home_team, away_team, rn, source="ESPN Oficial", match_date=m_date, event_id=ev_id)
+                                return _build_official_ref_dict(rn, stad_info, home_team, resolved_code, "ESPN Oficial")
+                except Exception:
+                    pass
+
+        # Tier 1c: Only entries in cartelera_official_referees.json explicitly marked espn_verified=True
+        c_refs = _get_cartelera_official_refs()
+        for hv in h_vars:
+            for av in a_vars:
+                for pk in [f"{hv}_vs_{av}", f"{hv} vs {av}", f"{av}_vs_{hv}", f"{av} vs {hv}"]:
+                    re_ent = c_refs.get(pk)
+                    if isinstance(re_ent, dict) and re_ent.get("espn_verified") and _is_valid_ref_name(re_ent.get("name", "")):
+                        return _build_official_ref_dict(re_ent["name"], stad_info, home_team, resolved_code, "ESPN Oficial", re_ent)
+
+        # Tier 2: Live ESPN /summary lookup when we have an event_id
+        if ev_id.isdigit():
+            rn_espn = _fetch_espn_event_referee(ev_id, resolved_code)
+            if rn_espn:
+                save_verified_referee(home_team, away_team, rn_espn, source="ESPN Oficial", match_date=m_date, event_id=ev_id)
+                return _build_official_ref_dict(rn_espn, stad_info, home_team, resolved_code, "ESPN Oficial")
+
+        # Tier 2b: Best-effort SofaScore lookup for match_date
+        if m_date:
+            ss_res = _fetch_sofascore_event_referee(h_vars, a_vars, m_date)
+            if ss_res:
+                rn_ss, extra_ss = ss_res
+                save_verified_referee(
+                    home_team, away_team, rn_ss, source="SofaScore Oficial",
+                    match_date=m_date, event_id=ev_id,
+                    cards_avg=extra_ss.get("cards_avg"), yellow_avg=extra_ss.get("yellow_avg"), red_avg=extra_ss.get("red_avg"),
+                )
+                return _build_official_ref_dict(rn_ss, stad_info, home_team, resolved_code, "SofaScore Oficial", extra_ss)
+
+        # Cache negative lookup for 6h so UI stays snappy
+        if cache_keys:
+            cache[cache_keys[0]] = {"name": "", "is_official": False, "fetched_at": now}
+            _save_verified_refs_cache()
+
+    # Tier 3: Honest League-Average Fallback (ZERO fake names!)
+    pool_stats = [REFEREES_DB[rn] for rn in allowed_pool if rn in REFEREES_DB]
+    if pool_stats:
+        avg_cards = round(sum(float(x.get("cards_avg", 4.1)) for x in pool_stats) / len(pool_stats), 2)
+        avg_fouls = round(sum(float(x.get("fouls_avg", 22.0)) for x in pool_stats) / len(pool_stats), 1)
+        avg_yellow = round(sum(float(x.get("yellow_avg", 3.9)) for x in pool_stats) / len(pool_stats), 2)
+        avg_red = round(sum(float(x.get("red_avg", 0.14)) for x in pool_stats) / len(pool_stats), 2)
+    else:
+        avg_cards, avg_fouls, avg_yellow, avg_red = 4.10, 22.0, 3.92, 0.14
+
+    return {
+        "name": "Pendiente de designación oficial",
+        "league": lg_label,
+        "country": "",
+        "cards_avg": avg_cards,
+        "fouls_avg": avg_fouls,
+        "yellow_avg": avg_yellow,
+        "red_avg": avg_red,
+        "rigor": "Promedio de Liga (Sin confirmar)",
+        "style": "ESPN / SofaScore aún no confirman el árbitro oficial para este encuentro. La proyección de tarjetas usa el promedio empírico de la liga y se actualizará automáticamente al publicarse.",
+        "stadium": stad_info.get("stadium", f"Estadio Oficial de {home_team}"),
+        "is_official": False,
+        "verified_source": None,
+    }
 
 def _poisson_over_cards(lam: float, k: int, disp: float = 1.327) -> float:
     import math
@@ -1359,6 +1651,7 @@ def compute_card_expectations(home_team: str, away_team: str, home_fouls_avg: fl
         "avar": ref_info.get("avar", ""),
         "stadium": ref_info.get("stadium", ""),
         "is_official": is_off,
+        "verified_source": ref_info.get("verified_source"),
         "referee_cards_avg": ref_cards,
         "referee_yellow_avg": ref_yellows,
         "referee_red_avg": ref_reds,

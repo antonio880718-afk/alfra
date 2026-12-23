@@ -708,8 +708,9 @@ with t_slots:
                 _st_tone = "hit" if "FINALIZADO" in _st_status else ("live" if "EN JUEGO" in _st_status else "pending")
 
                 _ref = _sgp.get("referee_data", {})
-                _ref_name = _ref.get("name") or "Colegiado Oficial Federativo"
-                _ref_cards = float(_ref.get("cards_per_game", 4.2) or 4.2)
+                _ref_off = bool(_ref.get("is_official", False))
+                _ref_cards = float(_ref.get("referee_cards_avg") or _ref.get("cards_per_game") or 4.1)
+                _ref_name = _ref.get("referee_name") or _ref.get("name") if _ref_off else f"Pendiente (prom. liga ~{_ref_cards:.1f} tarj/j)"
                 _stad = _sgp.get("stadium_data", {})
                 _stad_name = _stad.get("name") or m_obj.get("venue_name") or "Sede Oficial"
                 _stad_city = _stad.get("city") or "Sede Verificada"
@@ -728,7 +729,7 @@ with t_slots:
     </div>
     <div style="text-align:right; font-size:0.76rem; color:#94a3b8; line-height:1.45;">
         <div>{escape_txt(_stad_name)} ({escape_txt(_stad_city)})</div>
-        <div>Árbitro: <b style="color:#cbd5e1;">{escape_txt(_ref_name)}</b> · ~{_ref_cards:.1f} tarj/juego</div>
+        <div>Árbitro: <b style="color:#cbd5e1;">{escape_txt(_ref_name)}</b>{f" · ~{_ref_cards:.1f} tarj/juego" if _ref_off else ""}</div>
     </div>
 </div>
 """)
@@ -1081,13 +1082,13 @@ with t_slots:
                     render_html(f"""
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 14px; margin-bottom: 14px;">
                         <!-- TARJETA ÁRBITRO -->
-                        <div style="background: linear-gradient(135deg, #180d2b 0%, #0d111c 100%); border: 1px solid #7e22ce; border-radius: 10px; padding: 14px 18px;">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                                <span class="badge-source" style="background-color: #3b0764; color: #d8b4fe;">⚖️ ÁRBITRO DESIGNADO</span>
-                                <span style="color: #facc15; font-size: 0.85rem; font-weight: bold;">{ref_s.get('referee_rigor', 'Riguroso')}</span>
+                        <div class="aq-card aq-card--{'hit' if ref_s.get('is_official') else 'live'}" style="padding: 14px 18px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                <span class="aq-badge aq-badge--{'emerald' if ref_s.get('is_official') else 'amber'}">{'ÁRBITRO CONFIRMADO' if ref_s.get('is_official') else 'DESIGNACIÓN PENDIENTE'}</span>
+                                <span style="color: #cbd5e1; font-size: 0.78rem; font-weight: 600;">{escape_txt(ref_s.get('referee_rigor', 'Promedio de Liga'))}</span>
                             </div>
                             <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                                <b style="color: #ffffff; font-size: 1.15rem;">{ref_s.get('referee_name', 'Árbitro Oficial')}</b>
+                                <b style="color: #f8fafc; font-size: 1.08rem;">{escape_txt(ref_s.get('referee_name', 'Pendiente de confirmación oficial'))}</b>
                                 {f'<span style="background: #1e1b4b; color: #c084fc; font-size: 0.76rem; padding: 1px 6px; border-radius: 4px; font-weight: bold;">{ref_s["country"]}</span>' if ref_s.get("country") else ''}
                             </div>
                             <span style="color: #94a3b8; font-size: 0.82rem;">Historial: <b>{ref_s.get('referee_cards_avg', 4.0)}</b> tarjetas/partido ({ref_s.get('referee_yellow_avg', 4.0)} amarillas) • 1 tarjeta cada <b>{ref_s.get('foul_to_card_ratio', 5.0)}</b> faltas</span>
@@ -1325,7 +1326,8 @@ with t_sgp:
                 "away": m["away"],
                 "league": m["league"],
                 "code": m.get("code", "eng.1"),
-                "time": m.get("time_cdmx", "12:00")
+                "time": m.get("time_cdmx", "12:00"),
+                "id": str(m.get("id", "")),
             })
     
     # Prioridad: Utilizar directamente el calendario oficial de partidos de la jornada
@@ -1348,7 +1350,7 @@ with t_sgp:
 
     # Computar Ingeniería de Datos Completa
     with st.spinner(f"Auditando métricas oficiales de {h} y {a}..."):
-        de_data = compute_full_match_data_engineering(h, a, code_sel)
+        de_data = compute_full_match_data_engineering(h, a, code_sel, event_id=m_sel.get("id", ""), match_date=date_str)
 
     logo_h = de_data.get("home_logo") or get_team_logo(h)
     logo_a = de_data.get("away_logo") or get_team_logo(a)
@@ -1552,63 +1554,75 @@ with t_sgp:
     if ref.get("stadium"):
         crew_items.append(f'<span>🏟️ <b>Sede:</b> <b style="color: #facc15;">{ref["stadium"]}</b></span>')
     
+    _ref_is_off = bool(ref.get("is_official", False))
+    _ref_src = ref.get("verified_source") or "Oficial"
+    _ref_badge_cls = "aq-badge--emerald" if _ref_is_off else "aq-badge--amber"
+    _ref_card_cls = "aq-card--hit" if _ref_is_off else "aq-card--live"
+    _ref_badge_lbl = f"ÁRBITRO CONFIRMADO · {_ref_src}" if _ref_is_off else "DESIGNACIÓN PENDIENTE · PROMEDIO DE LIGA"
+    _ref_title_lbl = f"Colegiado Designado: {escape_txt(ref.get('referee_name', ''))}{ref_country_tag}" if _ref_is_off else "Árbitro pendiente de confirmación oficial"
+    _ref_accent = "#10b981" if _ref_is_off else "#f59e0b"
+
     crew_block_html = ""
-    if crew_items:
-        joined_crew = " • ".join(crew_items)
+    if _ref_is_off and crew_items:
+        joined_crew = " · ".join(crew_items)
         crew_block_html = f"""
-        <div style="background-color: #070b14; border: 1px solid #334155; border-radius: 8px; padding: 10px 14px; margin-top: 12px; font-size: 0.84rem; color: #94a3b8; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
-            <b style="color: #d8b4fe; text-transform: uppercase; font-size: 0.76rem; letter-spacing: 0.5px;">👥 CUERPO ARBITRAL OFICIAL (UEFA / FEDERACIÓN):</b>
+        <div style="background: var(--aq-surface-inset); border: 1px solid var(--aq-border); border-radius: 8px; padding: 9px 13px; margin-top: 8px; font-size: 0.8rem; color: #94a3b8; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+            <b style="color: #6ee7b7; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.04em;">Cuerpo Arbitral ({escape_txt(_ref_src)}):</b>
             {joined_crew}
+        </div>
+        """
+    elif ref.get("stadium"):
+        crew_block_html = f"""
+        <div style="background: var(--aq-surface-inset); border: 1px solid var(--aq-border); border-radius: 8px; padding: 8px 13px; margin-top: 8px; font-size: 0.78rem; color: #94a3b8;">
+            Sede: <b style="color: #f8fafc;">{escape_txt(ref.get("stadium", ""))}</b>
         </div>
         """
 
     render_html(f"""
-    <div style="background: linear-gradient(135deg, #090e1a 0%, #111827 50%, #1e1b4b 100%); border: 2px solid #a855f7; border-radius: 14px; padding: 18px 22px; margin-bottom: 18px; box-shadow: 0 8px 20px -4px rgba(0,0,0,0.5);">
+    <div class="aq-card {_ref_card_cls}" style="padding: 16px 20px; margin-bottom: 14px;">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
             <div>
-                <span class="badge-source" style="background-color: #3b0764; color: #d8b4fe; border-color: #7e22ce;">⚖️ AUDITORÍA ARBITRAL OFICIAL</span>
-                <h3 style="margin: 4px 0 2px 0; color: #ffffff; font-size: 1.4rem;">Colegiado Designado: {ref.get('referee_name', 'Árbitro Designado')}{ref_country_tag}</h3>
-                <div style="margin-top: 4px;">
-                    <span style="background-color: {rigor_bg}; color: {rigor_color}; font-size: 0.8rem; padding: 3px 8px; border-radius: 4px; font-weight: bold;">
-                        {ref.get('referee_rigor', 'Riguroso')}
-                    </span>
-                    {f'<span style="color: #94a3b8; font-size: 0.78rem; margin-left: 8px;">Designación: <b>{ref.get("referee_league", "Oficial")}</b></span>' if ref.get("referee_league") else ''}
+                <span class="aq-badge {_ref_badge_cls}">{escape_txt(_ref_badge_lbl)}</span>
+                <div style="margin: 6px 0 4px 0; color: #f8fafc; font-size: 1.2rem; font-weight: 700;">{_ref_title_lbl}</div>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <span class="aq-badge aq-badge--default">{escape_txt(ref.get('referee_rigor', 'Promedio de Liga'))}</span>
+                    {f'<span style="color: #94a3b8; font-size: 0.76rem;">Liga: <b style="color:#cbd5e1;">{escape_txt(ref.get("referee_league", ""))}</b></span>' if ref.get("referee_league") else ''}
                 </div>
             </div>
-            <div style="text-align: right; background-color: #0b0f19; padding: 12px 18px; border-radius: 8px; border: 1px solid #7e22ce;">
-                <span style="color: #94a3b8; font-size: 0.78rem; text-transform: uppercase;">Pronóstico Cuantitativo</span><br>
-                <b style="color: #facc15; font-size: 1.7rem;">{ref.get('expected_cards', 4.0)} Tarjetas</b><br>
-                <span style="color: #cbd5e1; font-size: 0.82rem;">~{ref.get('expected_fouls', 22.0)} Faltas Proyectadas</span>
+            <div style="text-align: right; background: var(--aq-surface-inset); padding: 10px 16px; border-radius: 8px; border: 1px solid var(--aq-border);">
+                <div style="color: #64748b; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">Pronóstico Tarjetas</div>
+                <div style="color: #fcd34d; font-family: 'JetBrains Mono', monospace; font-size: 1.45rem; font-weight: 700;">{ref.get('expected_cards', 4.0)} Tarj.</div>
+                <div style="color: #94a3b8; font-size: 0.74rem;">~{ref.get('expected_fouls', 22.0)} faltas proyectadas</div>
             </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 14px;">
-            <div style="background-color: #0b132b; padding: 10px 14px; border-radius: 8px; border: 1px solid #1e293b;">
-                <span style="color: #94a3b8; font-size: 0.78rem;">Historial Arbitral:</span><br>
-                <b style="color: #38bdf8; font-size: 1.15rem;">{ref.get('referee_cards_avg', 4.0)} Tarjetas</b><br>
-                <span style="color: #94a3b8; font-size: 0.8rem;">1 tarjeta cada <b>{ref.get('foul_to_card_ratio', 5.0)}</b> faltas</span>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px;">
+            <div style="background: var(--aq-surface-inset); padding: 10px 12px; border-radius: 8px; border: 1px solid var(--aq-border);">
+                <div style="color: #64748b; font-size: 0.7rem; font-weight: 600;">{'Historial Arbitral' if _ref_is_off else 'Promedio de Liga'}</div>
+                <div style="color: #7dd3fc; font-family: 'JetBrains Mono', monospace; font-size: 1.05rem; font-weight: 700;">{ref.get('referee_cards_avg', 4.0)} tarj.</div>
+                <div style="color: #94a3b8; font-size: 0.72rem;">1 cada {ref.get('foul_to_card_ratio', 5.0)} faltas</div>
             </div>
-            <div style="background-color: #0b132b; padding: 10px 14px; border-radius: 8px; border: 1px solid #1e293b;">
-                <span style="color: #94a3b8; font-size: 0.78rem;">Over 2.5 Tarjetas:</span><br>
-                <b style="color: #10b981; font-size: 1.15rem;">Prob: {ref.get('over25_prob', 88.0)}%</b><br>
-                <span style="color: #facc15; font-size: 0.8rem;">Cuota: ~{ref.get('over25_odds', 1.20)} {'🔥 APTO' if ref.get('over25_prob', 0) >= 83 else ''}</span>
+            <div style="background: var(--aq-surface-inset); padding: 10px 12px; border-radius: 8px; border: 1px solid var(--aq-border);">
+                <div style="color: #64748b; font-size: 0.7rem; font-weight: 600;">Over 2.5 Tarjetas</div>
+                <div style="color: #6ee7b7; font-family: 'JetBrains Mono', monospace; font-size: 1.05rem; font-weight: 700;">{ref.get('over25_prob', 75.0)}%</div>
+                <div style="color: #fcd34d; font-size: 0.72rem;">Ref. ~{ref.get('over25_odds', 1.35)}</div>
             </div>
-            <div style="background-color: #0b132b; padding: 10px 14px; border-radius: 8px; border: 1px solid #1e293b;">
-                <span style="color: #94a3b8; font-size: 0.78rem;">Over 3.5 Tarjetas:</span><br>
-                <b style="color: #38bdf8; font-size: 1.15rem;">Prob: {ref.get('over35_prob', 75.0)}%</b><br>
-                <span style="color: #facc15; font-size: 0.8rem;">Cuota: ~{ref.get('over35_odds', 1.35)} {'🔥 APTO' if ref.get('over35_prob', 0) >= 83 else ''}</span>
+            <div style="background: var(--aq-surface-inset); padding: 10px 12px; border-radius: 8px; border: 1px solid var(--aq-border);">
+                <div style="color: #64748b; font-size: 0.7rem; font-weight: 600;">Over 3.5 Tarjetas</div>
+                <div style="color: #7dd3fc; font-family: 'JetBrains Mono', monospace; font-size: 1.05rem; font-weight: 700;">{ref.get('over35_prob', 58.0)}%</div>
+                <div style="color: #fcd34d; font-size: 0.72rem;">Ref. ~{ref.get('over35_odds', 1.75)}</div>
             </div>
-            <div style="background-color: #0b132b; padding: 10px 14px; border-radius: 8px; border: 1px solid #1e293b;">
-                <span style="color: #94a3b8; font-size: 0.78rem;">Over 4.5 Tarjetas:</span><br>
-                <b style="color: #c084fc; font-size: 1.15rem;">Prob: {ref.get('over45_prob', 52.0)}%</b><br>
-                <span style="color: #facc15; font-size: 0.8rem;">Cuota: ~{ref.get('over45_odds', 1.85)}</span>
+            <div style="background: var(--aq-surface-inset); padding: 10px 12px; border-radius: 8px; border: 1px solid var(--aq-border);">
+                <div style="color: #64748b; font-size: 0.7rem; font-weight: 600;">Over 4.5 Tarjetas</div>
+                <div style="color: #cbd5e1; font-family: 'JetBrains Mono', monospace; font-size: 1.05rem; font-weight: 700;">{ref.get('over45_prob', 40.0)}%</div>
+                <div style="color: #fcd34d; font-size: 0.72rem;">Ref. ~{ref.get('over45_odds', 2.40)}</div>
             </div>
         </div>
 
         {crew_block_html}
 
-        <div style="color: #cbd5e1; font-size: 0.85rem; margin-top: 12px; background-color: #070b14; padding: 8px 12px; border-radius: 6px; border-left: 3px solid #a855f7;">
-            📌 <b>Criterio y Tendencia Arbitral:</b> {ref.get('referee_style', 'Controla faltas reiteradas y castiga protestas.')}
+        <div style="color: #cbd5e1; font-size: 0.78rem; margin-top: 8px; background: var(--aq-surface-inset); padding: 8px 12px; border-radius: 6px; border-left: 3px solid {_ref_accent};">
+            <b>{'Criterio Arbitral:' if _ref_is_off else 'Nota de Transparencia:'}</b> {escape_txt(ref.get('referee_style', 'Proyección basada en datos empíricos de liga.'))}
         </div>
     </div>
     """)

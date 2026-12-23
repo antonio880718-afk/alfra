@@ -134,18 +134,13 @@ def _parse_espn_soccer_summary(m: Dict[str, Any], summary_data: Dict[str, Any], 
     h_cards = h_yellow + h_red
     a_cards = a_yellow + a_red
 
-    # Árbitro oficial
+    # Árbitro oficial (solo si ESPN realmente lo reporta — nunca usar mapa estático sin verificar)
     ref_name = ""
     officials = summary_data.get("gameInfo", {}).get("officials", [])
+    if not officials:
+        officials = comp.get("officials", [])
     if officials:
-        ref_name = officials[0].get("displayName", "")
-    if not ref_name:
-        m_key = f"{h_name} vs {a_name}".lower().strip()
-        ref_entry = refs_db.get(m_key, {})
-        if isinstance(ref_entry, dict):
-            ref_name = ref_entry.get("name", "")
-        elif isinstance(ref_entry, str):
-            ref_name = ref_entry
+        ref_name = str(officials[0].get("displayName", "")).strip()
 
     # Estadísticas individuales de jugadores (Alineación Titular XI + Tiros a Puerta + Goles + Asistencias)
     player_stats: Dict[str, Any] = {}
@@ -312,6 +307,13 @@ def sync_soccer_date_from_espn(date_str: str, force: bool = False) -> Dict[str, 
                     espn_state = parsed.pop("_espn_state", "pre")
                     existing_bs[m_key] = parsed
                     updated_count += 1
+                    _rn_ver = str(parsed.get("referee", "")).strip()
+                    if _rn_ver and "designado" not in _rn_ver.lower() and "pendiente" not in _rn_ver.lower():
+                        try:
+                            from referee_and_injuries_engine import save_verified_referee
+                            save_verified_referee(m_item.get("home", ""), m_item.get("away", ""), _rn_ver, source="ESPN Oficial", match_date=date_str, event_id=str(m_item.get("id", "")))
+                        except Exception:
+                            pass
 
                     # Sincronizar también campos del calendario en vivo
                     m_item["status_text"] = parsed["status"]
