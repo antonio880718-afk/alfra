@@ -82,8 +82,8 @@ from ui_theme import (
 
 _THEME_ACCENTS = {
     "futbol": ("#10b981", "16, 185, 129", "#03150e", "Fútbol · 26 Ligas"),
-    "nba": ("#f97316", "249, 115, 22", "#ffffff", "NBA & NCAAB"),
-    "nfl": ("#0ea5e9", "14, 165, 233", "#ffffff", "NFL & NCAAF"),
+    "nba": ("#ea580c", "234, 88, 12", "#ffffff", "NBA & NCAAB"),
+    "nfl": ("#0284c7", "2, 132, 199", "#ffffff", "NFL & NCAAF"),
 }
 _acc_hex, _acc_rgb, _acc_fg, _acc_sub = _THEME_ACCENTS[_active_sport]
 inject_alfra_theme(accent_hex=_acc_hex, accent_rgb=_acc_rgb, primary_text_hex=_acc_fg)
@@ -738,7 +738,7 @@ with t_slots:
                         stat_line=_aud.get("stat_actual", ""),
                         league_class="aq-lg-soccer",
                     ))
-                render_cards_grid(_top4_html)
+                render_cards_grid(_top4_html, columns=4)
 
                 _p_rows = []
                 for _idx_v, _v in enumerate(_raw_vars, 1):

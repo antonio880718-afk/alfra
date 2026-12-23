@@ -66,7 +66,7 @@ from ui_theme import (
 
 if not globals().get("_ALFRA_EMBEDDED_WEBAPP"):
     inject_alfra_theme(
-        accent_hex="#f97316",
+        accent_hex="#ea580c",
         accent_rgb="249, 115, 22",
         primary_text_hex="#ffffff",
     )
@@ -498,24 +498,31 @@ with t1:
                     continue
 
                 _top4 = _shown[:4]
-                _t4_cols = st.columns(len(_top4))
+                _top4_html = []
                 for _k, (_opt, _cname, _aud_p) in enumerate(_top4, 1):
                     _pnum = float(_opt.get("prob_num", 0.0))
-                    _pbg, _pcol, _pbdr = _prob_style(_pnum)
-                    _out_badge = _fmt_outcome(_aud_p.get("outcome", "PENDING"))
-                    with _t4_cols[_k - 1]:
-                        st.markdown(f"""
-                        <div style="background: #0c1527; border: 1px solid {_pbdr}; border-left: 4px solid {_pbdr}; border-radius: 8px; padding: 10px 12px; height: 100%;">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                                <span style="background: {_pbg}; color: {_pcol}; padding: 2px 7px; border-radius: 5px; font-weight: 800; font-size: 0.78rem;">#{_k} • {_pnum:.1f}%</span>
-                                <span style="color: #facc15; font-weight: bold; font-size: 0.82rem;">{_opt.get('odds', '')}</span>
-                            </div>
-                            <div style="color: #ffffff; font-weight: 700; font-size: 0.86rem; margin-bottom: 4px;">{_opt.get('pick', '')}</div>
-                            <div style="color: #94a3b8; font-size: 0.72rem; margin-bottom: 4px;">{_cname} | EV: <b style="color:#c084fc;">{_opt.get('ev', '')}</b> | Justa: {_opt.get('fair_odds', '')}</div>
-                            <div style="color: #cbd5e1; font-size: 0.72rem; margin-bottom: 4px;">{_opt.get('season_avg', '')} | {_opt.get('buffer_pct', '')}</div>
-                            <div style="color: {_pcol}; font-size: 0.74rem; font-weight: 700;">{_out_badge} — <span style="color:#cbd5e1; font-weight:400;">{_aud_p.get('stat_actual', '')}</span></div>
-                        </div>
-                        """, unsafe_allow_html=True)
+                    _out_k = _aud_p.get("outcome", "PENDING")
+                    _out_tone = {"HIT": "hit", "MISS": "miss", "VOID": "void", "IN_PROGRESS": "live"}.get(_out_k, "pending")
+                    _out_lbl = {"HIT": "ACIERTO", "MISS": "FALLO", "VOID": "VOID 1.00", "IN_PROGRESS": "EN VIVO"}.get(_out_k, "POR JUGAR")
+                    _meta_parts = [_cname]
+                    if _opt.get("ev"):
+                        _meta_parts.append(f"EV: {_opt.get('ev')}")
+                    if _opt.get("season_avg"):
+                        _meta_parts.append(str(_opt.get("season_avg")))
+                    _top4_html.append(render_match_card(
+                        league=f"PICK #{_k}",
+                        time_cdmx=f"Justa {_opt.get('fair_odds', '')}",
+                        match_title=_opt.get("pick", ""),
+                        status_label=_out_lbl,
+                        status_tone=_out_tone,
+                        pick_text=" · ".join(_meta_parts[:2]),
+                        prob_pct=_pnum,
+                        odds_text=str(_opt.get("odds", "")),
+                        meta_line=str(_opt.get("buffer_pct") or _opt.get("season_avg") or ""),
+                        stat_line=str(_aud_p.get("stat_actual", "")),
+                        league_class="aq-lg-nba",
+                    ))
+                render_cards_grid(_top4_html, columns=4)
 
                 _match_rows = []
                 for _rk, (_opt, _cname, _aud_p) in enumerate(_shown, 1):

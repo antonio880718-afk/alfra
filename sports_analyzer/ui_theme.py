@@ -211,6 +211,11 @@ div[data-testid="stButton"] > button[data-testid="baseButton-primary"] {{
     color: var(--aq-primary-fg) !important;
     font-weight: 700 !important;
 }}
+div[data-testid="stButton"] > button[kind="primary"] p,
+div[data-testid="stButton"] > button[data-testid="baseButton-primary"] p {{
+    color: var(--aq-primary-fg) !important;
+    font-weight: 700 !important;
+}}
 div[data-testid="stButton"] > button[kind="primary"]:hover,
 div[data-testid="stButton"] > button[data-testid="baseButton-primary"]:hover {{
     filter: brightness(1.08);
@@ -444,6 +449,15 @@ div[data-testid="stTabs"] [data-baseweb="tab-border"] {{
     grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
     gap: 10px;
     margin: 6px 0 14px 0;
+    align-items: stretch;
+}}
+.aq-cards-grid--4 {{
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}}
+@media (max-width: 1100px) {{
+    .aq-cards-grid--4 {{
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }}
 }}
 .aq-card {{
     background: var(--aq-surface);
@@ -454,6 +468,7 @@ div[data-testid="stTabs"] [data-baseweb="tab-border"] {{
     display: flex;
     flex-direction: column;
     gap: 8px;
+    height: 100%;
     transition: border-color 0.14s ease, transform 0.14s ease;
 }}
 .aq-card:hover {{
@@ -672,7 +687,7 @@ div[data-testid="stDataFrame"] {{
     .aq-kpi-value {{
         font-size: 1.08rem;
     }}
-    .aq-cards-grid {{
+    .aq-cards-grid, .aq-cards-grid--4 {{
         grid-template-columns: 1fr;
     }}
 }}
@@ -801,11 +816,12 @@ def render_match_card(
     return " ".join(line.strip() for line in html_block.strip().splitlines() if line.strip())
 
 
-def render_cards_grid(cards_html: list) -> None:
+def render_cards_grid(cards_html: list, columns: int = 0) -> None:
     if not cards_html:
         return
     joined = "".join(c.strip() for c in cards_html if c)
-    render_html(f'<div class="aq-cards-grid">{joined}</div>')
+    cls = "aq-cards-grid aq-cards-grid--4" if columns == 4 else "aq-cards-grid"
+    render_html(f'<div class="{cls}">{joined}</div>')
 
 
 def strip_html_tags(text: str) -> str:
