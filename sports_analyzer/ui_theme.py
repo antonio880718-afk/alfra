@@ -409,6 +409,7 @@ div[data-testid="stTabs"] [data-baseweb="tab-border"] {{
     text-transform: uppercase;
     white-space: nowrap;
     border: 1px solid transparent;
+    flex-shrink: 0;
 }}
 .aq-badge--emerald, .aq-badge--hit {{
     background: rgba(16, 185, 129, 0.13);
@@ -490,13 +491,24 @@ div[data-testid="stTabs"] [data-baseweb="tab-border"] {{
     display: flex;
     align-items: center;
     gap: 6px;
+    flex: 1;
     min-width: 0;
+    overflow: hidden;
+}}
+.aq-card-left-meta .aq-badge {{
+    max-width: 145px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 1;
 }}
 .aq-time {{
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.7rem;
     color: var(--aq-muted);
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
 }}
 .aq-card-title {{
     font-size: 0.92rem;

@@ -251,7 +251,7 @@ import pandas as pd
 
 # Sincronización automática ESPN en vivo si hay partidos de hoy/ayer pendientes o sin acta (TTL 120s)
 from live_espn_audit_sync import sync_recent_dates_if_stale, sync_soccer_date_from_espn
-_sync_info = sync_recent_dates_if_stale(date_str, max_age_sec=600)
+_sync_info = sync_recent_dates_if_stale(date_str, max_age_sec=180)
 
 # Cargar franjas horarias y auditoría de la fecha seleccionada (Instantáneo <0.005s)
 slots_data = get_chronological_slots(date_str)
@@ -545,11 +545,17 @@ _kpi_aud_val = f"{audit_top['hits_count']}/{_eval_dia}" if _eval_dia > 0 else f"
 _kpi_aud_sub = f"{audit_top['hit_rate_pct']}% efectividad · {audit_top['pending_count']} pend. · VOID activo" if _eval_dia > 0 else f"{audit_top['void_count']} VOID · Regla titular activa"
 _kpi_aud_tone = "emerald" if (_eval_dia > 0 and audit_top['hit_rate_pct'] >= 70) else ("amber" if _eval_dia > 0 else "sky")
 
+_n_matches = slots_data['total_matches']
+_partidos_short = "1 partido" if _n_matches == 1 else f"{_n_matches} partidos"
+_partidos_oficial = "1 partido oficial" if _n_matches == 1 else f"{_n_matches} partidos oficiales"
+_parlay_sel_lbl = "1 selección en parlay" if len(TICKET_100X) == 1 else f"{len(TICKET_100X)} selecciones en parlay"
+_esc_kpi_sub = esc_status_str if esc_status_str else "Requiere más partidos en cartelera"
+
 render_kpi_strip([
     {
         "label": f"Cartelera {selected_date.strftime('%d/%m/%Y')}",
-        "value": f"{slots_data['total_matches']} partidos",
-        "sub": f"{len(TICKET_100X)} selecciones en parlay · 26 ligas",
+        "value": _partidos_short,
+        "sub": f"{_parlay_sel_lbl} · 26 ligas",
         "tone": "sky",
     },
     {
@@ -561,7 +567,7 @@ render_kpi_strip([
     {
         "label": "Reto Escalera",
         "value": _esc_kpi_val,
-        "sub": esc_status_str,
+        "sub": _esc_kpi_sub,
         "tone": _esc_kpi_tone,
     },
     {
@@ -598,16 +604,25 @@ with t_slots:
     )
 
     if _cart_view == "Monitor & Picks por Partido":
+        _mon_sub = _partidos_oficial + (f" · Escalera: {esc_status_str}" if esc_status_str else "")
         render_section_header(
             f"Monitor en Vivo · {selected_date.strftime('%d/%m/%Y')}",
-            f"{slots_data['total_matches']} partidos oficiales · Escalera: {esc_status_str}",
+            _mon_sub,
             right_badge=verdict_global_badge,
             right_tone=verdict_global_tone,
         )
 
-        # Redesigned clean dark match cards (replacing loud solid red/green wall)
+        # Build fast lookup of real league/kickoff from calendar + ticket prob
+        _cal_meta = {}
+        for _sl_c in slots_data.get("slots", []):
+            for _mc in _sl_c.get("matches", []):
+                _mk = f"{_mc.get('home', '').strip()} vs {_mc.get('away', '').strip()}".lower()
+                _cal_meta[_mk] = _mc
+        _tkt_by_match = {str(t.get("match", "")).strip().lower(): t for t in TICKET_100X}
+
+        # Redesigned clean dark match cards (real league, short kickoff, real score, prob bar)
         cards_grid_html = []
-        for _item in p100_auds:
+        for _idx_c, _item in enumerate(p100_auds):
             _out = _item["outcome"]
             if _out == "HIT":
                 _tone, _b_txt = "hit", "ACIERTO"
@@ -620,13 +635,28 @@ with t_slots:
             else:
                 _tone, _b_txt = "pending", "PROGRAMADO"
 
-            _odds_f = float(_item.get("odds", 0) or 0)
+            _m_name = str(_item.get("match", ""))
+            _m_key = _m_name.strip().lower()
+            _mc = _cal_meta.get(_m_key, {})
+            _tkt = _tkt_by_match.get(_m_key) or (TICKET_100X[_idx_c] if _idx_c < len(TICKET_100X) else {})
+            _lg_raw = str(_item.get("league") or _tkt.get("league") or _mc.get("league") or "FÚTBOL")
+            _lg_short = _lg_raw.split("(")[0].strip() or "FÚTBOL"
+            _t_raw = str(_mc.get("time_cdmx") or _tkt.get("time") or "").strip()
+            if _t_raw:
+                _time_clean = _t_raw if "hs" in _t_raw.lower() else f"{_t_raw} hs"
+            else:
+                _ms = str(_item.get("match_status", ""))
+                _time_clean = _ms.replace("PROGRAMADO (", "").replace(" hs CDMX)", " hs").replace("FINALIZADO (FT)", "FT").strip()
+            _bs_c = get_match_boxscore(_m_name, match_date=date_str, match_time_hint=_mc.get("time_cdmx"))
+            _sc_clean = _bs_c.get("score", "") if ("FINALIZADO" in str(_bs_c.get("status", "")) or "EN JUEGO" in str(_bs_c.get("status", ""))) else ""
+            _odds_f = float(_item.get("odds", 0) or _tkt.get("odds", 0) or 0)
             _odds_lbl = f"@{_odds_f:.2f}" if _odds_f > 1.0 else "N/D"
-            _prob_f = float(_item.get("prob", 0) or 0)
+            _prob_raw = _item.get("prob") if _item.get("prob") is not None else _tkt.get("prob")
+            _prob_f = float(str(_prob_raw).replace("%", "").strip() or 0) if _prob_raw is not None else 0.0
             cards_grid_html.append(render_match_card(
-                league=_item.get("league") or "FÚTBOL",
-                time_cdmx=_item.get("match_status", "PROGRAMADO"),
-                match_title=_item.get("match", ""),
+                league=_lg_short,
+                time_cdmx=_time_clean,
+                match_title=_m_name,
                 status_label=_b_txt,
                 status_tone=_tone,
                 pick_text=_item.get("pick", ""),
@@ -634,7 +664,7 @@ with t_slots:
                 odds_text=_odds_lbl,
                 meta_line="",
                 stat_line=_item.get("stat_actual", ""),
-                score_text="",
+                score_text=_sc_clean,
                 league_class="aq-lg-soccer",
             ))
 

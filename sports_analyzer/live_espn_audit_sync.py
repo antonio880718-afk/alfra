@@ -14,6 +14,7 @@ from typing import Dict, Any, List, Optional
 
 CDMX_TZ = timezone(timedelta(hours=-6))
 DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+_LAST_SYNC_TS: Dict[str, float] = {}
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36"
 }
@@ -345,6 +346,8 @@ def sync_soccer_date_from_espn(date_str: str, force: bool = False) -> Dict[str, 
         except Exception:
             pass
 
+    _LAST_SYNC_TS[date_str] = datetime.now().timestamp()
+
     fin_cnt = sum(1 for v in existing_bs.values() if "FINALIZADO" in str(v.get("status", "")))
     live_cnt = sum(1 for v in existing_bs.values() if "EN JUEGO" in str(v.get("status", "")))
     sched_cnt = sum(1 for v in existing_bs.values() if "PROGRAMADO" in str(v.get("status", "")))
@@ -380,7 +383,9 @@ def sync_recent_dates_if_stale(date_str: str, max_age_sec: int = 120) -> Dict[st
     if not os.path.exists(bs_path):
         needs_sync = True
     else:
-        age = datetime.now().timestamp() - os.path.getmtime(bs_path)
+        # Do NOT trust bs_path mtime alone — git checkout on deploy resets mtime to 'now'.
+        _last_ts = _LAST_SYNC_TS.get(date_str, 0.0)
+        age = datetime.now().timestamp() - _last_ts
         if age >= max_age_sec:
             try:
                 with open(cal_path, "r", encoding="utf-8") as cf:
