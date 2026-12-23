@@ -47,221 +47,33 @@ if not globals().get("_ALFRA_EMBEDDED_WEBAPP"):
     )
 
 
-# ALFRA Pro Dark UI
-st.markdown("""
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
+# Shared ALFRA QUANT Design System
+_repo_root_ui = os.path.dirname(_app_dir)
+_sports_ui_dir = os.path.join(_repo_root_ui, "sports_analyzer")
+if _sports_ui_dir not in sys.path:
+    sys.path.insert(0, _sports_ui_dir)
+from ui_theme import (
+    inject_alfra_theme,
+    render_masthead,
+    render_kpi_strip,
+    render_section_header,
+    render_match_card,
+    render_cards_grid,
+    render_html as _ui_render_html,
+    popover_or_expander,
+    escape_txt,
+)
 
-:root {
-    --alfra-bg: #060912;
-    --alfra-surface: rgba(15, 23, 42, 0.84);
-    --alfra-surface-solid: #0f172a;
-    --alfra-border: rgba(148, 163, 184, 0.16);
-    --alfra-text: #f1f5f9;
-    --alfra-muted: #94a3b8;
-    --alfra-accent: #f97316;
-    --alfra-accent2: #facc15;
-}
-
-html, body, .stApp, .main {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
-    background: radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.08), transparent 36%),
-                radial-gradient(circle at 88% 4%, rgba(16, 185, 129, 0.07), transparent 32%),
-                var(--alfra-bg) !important;
-    color: var(--alfra-text) !important;
-}
-.block-container {
-    padding: 3.2rem 1.4rem 2.5rem 1.4rem !important;
-    max-width: 1440px !important;
-}
-@media (max-width: 768px) {
-    .block-container { padding: 0.7rem 0.6rem 2rem 0.6rem !important; }
-    h1, h2 { font-size: 1.2rem !important; }
-}
-
-/* Sidebar */
-section[data-testid="stSidebar"] {
-    background: #080d18 !important;
-    border-right: 1px solid var(--alfra-border) !important;
-}
-
-/* Modern Pill Tabs */
-div[data-testid="stTabs"] [role="tablist"] {
-    gap: 6px !important;
-    background: rgba(15, 23, 42, 0.72) !important;
-    padding: 6px !important;
-    border-radius: 12px !important;
-    border: 1px solid var(--alfra-border) !important;
-    overflow-x: auto !important;
-    scrollbar-width: thin !important;
-    flex-wrap: nowrap !important;
-}
-div[data-testid="stTabs"] button[role="tab"] {
-    border-radius: 8px !important;
-    padding: 8px 14px !important;
-    font-size: 0.84rem !important;
-    font-weight: 600 !important;
-    color: var(--alfra-muted) !important;
-    background: transparent !important;
-    border: 1px solid transparent !important;
-    white-space: nowrap !important;
-    transition: all 0.16s ease !important;
-}
-div[data-testid="stTabs"] button[role="tab"]:hover {
-    color: #ffffff !important;
-    background: rgba(255, 255, 255, 0.05) !important;
-}
-div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
-    color: #ffffff !important;
-    background: linear-gradient(135deg, #f973162e, #facc1524) !important;
-    border: 1px solid #f9731688 !important;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25) !important;
-}
-div[data-testid="stTabs"] [data-baseweb="tab-highlight"] { display: none !important; }
-
-/* KPI Metrics */
-div[data-testid="stMetric"] {
-    background: var(--alfra-surface) !important;
-    border: 1px solid var(--alfra-border) !important;
-    border-radius: 12px !important;
-    padding: 12px 14px !important;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22) !important;
-}
-div[data-testid="stMetric"] label {
-    color: var(--alfra-muted) !important;
-    font-size: 0.72rem !important;
-    font-weight: 600 !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.04em !important;
-}
-div[data-testid="stMetricValue"] {
-    font-family: 'JetBrains Mono', monospace !important;
-    font-variant-numeric: tabular-nums !important;
-    font-size: 1.4rem !important;
-    font-weight: 700 !important;
-    color: #f8fafc !important;
-}
-
-/* Buttons */
-div.stButton > button, div.stDownloadButton > button {
-    border-radius: 10px !important;
-    font-weight: 600 !important;
-    font-size: 0.84rem !important;
-    padding: 0.5rem 0.85rem !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    border: 1px solid rgba(148, 163, 184, 0.22) !important;
-    background: rgba(15, 23, 42, 0.9) !important;
-    color: #e2e8f0 !important;
-    transition: all 0.16s ease !important;
-}
-div.stButton > button:hover, div.stDownloadButton > button:hover {
-    border-color: #f97316 !important;
-    color: #ffffff !important;
-    transform: translateY(-1px);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3) !important;
-}
-div.stButton > button[kind="primary"] {
-    background: linear-gradient(135deg, #f97316 0%, #facc15 100%) !important;
-    color: #041016 !important;
-    border: none !important;
-    font-weight: 700 !important;
-}
-
-/* Expanders & Tables */
-div[data-testid="stExpander"] {
-    background: var(--alfra-surface) !important;
-    border: 1px solid var(--alfra-border) !important;
-    border-radius: 12px !important;
-    overflow: hidden !important;
-}
-div[data-testid="stDataFrame"] {
-    border: 1px solid var(--alfra-border) !important;
-    border-radius: 12px !important;
-    overflow: hidden !important;
-}
-
-/* Shared Cards */
-.alfra-topbar {
-    background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(10, 18, 36, 0.92));
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    border-radius: 14px;
-    padding: 12px 18px;
-    margin-bottom: 12px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-.alfra-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    white-space: nowrap;
-    background: rgba(16, 185, 129, 0.14);
-    border: 1px solid rgba(16, 185, 129, 0.45);
-    color: #6ee7b7;
-    padding: 5px 12px;
-    border-radius: 999px;
-    font-size: 0.76rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-}
-.hero-banner {
-    background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(17, 24, 62, 0.92) 55%, rgba(6, 78, 59, 0.65) 100%);
-    border: 1px solid rgba(56, 189, 248, 0.32);
-    border-radius: 16px;
-    padding: 18px 24px;
-    margin-bottom: 16px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-}
-.metric-card {
-    background: linear-gradient(145deg, rgba(15, 23, 42, 0.94), rgba(17, 30, 58, 0.88));
-    border: 1px solid var(--alfra-border);
-    border-radius: 14px;
-    padding: 14px 18px;
-    margin-bottom: 12px;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
-    transition: border-color 0.16s ease, transform 0.16s ease;
-}
-.metric-card:hover {
-    border-color: #f9731688;
-    transform: translateY(-2px);
-}
-.pick-intel-card {
-    background: rgba(15, 23, 42, 0.88);
-    border: 1px solid var(--alfra-border);
-    border-radius: 12px;
-    padding: 12px 16px;
-    margin-bottom: 10px;
-    transition: border-color 0.16s ease, transform 0.16s ease;
-}
-.pick-intel-card:hover {
-    border-color: #f97316;
-    transform: translateY(-1px);
-}
-.prob-val, .odds-val {
-    font-family: 'JetBrains Mono', monospace !important;
-    font-variant-numeric: tabular-nums !important;
-}
-.prob-val { color: #34d399; font-weight: 700; }
-.odds-val { color: #facc15; font-weight: 700; }
-.badge-nba { background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 0.7rem; }
-.badge-ncaab { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 0.7rem; }
-.badge-nfl { background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #fff; padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 0.7rem; }
-.badge-ncaaf { background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: #fff; padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 0.7rem; }
-</style>
-""", unsafe_allow_html=True)
-
-
-# Barra de Navegación Rápida Multi-Deporte
 if not globals().get("_ALFRA_EMBEDDED_WEBAPP"):
+    inject_alfra_theme(
+        accent_hex="#f97316",
+        accent_rgb="249, 115, 22",
+        primary_text_hex="#ffffff",
+    )
+    render_masthead(subtitle="NBA & NCAAB · Modelos de Ritmo, Totales, Spreads y Props", status_pill="EN LÍNEA · CDMX")
     _nav_c1, _nav_c2, _nav_c3 = st.columns(3)
     with _nav_c1:
-        if st.button("⚽ Fútbol (26 Ligas)", key="nba_top_nav_futbol", use_container_width=True):
+        if st.button("⚽ Fútbol · 26 Ligas", key="nba_top_nav_futbol", type="secondary", use_container_width=True):
             st.session_state["alfra_active_sport"] = "futbol"
             try:
                 st.query_params["sport"] = "futbol"
@@ -269,9 +81,15 @@ if not globals().get("_ALFRA_EMBEDDED_WEBAPP"):
                 pass
             st.rerun()
     with _nav_c2:
-        st.button("🏀 NBA & NCAAB", key="nba_top_nav_nba", type="primary", use_container_width=True, disabled=True)
+        if st.button("🏀 NBA & NCAAB", key="nba_top_nav_nba", type="primary" if "nba" == "nba" else "secondary", use_container_width=True, disabled=("nba" == "nba")):
+            st.session_state["alfra_active_sport"] = "nba"
+            try:
+                st.query_params["sport"] = "nba"
+            except Exception:
+                pass
+            st.rerun()
     with _nav_c3:
-        if st.button("🏈 NFL & NCAAF", key="nba_top_nav_nfl", use_container_width=True):
+        if st.button("🏈 NFL & NCAAF", key="nba_top_nav_nfl", type="primary" if "nba" == "nfl" else "secondary", use_container_width=True, disabled=("nba" == "nfl")):
             st.session_state["alfra_active_sport"] = "nfl"
             try:
                 st.query_params["sport"] = "nfl"
@@ -279,26 +97,7 @@ if not globals().get("_ALFRA_EMBEDDED_WEBAPP"):
                 pass
             st.rerun()
 
-# Encabezado
-st.markdown("""
-<div class="alfra-topbar" style="border-left: 4px solid #f97316;">
-    <div>
-        <h2 style="margin: 0; font-size: 1.35rem; font-weight: 800; color: #f97316; letter-spacing: -0.02em;">🏀 ALFRA NBA & NCAAB</h2>
-        <span style="color: #94a3b8; font-size: 0.82rem;">Baloncesto Profesional y Colegial • Modelos de Ritmo, Totales, Spreads y Props</span>
-    </div>
-    <span class="alfra-pill">● EN LÍNEA • CDMX</span>
-</div>
-""", unsafe_allow_html=True)
-
-# Selectores de Liga y Fecha
-top_c1, top_c2, top_c3 = st.columns([1.2, 1.8, 1.0])
-with top_c1:
-    league_sel = st.radio(
-        "Filtrar por Liga:",
-        options=["ALL", "NBA", "NCAAB"],
-        format_func=lambda x: "🏀 TODAS" if x == "ALL" else ("🏆 Solo NBA" if x == "NBA" else "🎓 Solo NCAA"),
-        horizontal=True
-    )
+# Fecha CDMX & Control Bar Unificado (1 sola fila compacta)
 _CDMX_TZ = timezone(timedelta(hours=-6))
 _today_cdmx = datetime.now(_CDMX_TZ).date()
 _DIAS_ES = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"]
@@ -318,40 +117,45 @@ def _nba_pick_quick(d):
 def _nba_on_cal_change():
     st.session_state["nba_selected_date"] = st.session_state["nba_date_picker"]
 
-with top_c2:
-    st.markdown("<span style='font-size:0.86rem; color:#cbd5e1;'>Seleccionar Fecha (Hora CDMX):</span>", unsafe_allow_html=True)
-    _quick_days = [
-        (_today_cdmx, "Hoy"),
-        (_today_cdmx + timedelta(days=1), "Mañana"),
-        (_today_cdmx + timedelta(days=2), (_today_cdmx + timedelta(days=2)).strftime("%d/%m")),
-        (_today_cdmx + timedelta(days=3), (_today_cdmx + timedelta(days=3)).strftime("%d/%m")),
-        (_today_cdmx + timedelta(days=4), (_today_cdmx + timedelta(days=4)).strftime("%d/%m")),
-        (_today_cdmx - timedelta(days=1), "Ayer"),
-    ]
-    _q_cols = st.columns(len(_quick_days))
-    _cur_sel = st.session_state["nba_selected_date"]
-    for _idx, (_qd, _qlbl) in enumerate(_quick_days):
-        with _q_cols[_idx]:
-            st.button(
-                _qlbl,
-                key=f"nba_q_{_qd.strftime('%Y%m%d')}",
-                type="primary" if _cur_sel == _qd else "secondary",
-                use_container_width=True,
-                on_click=_nba_pick_quick,
-                args=(_qd,),
-            )
+_cur_sel = st.session_state["nba_selected_date"]
+_d_tmrw = _today_cdmx + timedelta(days=1)
+_d_p2 = _today_cdmx + timedelta(days=2)
+_d_yest = _today_cdmx - timedelta(days=1)
+
+_tb1, _tb2, _tb3, _tb4, _tb5, _tb6, _tb7, _tb8, _tb9 = st.columns(
+    [1.65, 1.25, 0.65, 0.78, 0.68, 0.65, 0.88, 0.88, 0.78]
+)
+with _tb1:
+    _lg_labels = {'ALL': 'Todas', 'NBA': 'NBA', 'NCAAB': 'NCAA'}
+    league_sel = st.radio(
+        "Liga",
+        options=['ALL', 'NBA', 'NCAAB'],
+        format_func=lambda x: _lg_labels.get(x, x),
+        horizontal=True,
+        label_visibility="collapsed",
+        key="nba_league_radio",
+    )
+with _tb2:
     st.date_input(
-        "📅 O elegir cualquier fecha del calendario:",
+        "Fecha",
         key="nba_date_picker",
         on_change=_nba_on_cal_change,
+        label_visibility="collapsed",
     )
+with _tb3:
+    st.button("Hoy", key="nba_q_today", type="primary" if _cur_sel == _today_cdmx else "secondary", use_container_width=True, on_click=_nba_pick_quick, args=(_today_cdmx,))
+with _tb4:
+    st.button("Mañana", key="nba_q_tmrw", type="primary" if _cur_sel == _d_tmrw else "secondary", use_container_width=True, on_click=_nba_pick_quick, args=(_d_tmrw,))
+with _tb5:
+    st.button(_d_p2.strftime("%d/%m"), key="nba_q_p2", type="primary" if _cur_sel == _d_p2 else "secondary", use_container_width=True, on_click=_nba_pick_quick, args=(_d_p2,))
+with _tb6:
+    st.button("Ayer", key="nba_q_yest", type="primary" if _cur_sel == _d_yest else "secondary", use_container_width=True, on_click=_nba_pick_quick, args=(_d_yest,))
 
 date_str = st.session_state["nba_selected_date"].strftime("%Y%m%d")
 
-with top_c3:
-    st.write("")
-    if st.button("🔄 Sincronizar ESPN", key="btn_sync_nba", help="Actualiza marcadores y boxscores oficiales en vivo desde ESPN"):
-        with st.spinner("Sincronizando con ESPN..."):
+with _tb7:
+    if st.button("Sincronizar", key="btn_sync_nba", use_container_width=True, help="Actualiza marcadores y boxscores oficiales desde ESPN"):
+        with st.spinner("Sincronizando ESPN..."):
             from live_nba_audit_sync import sync_nba_date_from_espn
             sync_nba_date_from_espn(date_str)
             _stale_pdf = os.path.join(_app_dir, "data", f"Reporte_TODOS_Los_Picks_Organizados_Por_Partido_NBA_{league_sel}_{date_str}.pdf")
@@ -360,7 +164,85 @@ with top_c3:
                     os.remove(_stale_pdf)
                 except Exception:
                     pass
+            st.cache_data.clear()
             st.rerun()
+
+# Lazy on-demand PDF helpers (prevents eager generation & saves RAM on Streamlit Cloud)
+@st.cache_data(ttl=3600, show_spinner=False, max_entries=2)
+def _lazy_nba_complete_pdf(d_str, lg_sel, sched_mtime=0.0):
+    p = os.path.join(_app_dir, "data", f"Reporte_TODOS_Los_Picks_Organizados_Por_Partido_NBA_{lg_sel}_{d_str}.pdf")
+    sp = os.path.join(_app_dir, "data", f"bball_schedule_{d_str}.json")
+    if os.path.exists(p) and (not os.path.exists(sp) or os.path.getmtime(p) >= os.path.getmtime(sp)):
+        with open(p, "rb") as fp:
+            return fp.read()
+    return generate_nba_complete_pdf(d_str, lg_sel)
+
+@st.cache_data(ttl=3600, show_spinner=False, max_entries=2)
+def _lazy_nba_audit_pdf(dates_tuple, lg_sel, sched_mtime=0.0):
+    if len(dates_tuple) == 1:
+        p = os.path.join(_app_dir, "data", f"Reporte_Auditoria_NBA_{lg_sel}_{dates_tuple[0]}.pdf")
+        sp = os.path.join(_app_dir, "data", f"bball_schedule_{dates_tuple[0]}.json")
+        if os.path.exists(p) and (not os.path.exists(sp) or os.path.getmtime(p) >= os.path.getmtime(sp)):
+            with open(p, "rb") as fp:
+                return fp.read()
+    else:
+        p = os.path.join(_app_dir, "data", "Reporte_Auditoria_NBA_Consolidado.pdf")
+        if os.path.exists(p):
+            with open(p, "rb") as fp:
+                return fp.read()
+    return generate_nba_audit_pdf_bytes(list(dates_tuple), lg_sel)
+
+_sched_path = os.path.join(_app_dir, "data", f"bball_schedule_{date_str}.json")
+_sched_mtime = os.path.getmtime(_sched_path) if os.path.exists(_sched_path) else 0.0
+_all_nba_dates = ("20261108", "20261110", "20261111", "20261112")
+
+with _tb8:
+    with popover_or_expander("Exportar PDF"):
+        st.caption(f"Reportes NBA · {date_str}")
+        if st.button("Picks del Día", key="btn_nba_p1_" + date_str, use_container_width=True):
+            st.session_state[f"prep_nba_p1_{date_str}"] = True
+        if st.session_state.get(f"prep_nba_p1_{date_str}"):
+            st.download_button(
+                "Descargar Picks PDF",
+                data=_lazy_nba_complete_pdf(date_str, league_sel, _sched_mtime),
+                file_name=f"Reporte_NBA_{date_str}.pdf",
+                mime="application/pdf",
+                use_container_width=True,
+                key=f"dl_pdf_nba_{date_str}",
+            )
+        if st.button("Auditoría del Día", key="btn_nba_p2_" + date_str, use_container_width=True):
+            st.session_state[f"prep_nba_p2_{date_str}"] = True
+        if st.session_state.get(f"prep_nba_p2_{date_str}"):
+            st.download_button(
+                "Descargar Auditoría PDF",
+                data=_lazy_nba_audit_pdf((date_str,), league_sel, _sched_mtime),
+                file_name=f"Auditoria_NBA_{date_str}.pdf",
+                mime="application/pdf",
+                use_container_width=True,
+                key=f"dl_pdf_nba_audit_{date_str}",
+            )
+        if st.button("Consolidado", key="btn_nba_p3", use_container_width=True):
+            st.session_state["prep_nba_p3"] = True
+        if st.session_state.get("prep_nba_p3"):
+            st.download_button(
+                "Descargar Consolidado",
+                data=_lazy_nba_audit_pdf(_all_nba_dates, league_sel, _sched_mtime),
+                file_name="Auditoria_NBA_Consolidado.pdf",
+                mime="application/pdf",
+                use_container_width=True,
+                key="dl_pdf_nba_audit_all",
+            )
+
+with _tb9:
+    with popover_or_expander("Fuentes"):
+        st.markdown("""**Matriz Oficial de Cotejo · Baloncesto:**
+
+| Fuente | Datos Verificados |
+| :--- | :--- |
+| **ESPN Official API** | Minutos, PTS, REB, AST, 3PM, DNP, Q1–Q4, 1H |
+| **Vegas Consensus** | O/U de partido y equipo, spreads, valor +EV |
+| **NBA Stats API** | Ritmo (Pace), Ortg/Drtg, defensa por posición |
+| **Rotowire / Injuries** | Out / Questionable / Probable y ajuste de uso |""")
 
 games_today = get_normalized_bball_schedule(date_str, league_sel)
 parlay_picks = get_daily_nba_parlay(date_str, league_sel)
@@ -370,35 +252,6 @@ esc_data = get_daily_nba_escalera_blocks(date_str, league_sel)
 parlay_odds = 1.0
 for p in parlay_picks:
     parlay_odds *= float(p.get("odds_num", 1.25))
-
-# Métricas Principales
-m1, m2, m3, m4 = st.columns(4)
-with m1:
-    st.markdown(f"""
-    <div class="metric-card" style="border-left: 4px solid #f97316;">
-        <span style="color: #94a3b8; font-size: 0.8rem;">🏀 CARTELERA {date_str}:</span><br>
-        <b style="font-size: 1.4rem; color: #ffffff;">{len(games_today)} Juegos</b><br>
-        <span style="color: #cbd5e1; font-size: 0.78rem;">NBA: {len([g for g in games_today if g.get('league')=='NBA'])} | NCAA: {len([g for g in games_today if g.get('league')=='NCAAB'])}</span>
-    </div>
-    """, unsafe_allow_html=True)
-
-with m2:
-    st.markdown(f"""
-    <div class="metric-card" style="border-left: 4px solid #facc15;">
-        <span style="color: #94a3b8; font-size: 0.8rem;">🎟️ BOLETO PARLAY ({parlay_odds:.1f}x):</span><br>
-        <b style="font-size: 1.4rem; color: #facc15;">{len(parlay_picks)} Selecciones</b><br>
-        <span style="color: #34d399; font-size: 0.78rem;">Con $50 ➔ ${(50.0 * parlay_odds):,.2f} MXN</span>
-    </div>
-    """, unsafe_allow_html=True)
-
-with m3:
-    st.markdown(f"""
-    <div class="metric-card" style="border-left: 4px solid #34d399;">
-        <span style="color: #94a3b8; font-size: 0.8rem;">🪜 RETO ESCALERA:</span><br>
-        <b style="font-size: 1.4rem; color: #34d399;">3 Fases Sin Traslape</b><br>
-        <span style="color: #cbd5e1; font-size: 0.78rem;">F1 ({len(esc_data['fase1'])}) ➔ F2 ({len(esc_data['fase2'])}) ➔ F3 ({len(esc_data['fase3'])})</span>
-    </div>
-    """, unsafe_allow_html=True)
 
 _OUTCOME_MAP = {
     "HIT": "✅ ACIERTO",
@@ -458,152 +311,101 @@ pend_cnt = len(_all_day_audits) - hits_cnt - miss_cnt - void_cnt
 _resolved_cnt = hits_cnt + miss_cnt
 _eff_pct_lbl = f" ({(hits_cnt/_resolved_cnt)*100:.1f}%)" if _resolved_cnt > 0 else ""
 
-with m4:
-    st.markdown(f"""
-    <div class="metric-card" style="border-left: 4px solid #38bdf8;">
-        <span style="color: #94a3b8; font-size: 0.8rem;">📊 AUDITORÍA {date_str}:</span><br>
-        <b style="font-size: 1.25rem; color: #38bdf8;">{hits_cnt} ✅ | {miss_cnt} ❌ | {void_cnt} 🔄 | {pend_cnt} ⏳{_eff_pct_lbl}</b><br>
-        <span style="color: #6ee7b7; font-size: 0.78rem;">Regla VOID Activa (DNP 0 mins)</span>
-    </div>
-    """, unsafe_allow_html=True)
+_pro_cnt = len([g for g in games_today if g.get("league") == "NBA"])
+_col_cnt = len([g for g in games_today if g.get("league") == "NCAAB"])
+_kpi_aud_val = f"{hits_cnt}/{_resolved_cnt}" if _resolved_cnt > 0 else f"{pend_cnt} pend."
+_kpi_aud_sub = f"{(hits_cnt/_resolved_cnt)*100:.1f}% ac. · {void_cnt} VOID · {pend_cnt} pend." if _resolved_cnt > 0 else f"{void_cnt} VOID · Regla VOID activa (DNP 0 mins)"
+_kpi_aud_tone = "emerald" if (_resolved_cnt > 0 and (hits_cnt/_resolved_cnt) >= 0.70) else ("amber" if _resolved_cnt > 0 else "sky")
 
-pdf_path = os.path.join(_app_dir, "data", f"Reporte_TODOS_Los_Picks_Organizados_Por_Partido_NBA_{league_sel}_{date_str}.pdf")
-_sched_path = os.path.join(_app_dir, "data", f"bball_schedule_{date_str}.json")
-_pdf_fresh = os.path.exists(pdf_path) and (not os.path.exists(_sched_path) or os.path.getmtime(pdf_path) >= os.path.getmtime(_sched_path))
-if _pdf_fresh:
-    with open(pdf_path, "rb") as fp:
-        pdf_bytes = fp.read()
-else:
-    pdf_bytes = generate_nba_complete_pdf(date_str, league_sel)
-
-# Cache de PDF de Auditoría
-_audit_pdf_path = os.path.join(_app_dir, "data", f"Reporte_Auditoria_NBA_{league_sel}_{date_str}.pdf")
-_audit_pdf_fresh = os.path.exists(_audit_pdf_path) and (not os.path.exists(_sched_path) or os.path.getmtime(_audit_pdf_path) >= os.path.getmtime(_sched_path))
-if _audit_pdf_fresh:
-    with open(_audit_pdf_path, "rb") as fp:
-        _audit_pdf_bytes = fp.read()
-else:
-    _audit_pdf_bytes = generate_nba_audit_pdf_bytes([date_str], league_sel)
-
-_all_nba_dates = ["20261108", "20261110", "20261111", "20261112"]
-_consolidated_pdf_path = os.path.join(_app_dir, "data", "Reporte_Auditoria_NBA_Consolidado.pdf")
-if os.path.exists(_consolidated_pdf_path):
-    with open(_consolidated_pdf_path, "rb") as fp:
-        _consolidated_pdf_bytes = fp.read()
-else:
-    _consolidated_pdf_bytes = generate_nba_audit_pdf_bytes(_all_nba_dates, league_sel)
-
-p_col1, p_col2, p_col3 = st.columns(3)
-with p_col1:
-    if st.button("📂 PDF Picks del Día", key=f"btn_nba_p1_{date_str}", use_container_width=True):
-        st.session_state[f"prep_nba_p1_{date_str}"] = True
-    if st.session_state.get(f"prep_nba_p1_{date_str}"):
-        st.download_button("⬇️ Descargar Picks PDF", data=pdf_bytes, file_name=f"Reporte_NBA_{date_str}.pdf", mime="application/pdf", use_container_width=True, key=f"dl_pdf_nba_{date_str}")
-with p_col2:
-    if st.button("📄 PDF Auditoría", key=f"btn_nba_p2_{date_str}", use_container_width=True):
-        st.session_state[f"prep_nba_p2_{date_str}"] = True
-    if st.session_state.get(f"prep_nba_p2_{date_str}"):
-        st.download_button("⬇️ Descargar Auditoría PDF", data=_audit_pdf_bytes, file_name=f"Auditoria_NBA_{date_str}.pdf", mime="application/pdf", use_container_width=True, key=f"dl_pdf_nba_audit_{date_str}")
-with p_col3:
-    if st.button("📑 PDF Consolidado", key="btn_nba_p3", use_container_width=True):
-        st.session_state["prep_nba_p3"] = True
-    if st.session_state.get("prep_nba_p3"):
-        st.download_button("⬇️ Descargar Consolidado PDF", data=_consolidated_pdf_bytes, file_name=f"Auditoria_NBA_Consolidado.pdf", mime="application/pdf", use_container_width=True, key="dl_pdf_nba_audit_all")
-
-with st.expander(f"📋 VER REPORTE COMPLETO EN PANTALLA DE TODOS LOS PICKS SUGERIDOS ({date_str}) — ACIERTOS, FALLOS, VOID Y DATO OFICIAL", expanded=False):
-    st.markdown(
-        f"**Resumen de Jornada ({date_str}):** "
-        f"`{hits_cnt} Aciertos (✅)` | `{miss_cnt} Fallos (❌)` | "
-        f"`{void_cnt} Anuladas VOID (🔄)` | `{pend_cnt} Por Jugar (🟢)` — "
-        f"**Efectividad Real Pick #1:** `{((hits_cnt / _resolved_cnt) * 100.0) if _resolved_cnt > 0 else 0.0:.1f}%` | "
-        f"**Total Mercados Auditados:** `{_all_day_total_opts}`"
-    )
-    _rep_rows = []
-    for _idx, _b in enumerate(_game_bundles, 1):
-        _g = _b["game"]
-        _bp = _b["best_pick"]
-        _ba = _b["best_aud"]
-        _out_ico = _fmt_outcome(_ba.get("outcome", "PENDING"))
-        _rep_rows.append({
-            "#": _idx,
-            "Hora": _g.get("time_cdmx", "18:00"),
-            "Liga": _g.get("league", "NBA"),
-            "Partido Oficial ESPN": _g.get("match", ""),
-            "Marcador Final": _g.get("score", "vs"),
-            "Pick Principal Sugerido (#1)": f"{_bp.get('pick', '')} ({_bp.get('odds', '')})",
-            "% Prob.": f"{float(_bp.get('prob_num', 0)):.1f}%",
-            "Resultado #1": _out_ico,
-            "Dato Oficial en Acta ESPN": _ba.get("stat_actual", ""),
-            "Mercados Totales": _b["de"].get("total_options", 0),
-        })
-    if _rep_rows:
-        st.dataframe(pd.DataFrame(_rep_rows), use_container_width=True, hide_index=True)
-
-with st.expander("🌐 VER MATRIZ OFICIAL DE COTEJO: ¿Contra qué plataformas se verifica cada dato? (ESPN API, Vegas, Boxscores)", expanded=False):
-    st.markdown("""
-    #### 🛡️ Certificación Oficial de Fuentes de Datos Baloncesto (100% Empírico):
-    Cada partido, línea de Over/Under, spread, puntos, rebotes, asistencias y triples está auditado contra las 4 plataformas oficiales:
-
-    | Fuente Oficial | Rol de Validación Exigido | Datos Extraídos & Cotejados | Regla de Blindaje |
-    | :--- | :--- | :--- | :--- |
-    | **🟢 1. ESPN Official Match Center** | Validación de Actas, Boxscores y Minutos | • Minutos jugados, PTS, REB, AST, 3PM, STL, BLK<br>• Titular vs Suplente y DNP (Did Not Play)<br>• Puntos por cuarto (Q1..Q4) y Primera Mitad (1H) | Si un jugador tiene DNP o 0 minutos, se aplica automáticamente la Regla VOID (cuota 1.00). |
-    | **🟡 2. Vegas Consensus & Bookmakers** | Líneas Oficiales de Apertura y Cierre | • Over/Under de Partido y por Equipo<br>• Hándicaps y Spreads principales<br>• Margen y Valor Esperado (+EV) | Comparación de líneas con amortiguamiento del 20% al 30% para asegurar alta probabilidad. |
-    | **🔵 3. NBA Stats Official API** | Perfiles Defensivos y Ritmo (Pace) | • Posesiones por partido (Pace real)<br>• Puntos permitidos por posición defensiva<br>• Eficiencia Ofensiva / Defensiva (Ortg / Drtg) | Ajuste de probabilidades basado en el ritmo del enfrentamiento directo (Home vs Away). |
-    | **🟠 4. Rotowire / Injury Report** | Reporte Oficial de Lesionados y Descansos | • Estatus Oficial: Out, Questionable, Probable<br>• Redistribución de uso (Usage Rate) por bajas | Filtrado preventivo de jugadores descartados antes de la generación de boletos. |
-    """)
-
-st.markdown("### ⚡ Monitor Dinámico de Viabilidad Baloncesto NBA & NCAAB (Hora CDMX / UTC-6)")
-cards_html = []
-for b in _game_bundles:
-    g = b["game"]
-    de = b["de"]
-    bp = b["best_pick"]
-    aud = b["best_aud"]
-    out = aud.get("outcome", "PENDING")
-
-    c_bg = "#064e3b" if out == "HIT" else ("#7f1d1d" if out == "MISS" else "#131c2e")
-    c_bdr = "#10b981" if out == "HIT" else ("#ef4444" if out == "MISS" else "#334155")
-    b_txt = {"HIT": "✅ COBRADO", "MISS": "❌ FALLO", "VOID": "🔄 VOID (@1.00)", "IN_PROGRESS": "🟡 EN VIVO"}.get(out, "🟢 SÍ SE PUEDE ENTRAR")
-    lg_badge = f"<span class='badge-nba'>NBA</span>" if g.get("league") == "NBA" else f"<span class='badge-ncaab'>NCAA</span>"
-
-    p_avg = bp.get("season_avg", "")
-    p_buf = bp.get("buffer_pct", "")
-    p_just = f"{p_avg} | {p_buf}" if p_avg else "Análisis cuantitativo de ritmo y posesión"
-
-    cards_html.append(f"""
-    <div style="background-color: {c_bg}; border: 1px solid {c_bdr}; border-radius: 8px; padding: 10px 14px;">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-            <div>{lg_badge} <span style="color: #94a3b8; font-size: 0.75rem;">{g.get('time_cdmx')} hs CDMX</span></div>
-            <span style="font-size: 0.7rem; font-weight: bold; color: #a7f3d0;">{b_txt}</span>
-        </div>
-        <div style="color: #ffffff; font-weight: bold; font-size: 0.95rem; margin: 4px 0;">{g['match']}</div>
-        <div style="color: #fde047; font-size: 0.8rem; font-weight: 600;">🎯 {bp.get('pick', 'Total Puntos')} ({float(bp.get('prob_num', 0)):.1f}% | {bp.get('odds', '@1.25')})</div>
-        <div style="color: #38bdf8; font-size: 0.72rem; margin: 2px 0;">📊 <i>{p_just}</i></div>
-        <div style="color: #cbd5e1; font-size: 0.72rem; margin-top: 2px;">📦 <b>{de.get("total_options", 0)} mercados</b> cuantitativos</div>
-        <div style="color: #94a3b8; font-size: 0.75rem;">📋 {aud.get('stat_actual', 'Marcador oficial')}</div>
-    </div>
-    """)
-
-if cards_html:
-    cards_grid = " ".join([c.strip() for c in cards_html])
-    st.markdown(f"""
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; margin-bottom: 20px;">
-        {cards_grid}
-    </div>
-    """, unsafe_allow_html=True)
-else:
-    st.info(f"No hay partidos de {league_sel} programados en ESPN para la fecha {date_str}. Prueba otra fecha o selecciona 'TODAS'.")
+render_kpi_strip([
+    {
+        "label": f"Cartelera {st.session_state['nba_selected_date'].strftime('%d/%m/%Y')}",
+        "value": f"{len(games_today)} juegos",
+        "sub": f"NBA: {_pro_cnt} · NCAAB: {_col_cnt}",
+        "tone": "amber" if "nba" == "nba" else "sky",
+    },
+    {
+        "label": f"Parlay Oficial ({parlay_odds:.1f}x)",
+        "value": f"{len(parlay_picks)} picks",
+        "sub": f"Con 50 MXN → {(50.0 * parlay_odds):,.0f} MXN pot.",
+        "tone": "amber",
+    },
+    {
+        "label": "Reto Escalera",
+        "value": "3 Fases",
+        "sub": f"F1 ({len(esc_data['fase1'])}) · F2 ({len(esc_data['fase2'])}) · F3 ({len(esc_data['fase3'])})",
+        "tone": "emerald",
+    },
+    {
+        "label": "Auditoría del Día",
+        "value": _kpi_aud_val,
+        "sub": _kpi_aud_sub,
+        "tone": _kpi_aud_tone,
+    },
+])
 
 t1, t2, t3, t4, t5, t6 = st.tabs([
-    f"📋 Picks ({len(games_today)})",
-    "🔬 Matchups",
-    f"🎟️ Parlays ({parlay_odds:.1f}x)",
-    "🪜 Escalera",
-    "✅ Auditoría",
-    "💬 Asistente IA"
+    f"Cartelera ({len(games_today)})",
+    "Matchups",
+    f"Parlays ({parlay_odds:.1f}x)",
+    "Escalera",
+    "Auditoría",
+    "Asistente IA",
 ])
 
 with t1:
+    _t1_view = st.radio(
+        "Vista",
+        ["Tarjetas & Desglose", "Tabla Resumen & Reporte"],
+        horizontal=True,
+        label_visibility="collapsed",
+        key="nba_t1_view_" + date_str + "_" + league_sel,
+    )
+
+    if _t1_view == "Tarjetas & Desglose":
+        render_section_header(
+            f"Monitor en Vivo NBA · {st.session_state['nba_selected_date'].strftime('%d/%m/%Y')}",
+            f"{len(games_today)} partidos oficiales · {_all_day_total_opts} mercados cuantitativos",
+        )
+        _cards_html = []
+        for _b in _game_bundles:
+            _g = _b["game"]
+            _de = _b["de"]
+            _bp = _b["best_pick"]
+            _aud = _b["best_aud"]
+            _out = _aud.get("outcome", "PENDING")
+            _tone = {"HIT": "hit", "MISS": "miss", "VOID": "void", "IN_PROGRESS": "live"}.get(_out, "pending")
+            _lbl = {"HIT": "ACIERTO", "MISS": "FALLO", "VOID": "VOID 1.00", "IN_PROGRESS": "EN VIVO"}.get(_out, "PROGRAMADO")
+            _lg = _g.get("league", "NBA")
+            _lg_cls = "aq-lg-nba" if _lg == "NBA" else "aq-lg-ncaab"
+            _p_avg = _bp.get("season_avg", "")
+            _p_buf = _bp.get("buffer_pct", "")
+            _meta = f"{_de.get('total_options', 0)} mercados"
+            if _p_avg:
+                _meta += f" · {_p_avg}" + (f" | {_p_buf}" if _p_buf else "")
+            _cards_html.append(render_match_card(
+                league=_lg,
+                time_cdmx=f"{_g.get('time_cdmx', '18:00')} hs",
+                match_title=_g.get("match", ""),
+                status_label=_lbl,
+                status_tone=_tone,
+                pick_text=_bp.get("pick", "Total Puntos"),
+                prob_pct=float(_bp.get("prob_num", 0.0)),
+                odds_text=str(_bp.get("odds", "")),
+                meta_line=_meta,
+                stat_line=_aud.get("stat_actual", "Marcador oficial"),
+                score_text=_g.get("score", ""),
+                league_class=_lg_cls,
+            ))
+        if _cards_html:
+            render_cards_grid(_cards_html)
+        else:
+            st.info(f"No hay partidos de {league_sel} programados para {date_str}. Prueba otra fecha o elige 'Todas'.".format(league_sel=league_sel, date_str=date_str))
+    else:
+        render_section_header(
+            f"Tabla Resumen & Reporte · {st.session_state['nba_selected_date'].strftime('%d/%m/%Y')}",
+            f"Pick #1: {hits_cnt} aciertos · {miss_cnt} fallos · {void_cnt} VOID · {pend_cnt} pendientes",
+        )
     t1_rows = []
     for idx, b in enumerate(_game_bundles, 1):
         g = b["game"]
@@ -625,7 +427,8 @@ with t1:
             "Spread": g.get("spread_str", "N/A"),
         })
     if t1_rows:
-        st.dataframe(pd.DataFrame(t1_rows), use_container_width=True, hide_index=True)
+        if _t1_view == "Tabla Resumen & Reporte":
+            st.dataframe(pd.DataFrame(t1_rows), use_container_width=True, hide_index=True)
 
         st.markdown("#### 🎯 Picks Partido por Partido — Ordenados de Mayor a Menor Probabilidad")
         st.caption("Cada encuentro cruza el ritmo (Pace), defensas rivales (Home vs Away), historial de temporada y línea Vegas para ordenar todos los mercados disponibles de mayor a menor probabilidad real.")
@@ -683,7 +486,7 @@ with t1:
                 a_def = g.get("away_defense", {})
                 _matchup_txt = f"<b>{g.get('home')}</b> (Def #{h_def.get('def_rank', 15)}, {h_def.get('pts_allowed', 114.0)} PTS perm.) vs <b>{g.get('away')}</b> (Def #{a_def.get('def_rank', 16)}, {a_def.get('pts_allowed', 114.0)} PTS perm.)"
                 st.markdown(f"""
-                <div style="background: linear-gradient(135deg, #131c2e 0%, #0f172a 100%); border: 1px solid #f97316; border-radius: 8px; padding: 10px 14px; margin-bottom: 10px; font-size: 0.82rem;">
+                <div style="background: linear-gradient(135deg, #131c2e 0%, #0f172a 100%); border: 1px solid rgba(148,163,184,0.18); border-left: 3px solid #f97316; border-radius: 8px; padding: 10px 14px; margin-bottom: 10px; font-size: 0.82rem;">
                     <b>🏀 Cruce del Encuentro:</b> {_matchup_txt} |
                     <b>O/U:</b> {g.get('over_under')} | <b>Spread:</b> {g.get('spread_str', 'N/A')} |
                     <b>Estado:</b> {g.get('status', 'PROGRAMADO')} ({g.get('score', 'vs')}) | <b>Sede:</b> {g.get('venue', 'Arena Oficial')}
@@ -818,7 +621,7 @@ with t2:
                     """, unsafe_allow_html=True)
 
 with t3:
-    st.markdown("### 🧮 Optimizador Inteligente NBA & NCAAB: 'Apuesta $X para Ganar $Y'")
+    st.markdown("### 🧮 Optimizador Inteligente NBA & NCAAB: 'Apuesta X para Ganar Y'")
     st.caption("Ingresa tu inversión (X MXN) y la ganancia neta que deseas (Y MXN). El motor construye hasta 6 boletos probables y distintos combinando mercados verificados de la cartelera.")
     _nc1, _nc2 = st.columns(2)
     with _nc1:
@@ -959,7 +762,7 @@ with t3:
                             date_str=date_str,
                         )
                         st.download_button(
-                            label=f"🖨️ DESCARGAR / IMPRIMIR SOLO ESTE BOLETO (OPCIÓN #{_i6} - {_c6['odds']:.2f}x) EN PDF",
+                            label=f"Descargar Opción #{_i6} ({_c6['odds']:.2f}x) PDF",
                             data=_one_pdf_b,
                             file_name=f"Boleto_NBA_Opcion_{_i6}_{date_str}.pdf",
                             mime="application/pdf",
@@ -996,7 +799,7 @@ with t3:
                 date_str=date_str,
             )
             st.download_button(
-                label=f"🖨️ DESCARGAR / IMPRIMIR BOLETO PARLAY OFICIAL NBA & NCAAB ({parlay_odds:.2f}x) EN PDF",
+                label=f"Descargar Boleto Parlay NBA & NCAAB ({parlay_odds:.2f}x) EN PDF",
                 data=_off_pdf_b,
                 file_name=f"Boleto_Parlay_Oficial_NBA_{date_str}.pdf",
                 mime="application/pdf",

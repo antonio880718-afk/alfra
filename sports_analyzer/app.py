@@ -61,233 +61,33 @@ elif st.session_state.get("alfra_active_sport") not in _VALID_SPORTS:
 
 _active_sport = st.session_state["alfra_active_sport"]
 _PAGE_META = {
-    "futbol": ("Sindicato Cuantitativo - Explorador de Equipos & 50+ Mercados", "⚽", "expanded"),
-    "nba": ("ALFRA NBA & NCAAB — Web App Cuantitativa", "🏀", "collapsed"),
-    "nfl": ("ALFRA NFL & NCAAF — Web App Cuantitativa", "🏈", "collapsed"),
+    "futbol": ("ALFRA QUANT — Terminal Cuantitativo Deportivo", "⚽", "collapsed"),
+    "nba": ("ALFRA QUANT — NBA & NCAAB", "🏀", "collapsed"),
+    "nfl": ("ALFRA QUANT — NFL & NCAAF", "🏈", "collapsed"),
 }
 _pt, _pi, _psb = _PAGE_META[_active_sport]
 st.set_page_config(page_title=_pt, page_icon=_pi, layout="wide", initial_sidebar_state=_psb)
 
-st.markdown("""
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
+from ui_theme import (
+    inject_alfra_theme,
+    render_masthead,
+    render_kpi_strip,
+    render_section_header,
+    render_match_card,
+    render_cards_grid,
+    render_html as _ui_render_html,
+    popover_or_expander,
+    escape_txt,
+)
 
-:root {
-    --alfra-bg: #060912;
-    --alfra-surface: rgba(15, 23, 42, 0.84);
-    --alfra-surface-solid: #0f172a;
-    --alfra-border: rgba(148, 163, 184, 0.16);
-    --alfra-text: #f1f5f9;
-    --alfra-muted: #94a3b8;
-    --alfra-accent: #10b981;
-    --alfra-accent2: #38bdf8;
+_THEME_ACCENTS = {
+    "futbol": ("#10b981", "16, 185, 129", "#03150e", "Fútbol · 26 Ligas"),
+    "nba": ("#f97316", "249, 115, 22", "#ffffff", "NBA & NCAAB"),
+    "nfl": ("#0ea5e9", "14, 165, 233", "#ffffff", "NFL & NCAAF"),
 }
-
-html, body, .stApp, .main {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
-    background: radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.08), transparent 36%),
-                radial-gradient(circle at 88% 4%, rgba(16, 185, 129, 0.07), transparent 32%),
-                var(--alfra-bg) !important;
-    color: var(--alfra-text) !important;
-}
-.block-container {
-    padding: 3.2rem 1.4rem 2.5rem 1.4rem !important;
-    max-width: 1440px !important;
-}
-@media (max-width: 768px) {
-    .block-container { padding: 0.7rem 0.6rem 2rem 0.6rem !important; }
-    h1, h2 { font-size: 1.2rem !important; }
-}
-
-/* Sidebar */
-section[data-testid="stSidebar"] {
-    background: #080d18 !important;
-    border-right: 1px solid var(--alfra-border) !important;
-}
-
-/* Modern Pill Tabs */
-div[data-testid="stTabs"] [role="tablist"] {
-    gap: 6px !important;
-    background: rgba(15, 23, 42, 0.72) !important;
-    padding: 6px !important;
-    border-radius: 12px !important;
-    border: 1px solid var(--alfra-border) !important;
-    overflow-x: auto !important;
-    scrollbar-width: thin !important;
-    flex-wrap: nowrap !important;
-}
-div[data-testid="stTabs"] button[role="tab"] {
-    border-radius: 8px !important;
-    padding: 8px 14px !important;
-    font-size: 0.84rem !important;
-    font-weight: 600 !important;
-    color: var(--alfra-muted) !important;
-    background: transparent !important;
-    border: 1px solid transparent !important;
-    white-space: nowrap !important;
-    transition: all 0.16s ease !important;
-}
-div[data-testid="stTabs"] button[role="tab"]:hover {
-    color: #ffffff !important;
-    background: rgba(255, 255, 255, 0.05) !important;
-}
-div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
-    color: #ffffff !important;
-    background: linear-gradient(135deg, #10b9812e, #38bdf824) !important;
-    border: 1px solid #10b98188 !important;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25) !important;
-}
-div[data-testid="stTabs"] [data-baseweb="tab-highlight"] { display: none !important; }
-
-/* KPI Metrics */
-div[data-testid="stMetric"] {
-    background: var(--alfra-surface) !important;
-    border: 1px solid var(--alfra-border) !important;
-    border-radius: 12px !important;
-    padding: 12px 14px !important;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22) !important;
-}
-div[data-testid="stMetric"] label {
-    color: var(--alfra-muted) !important;
-    font-size: 0.72rem !important;
-    font-weight: 600 !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.04em !important;
-}
-div[data-testid="stMetricValue"] {
-    font-family: 'JetBrains Mono', monospace !important;
-    font-variant-numeric: tabular-nums !important;
-    font-size: 1.4rem !important;
-    font-weight: 700 !important;
-    color: #f8fafc !important;
-}
-
-/* Buttons */
-div.stButton > button, div.stDownloadButton > button {
-    border-radius: 10px !important;
-    font-weight: 600 !important;
-    font-size: 0.84rem !important;
-    padding: 0.5rem 0.85rem !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    border: 1px solid rgba(148, 163, 184, 0.22) !important;
-    background: rgba(15, 23, 42, 0.9) !important;
-    color: #e2e8f0 !important;
-    transition: all 0.16s ease !important;
-}
-div.stButton > button:hover, div.stDownloadButton > button:hover {
-    border-color: #10b981 !important;
-    color: #ffffff !important;
-    transform: translateY(-1px);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3) !important;
-}
-div.stButton > button[kind="primary"] {
-    background: linear-gradient(135deg, #10b981 0%, #38bdf8 100%) !important;
-    color: #041016 !important;
-    border: none !important;
-    font-weight: 700 !important;
-}
-
-/* Expanders & Tables */
-div[data-testid="stExpander"] {
-    background: var(--alfra-surface) !important;
-    border: 1px solid var(--alfra-border) !important;
-    border-radius: 12px !important;
-    overflow: hidden !important;
-}
-div[data-testid="stDataFrame"] {
-    border: 1px solid var(--alfra-border) !important;
-    border-radius: 12px !important;
-    overflow: hidden !important;
-}
-
-/* Shared Cards */
-.alfra-topbar {
-    background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(10, 18, 36, 0.92));
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    border-radius: 14px;
-    padding: 12px 18px;
-    margin-bottom: 12px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-.alfra-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    white-space: nowrap;
-    background: rgba(16, 185, 129, 0.14);
-    border: 1px solid rgba(16, 185, 129, 0.45);
-    color: #6ee7b7;
-    padding: 5px 12px;
-    border-radius: 999px;
-    font-size: 0.76rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-}
-.hero-banner {
-    background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(17, 24, 62, 0.92) 55%, rgba(6, 78, 59, 0.65) 100%);
-    border: 1px solid rgba(56, 189, 248, 0.32);
-    border-radius: 16px;
-    padding: 18px 24px;
-    margin-bottom: 16px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-}
-.metric-card {
-    background: linear-gradient(145deg, rgba(15, 23, 42, 0.94), rgba(17, 30, 58, 0.88));
-    border: 1px solid var(--alfra-border);
-    border-radius: 14px;
-    padding: 14px 18px;
-    margin-bottom: 12px;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
-    transition: border-color 0.16s ease, transform 0.16s ease;
-}
-.metric-card:hover {
-    border-color: #10b98188;
-    transform: translateY(-2px);
-}
-.pick-intel-card {
-    background: rgba(15, 23, 42, 0.88);
-    border: 1px solid var(--alfra-border);
-    border-radius: 12px;
-    padding: 12px 16px;
-    margin-bottom: 10px;
-    transition: border-color 0.16s ease, transform 0.16s ease;
-}
-.pick-intel-card:hover {
-    border-color: #10b981;
-    transform: translateY(-1px);
-}
-.prob-val, .odds-val {
-    font-family: 'JetBrains Mono', monospace !important;
-    font-variant-numeric: tabular-nums !important;
-}
-.prob-val { color: #34d399; font-weight: 700; }
-.odds-val { color: #facc15; font-weight: 700; }
-.badge-nba { background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 0.7rem; }
-.badge-ncaab { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 0.7rem; }
-.badge-nfl { background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #fff; padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 0.7rem; }
-.badge-ncaaf { background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: #fff; padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 0.7rem; }
-</style>
-""", unsafe_allow_html=True)
-
-st.markdown("""
-<div class="alfra-topbar">
-    <div style="display: flex; align-items: center; gap: 10px;">
-        <span style="font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; background: linear-gradient(90deg, #34d399, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
-            ALFRA QUANT
-        </span>
-        <span style="color: #475569;">|</span>
-        <span style="color: #cbd5e1; font-size: 0.82rem; font-weight: 500;">Centro Cuantitativo Deportivo</span>
-    </div>
-    <span class="alfra-pill">● AUTOAPRENDIZAJE ACTIVO • CDMX</span>
-</div>
-""", unsafe_allow_html=True)
+_acc_hex, _acc_rgb, _acc_fg, _acc_sub = _THEME_ACCENTS[_active_sport]
+inject_alfra_theme(accent_hex=_acc_hex, accent_rgb=_acc_rgb, primary_text_hex=_acc_fg)
+render_masthead(subtitle=f"Terminal Cuantitativo · {_acc_sub}", status_pill="AUTOAPRENDIZAJE ACTIVO · CDMX")
 
 _nav_c1, _nav_c2, _nav_c3 = st.columns(3)
 def _switch_sport(target: str):
@@ -299,7 +99,7 @@ def _switch_sport(target: str):
 
 with _nav_c1:
     if st.button(
-        "⚽ Fútbol (26 Ligas)",
+        "⚽ Fútbol · 26 Ligas",
         key="nav_sport_futbol",
         type="primary" if _active_sport == "futbol" else "secondary",
         use_container_width=True,
@@ -355,118 +155,16 @@ from team_stats_db import load_league_dataset, compute_match_real_expectations, 
 from expert_news_engine import get_match_full_intelligence
 
 
-def render_html(html_str: str):
-    """
-    Renders HTML safely in Streamlit without CommonMark treating indented lines as code blocks.
-    Removes leading/trailing whitespace from each line and joins with single spaces.
-    """
-    clean_lines = [line.strip() for line in html_str.splitlines() if line.strip()]
-    st.markdown(" ".join(clean_lines), unsafe_allow_html=True)
-
-# Estilos CSS
-render_html("""
-<style>
-    .main { background-color: #060911; color: #f1f5f9; }
-    
-    .hero-banner {
-        background: linear-gradient(90deg, #0f172a 0%, #1e1b4b 50%, #064e3b 100%);
-        border: 1px solid #3b82f6;
-        border-radius: 12px;
-        padding: 16px 24px;
-        margin-bottom: 20px;
-    }
-    
-    .metric-card {
-        background: linear-gradient(135deg, #0d1527 0%, #172554 100%);
-        border: 1px solid #1e3a8a;
-        border-radius: 10px;
-        padding: 16px;
-        margin-bottom: 14px;
-    }
-    
-    .market-box {
-        background-color: #0d1527;
-        border: 1px solid #1e293b;
-        border-radius: 8px;
-        padding: 10px 14px;
-        margin-bottom: 8px;
-    }
-    .market-box-highlight {
-        background: linear-gradient(135deg, #062b22 0%, #081d19 100%);
-        border: 1px solid #10b981;
-        border-radius: 8px;
-        padding: 10px 14px;
-        margin-bottom: 8px;
-    }
-    
-    .badge-approved {
-        background-color: #10b981;
-        color: #000;
-        font-weight: 800;
-        padding: 6px 14px;
-        border-radius: 6px;
-        font-size: 0.95rem;
-    }
-    .badge-odds {
-        background-color: #facc15;
-        color: #000;
-        font-weight: 800;
-        padding: 4px 10px;
-        border-radius: 6px;
-        font-size: 0.9rem;
-    }
-    .badge-source {
-        background-color: #1e293b;
-        color: #38bdf8;
-        border: 1px solid #3b82f6;
-        font-weight: bold;
-        font-size: 0.75rem;
-        padding: 2px 8px;
-        border-radius: 4px;
-    }
-    .badge-escalera {
-        background-color: #10b981;
-        color: #000;
-        font-weight: bold;
-        font-size: 0.75rem;
-        padding: 2px 8px;
-        border-radius: 4px;
-        margin-left: 6px;
-    }
-    .combo-card {
-        background: linear-gradient(135deg, #0f172a 0%, #131d31 100%);
-        border: 2px solid #10b981;
-        border-radius: 10px;
-        padding: 18px 20px;
-        margin-bottom: 16px;
-    }
-    .var-pill {
-        background-color: #080c14;
-        border-left: 4px solid #10b981;
-        padding: 10px 14px;
-        border-radius: 6px;
-        margin-top: 8px;
-    }
-    .odds-pill {
-        background-color: #111827;
-        border: 1px solid #1f2937;
-        padding: 8px 12px;
-        border-radius: 6px;
-        margin: 4px 0;
-    }
-    .prob-val { color: #10b981; font-weight: 800; }
-    .odds-val { color: #facc15; font-weight: bold; }
-</style>
-""")
+render_html = _ui_render_html
 
 # ----------------- PANEL DE CONTROL EN SIDEBAR -----------------
-st.sidebar.title("⚙️ Panel de Control")
+st.sidebar.title("Configuración")
 
 from datetime import timezone
 CDMX_TZ = timezone(timedelta(hours=-6))
 today_cdmx = datetime.now(CDMX_TZ).date()
 
-st.sidebar.markdown("### 📅 Jornada de Temporada")
+st.sidebar.markdown("#### Jornada")
 if "current_date" not in st.session_state:
     st.session_state["current_date"] = today_cdmx
 if "sidebar_date_picker" not in st.session_state:
@@ -498,7 +196,7 @@ selected_date = st.session_state["current_date"]
 date_str = selected_date.strftime("%Y%m%d")
 
 st.sidebar.markdown("---")
-st.sidebar.markdown("### 💼 Gestor de Bankroll")
+st.sidebar.markdown("#### Bankroll")
 user_stake = st.sidebar.number_input("Inversión Inicial ($ MXN):", min_value=10.0, max_value=50000.0, value=50.0, step=10.0)
 target_goal = st.sidebar.number_input("Meta del Reto ($ MXN):", min_value=100.0, max_value=100000.0, value=5000.0, step=500.0)
 
@@ -514,18 +212,15 @@ try:
             _live_banner_txt = f"{int(_ls_sb.get('graded', 0))} picks congelados calificados • Acierto real: <b>{float(_ls_sb.get('hit_rate', 0)):.1f}%</b> • ROI real ({int(_ls_sb.get('real_odds_bets', 0))}): <b>{_roi_str}</b>"
 except Exception:
     pass
-render_html(f"""
-<div style="background-color: #064e3b; border: 1px solid #10b981; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px;">
-    <b style="color: #6ee7b7; font-size: 0.85rem;">🛡️ Garantía Bookmaker Activa:</b><br>
-    <span style="color: #cbd5e1; font-size: 0.78rem;">
-        En remates a puerta de jugador, si tu jugador no inicia de titular, Playdoit / Bet365 / Altenar anulan a cuota 1.00 (VOID) y tu dinero está protegido.
-    </span>
+with st.sidebar:
+    render_html(f"""
+<div class="aq-card aq-card--hit" style="margin-bottom: 8px; padding: 10px 12px;">
+    <div style="color: #6ee7b7; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;">Garantía VOID Activa</div>
+    <div style="color: #cbd5e1; font-size: 0.74rem; line-height: 1.35;">En remates a puerta de jugador, si no inicia de titular se anula a cuota 1.00 (VOID).</div>
 </div>
-<div style="background-color: #0b1329; border: 1px solid #1e293b; border-radius: 8px; padding: 10px 14px;">
-    <b style="color: #38bdf8; font-size: 0.85rem;">📊 Auditoría en Vivo (Ledger Pre-Partido):</b><br>
-    <span style="color: #94a3b8; font-size: 0.78rem;">
-        {_live_banner_txt}
-    </span>
+<div class="aq-card aq-card--pending" style="padding: 10px 12px;">
+    <div style="color: #7dd3fc; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;">Auditoría en Vivo</div>
+    <div style="color: #94a3b8; font-size: 0.74rem; line-height: 1.35;">{_live_banner_txt}</div>
 </div>
 """)
 
@@ -582,139 +277,50 @@ p100_miss = sum(1 for x in p100_auds if x["outcome"] == "MISS")
 p100_pend = sum(1 for x in p100_auds if x["outcome"] in ("PENDING", "IN_PROGRESS"))
 
 if len(p100_auds) == 0:
-    verdict_global_badge = "⏳ SIN PARTIDOS OFICIALES EN ESTA FECHA (PRUEBA OTRA LIGA O FECHA)"
-    verdict_global_bg = "#1e293b"
-    verdict_global_col = "#94a3b8"
-    p100_status_txt = "⏳ SIN JUEGOS"
+    verdict_global_badge = "SIN PARTIDOS"
+    verdict_global_tone = "default"
+    p100_status_txt = "Sin juegos"
+    p100_tone = "default"
 elif p100_miss == 0 and p100_pend == 0:
-    verdict_global_badge = f"🏆 ¡SÍ SE PUDO! BOLETO COBRADO AL 100% ({p100_hits}/{len(p100_auds)} ACIERTOS)"
-    verdict_global_bg = "#064e3b"
-    verdict_global_col = "#34d399"
-    p100_status_txt = f"🏆 COBRADO ({p100_hits}/{len(p100_auds)})"
+    verdict_global_badge = f"COBRADO {p100_hits}/{len(p100_auds)}"
+    verdict_global_tone = "emerald"
+    p100_status_txt = f"Cobrado {p100_hits}/{len(p100_auds)}"
+    p100_tone = "emerald"
 elif p100_miss == 0 and p100_pend > 0:
-    verdict_global_badge = f"🟢 ¡SÍ SE PUEDE! BOLETOS ABIERTOS Y EN CAMINO ({p100_hits} Aciertos • 0 Fallos • {p100_pend} por jugar)"
-    verdict_global_bg = "#064e3b"
-    verdict_global_col = "#6ee7b7"
-    p100_status_txt = f"🟢 SÍ SE PUEDE ({p100_pend} listos)"
+    verdict_global_badge = f"ABIERTO · {p100_hits} OK · {p100_pend} PEND."
+    verdict_global_tone = "emerald"
+    p100_status_txt = f"Activo ({p100_pend} pend.)"
+    p100_tone = "emerald"
 else:
-    verdict_global_badge = f"🏁 JORNADA AUDITADA: {audit_top['hits_count']} ACIERTOS Y {audit_top['misses_count']} FALLOS ({audit_top['hit_rate_pct']}% EFECTIVIDAD)"
-    verdict_global_bg = "#451a03"
-    verdict_global_col = "#fde047"
-    p100_status_txt = f"❌ CAÍDO ({p100_hits} Aciertos / {p100_miss} Fallo)"
+    verdict_global_badge = f"AUDITADO · {audit_top['hit_rate_pct']}% AC."
+    verdict_global_tone = "amber"
+    p100_status_txt = f"{p100_hits} OK / {p100_miss} Fallo"
+    p100_tone = "rose"
 
 # Evaluar estado de Escalera
 esc_phases_summary = []
+_esc_hits_total = 0
+_esc_miss_total = 0
 for _eb in audit_top["audited_escalera"]:
     _eh = sum(1 for x in _eb["picks"] if x["outcome"] == "HIT")
     _em = sum(1 for x in _eb["picks"] if x["outcome"] == "MISS")
     _et = len(_eb["picks"])
+    _esc_hits_total += _eh
+    _esc_miss_total += _em
     if _em > 0:
-        esc_phases_summary.append(f"❌ F{_eb['block_id']} Caída")
+        esc_phases_summary.append(f"F{_eb['block_id']} Caída")
     elif _et == 0:
-        esc_phases_summary.append(f"⏳ F{_eb['block_id']} Sin Juegos")
+        esc_phases_summary.append(f"F{_eb['block_id']} —")
     elif _eh == _et:
-        esc_phases_summary.append(f"🏆 F{_eb['block_id']} Cobrada")
+        esc_phases_summary.append(f"F{_eb['block_id']} OK")
     else:
-        esc_phases_summary.append(f"🟢 F{_eb['block_id']} Sí Se Puede")
-esc_status_str = " • ".join(esc_phases_summary)
-
-render_html(f"""
-<div class="hero-banner" style="background: linear-gradient(90deg, #1e1b4b 0%, #31104b 50%, #064e3b 100%); border-color: #a855f7;">
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-        <div>
-            <h2 style="margin: 0; color: #f8fafc;">🔥 SISTEMA DE INTELIGENCIA DEPORTIVA & COTEJO EN 5 PÁGINAS ({selected_date.strftime('%d/%m/%Y')})</h2>
-            <p style="margin: 4px 0 0 0; color: #d8b4fe; font-size: 0.95rem;">
-                Jornada Seleccionada: <b>{selected_date.strftime('%d/%m/%Y')}</b> • <b>{slots_data['total_matches']} Partidos Oficiales</b> • Clima, Estadio, Árbitro y Plantillas 2026/27
-            </p>
-        </div>
-        <div style="text-align: right;">
-            <span style="background-color: {verdict_global_bg}; color: {verdict_global_col}; border: 2px solid {verdict_global_col}; padding: 8px 14px; border-radius: 8px; font-weight: 900; font-size: 0.92rem; display: inline-block;">
-                {verdict_global_badge}
-            </span>
-        </div>
-    </div>
-</div>
-""")
+        esc_phases_summary.append(f"F{_eb['block_id']} Activa")
+esc_status_str = " · ".join(esc_phases_summary)
+_esc_kpi_val = f"Cuota {esc_odds_val}x" if esc_odds_val > 1.0 else "3 Fases"
+_esc_kpi_tone = "rose" if _esc_miss_total > 0 else ("emerald" if _esc_hits_total > 0 else "sky")
 
 # -------------------------------------------------------------
-# NAVEGADOR DE CALENDARIO DE TEMPORADA (SINCRONIZADO AL INSTANTE)
-# -------------------------------------------------------------
-st.markdown("### 📅 Calendario de Temporada Completa (26 Ligas) & Matriz de Cotejo")
-st.caption("Toca cualquier botón de fecha o elige cualquier día en el calendario (carga instantánea <0.01s sin bloqueo):")
-
-_d_names = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"]
-def _fmt_d(d_obj):
-    return f"{_d_names[d_obj.weekday()]} {d_obj.day}"
-
-_d_tmrw = today_cdmx + timedelta(days=1)
-_d_plus2 = today_cdmx + timedelta(days=2)
-_d_plus3 = today_cdmx + timedelta(days=3)
-_d_plus4 = today_cdmx + timedelta(days=4)
-_d_yest = today_cdmx - timedelta(days=1)
-
-c_cal1, c_cal2, c_cal3, c_cal4, c_cal5, c_cal6, c_cal7, c_cal8 = st.columns([1.8, 1.2, 1.3, 1.15, 1.15, 1.15, 1.15, 1.35])
-with c_cal1:
-    st.date_input(
-        "📆 Seleccionar Fecha en Calendario:",
-        key="main_screen_date_picker",
-        on_change=_on_main_date_change
-    )
-with c_cal2:
-    st.button(f"🔥 Hoy ({_fmt_d(today_cdmx)})", use_container_width=True, key="btn_date_today", on_click=_set_quick_date, args=(today_cdmx,))
-with c_cal3:
-    st.button(f"⏭️ Mañana ({_fmt_d(_d_tmrw)})", use_container_width=True, key="btn_date_tmrw", on_click=_set_quick_date, args=(_d_tmrw,))
-with c_cal4:
-    st.button(f"📅 {_fmt_d(_d_plus2)}", use_container_width=True, key="btn_date_plus2", on_click=_set_quick_date, args=(_d_plus2,))
-with c_cal5:
-    st.button(f"📅 {_fmt_d(_d_plus3)}", use_container_width=True, key="btn_date_plus3", on_click=_set_quick_date, args=(_d_plus3,))
-with c_cal6:
-    st.button(f"📅 {_fmt_d(_d_plus4)}", use_container_width=True, key="btn_date_plus4", on_click=_set_quick_date, args=(_d_plus4,))
-with c_cal7:
-    st.button(f"✅ Ayer ({_fmt_d(_d_yest)})", use_container_width=True, key="btn_date_yest", on_click=_set_quick_date, args=(_d_yest,))
-with c_cal8:
-    if st.button("🔄 Sincronizar ESPN", use_container_width=True, key="btn_sync_espn_top", help="Descarga marcadores, córners, tarjetas y actas reales de ESPN al instante"):
-        with st.spinner("Sincronizando resultados en vivo desde ESPN API..."):
-            sync_soccer_date_from_espn(date_str, force=True)
-            st.cache_data.clear()
-        st.rerun()
-
-# Tarjetas Dinámicas de Estado de la Fecha Seleccionada ("¿CÓMO VA? ¿SE PUEDE O NO?")
-cb1, cb2, cb3, cb4 = st.columns(4)
-with cb1:
-    render_html(f"""
-    <div class="metric-card" style="border-left: 4px solid #a855f7;">
-        <span style="color: #cbd5e1; font-size: 0.82rem;">📅 CARTELERA {selected_date.strftime('%d/%m/%Y')}:</span><br>
-        <b style="color: #f8fafc; font-size: 1.5rem;">{slots_data['total_matches']} Partidos</b><br>
-        <span style="color: #38bdf8; font-size: 0.8rem;">{len(TICKET_100X)} Selecciones en Boleto Principal</span>
-    </div>
-    """)
-with cb2:
-    render_html(f"""
-    <div class="metric-card" style="border-left: 4px solid #facc15;">
-        <span style="color: #cbd5e1; font-size: 0.82rem;">💰 BOLETO PARLAY ({parlay_odds_val}x):</span><br>
-        <b style="color: #facc15; font-size: 1.35rem;">{p100_status_txt}</b><br>
-        <span style="color: #94a3b8; font-size: 0.8rem;">Con ${user_stake:.0f} ➔ ${round(user_stake * parlay_odds_val, 2):,.2f} MXN</span>
-    </div>
-    """)
-with cb3:
-    render_html(f"""
-    <div class="metric-card" style="border-left: 4px solid #10b981;">
-        <span style="color: #cbd5e1; font-size: 0.82rem;">🪜 RETO ESCALERA ({esc_odds_val}x):</span><br>
-        <b style="color: #10b981; font-size: 1.15rem;">{esc_status_str}</b><br>
-        <span style="color: #94a3b8; font-size: 0.8rem;">3 Bloques Secuenciales sin traslape</span>
-    </div>
-    """)
-with cb4:
-    render_html(f"""
-    <div class="metric-card" style="border-left: 4px solid #38bdf8;">
-        <span style="color: #cbd5e1; font-size: 0.82rem;">📊 AUDITORÍA {selected_date.strftime('%d/%m/%Y')}:</span><br>
-        <b style="color: #38bdf8; font-size: 1.35rem;">{audit_top['hits_count']} ✅ | {audit_top['misses_count']} ❌ | {audit_top['pending_count']} ⏳</b><br>
-        <span style="color: #6ee7b7; font-size: 0.8rem;">Efectividad: {audit_top['hit_rate_pct']}% • Regla VOID Activa</span>
-    </div>
-    """)
-
-# -------------------------------------------------------------
-# DESCARGA DIRECTA EN PDF Y REPORTE DE TODOS LOS PICKS SUGERIDOS
+# MOTORES DE PDF (CARGA DIFERIDA / LAZY ON-DEMAND PARA CUIDAR RAM)
 # -------------------------------------------------------------
 from pdf_audit_report_engine import (
     generate_audit_pdf_bytes,
@@ -797,778 +403,882 @@ def _cached_audit_table_data(dates_tuple, bs_mtimes, _ver=_ENGINE_VER):
 _cur_bs_mtime = _get_bs_mtime((date_str,))
 _data_dir = os.path.join(os.path.dirname(__file__), "data")
 _today_str_check = today_cdmx.strftime("%Y%m%d")
-_found_bs_dates = sorted([f.replace("cartelera_boxscores_", "").replace(".json", "") for f in os.listdir(_data_dir) if f.startswith("cartelera_boxscores_") and f.endswith(".json") and f.replace("cartelera_boxscores_", "").replace(".json", "") <= _today_str_check])
+_found_bs_dates = sorted([
+    f.replace("cartelera_boxscores_", "").replace(".json", "")
+    for f in os.listdir(_data_dir)
+    if f.startswith("cartelera_boxscores_") and f.endswith(".json") and f.replace("cartelera_boxscores_", "").replace(".json", "") <= _today_str_check
+])
 _all_dates_tuple = tuple(_found_bs_dates) if _found_bs_dates else (date_str,)
 _all_bs_mtime = _get_bs_mtime(_all_dates_tuple)
 
-pdf_col0, pdf_col1, pdf_col2 = st.columns(3)
-with pdf_col0:
-    _k0 = f"prep_pdf_all_match_{date_str}"
-    if st.button("📂 PDF Picks del Día", key=f"btn_{_k0}", use_container_width=True):
-        st.session_state[_k0] = True
-    if st.session_state.get(_k0):
-        st.download_button(
-            label=f"⬇️ Descargar PDF por Partido ({selected_date.strftime('%d/%m/%Y')})",
-            data=_cached_complete_match_by_match_pdf(date_str, _cur_bs_mtime),
-            file_name=f"Reporte_TODOS_Los_Picks_Organizados_Por_Partido_{date_str}.pdf",
-            mime="application/pdf",
-            use_container_width=True,
-            key=f"dl_pdf_all_match_{date_str}"
-        )
-with pdf_col1:
-    _k1 = f"prep_pdf_day_{date_str}"
-    if st.button("📄 PDF Auditoría", key=f"btn_{_k1}", use_container_width=True):
-        st.session_state[_k1] = True
-    if st.session_state.get(_k1):
-        st.download_button(
-            label=f"⬇️ Descargar Auditoría ({selected_date.strftime('%d/%m/%Y')})",
-            data=_cached_pdf_bytes((date_str,), _cur_bs_mtime),
-            file_name=f"Reporte_Picks_Alfra_{date_str}.pdf",
-            mime="application/pdf",
-            use_container_width=True,
-            key=f"dl_pdf_day_{date_str}"
-        )
-with pdf_col2:
-    _k2 = "prep_pdf_all_weekend"
-    if st.button("📑 PDF Consolidado", key=f"btn_{_k2}", use_container_width=True):
-        st.session_state[_k2] = True
-    if st.session_state.get(_k2):
-        st.download_button(
-            label="⬇️ Descargar PDF Consolidado",
-            data=_cached_pdf_bytes(_all_dates_tuple, _all_bs_mtime),
-            file_name="Reporte_Auditoria_Picks_Alfra_Completo.pdf",
-            mime="application/pdf",
-            use_container_width=True,
-            key="dl_pdf_all_weekend"
-        )
-
-
 # -------------------------------------------------------------
-# PICKS DESGLOSADOS PARTIDO POR PARTIDO (DE MAYOR A MENOR PROBABILIDAD)
+# BARRA UNIFICADA DE CONTROL (1 SOLA FILA COMPACTA)
 # -------------------------------------------------------------
-from hourly_slots_engine import analyze_match_for_slot
+_d_names = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"]
+def _fmt_d(d_obj):
+    return f"{_d_names[d_obj.weekday()]} {d_obj.day}"
 
-_all_screen_matches = [m for s in slots_data.get("slots", []) for m in s.get("matches", [])]
-if _all_screen_matches:
-    st.markdown("---")
-    st.markdown(f"### 📋 PICKS DESGLOSADOS PARTIDO POR PARTIDO EN PANTALLA ({selected_date.strftime('%d/%m/%Y')})")
-    st.caption("Ordenados de Mayor a Menor Probabilidad Real (~35 picks por encuentro cruzando métricas, árbitro y cuotas)")
-    if True:
-        st.markdown("#### 🎯 Análisis de Encuentro & Catálogo Completo Ordenado por Probabilidad")
-        st.caption("Cada partido cruza el historial de temporada, ataque vs defensa, árbitro y cuotas para ordenar todos los mercados disponibles de mayor a menor probabilidad real.")
+_d_tmrw = today_cdmx + timedelta(days=1)
+_d_plus2 = today_cdmx + timedelta(days=2)
+_d_plus3 = today_cdmx + timedelta(days=3)
+_d_yest = today_cdmx - timedelta(days=1)
 
-        _ctrl_col1, _ctrl_col2 = st.columns([2.5, 1.2])
-        with _ctrl_col1:
-            _m_labels = [
-                f"#{i+1} [{m.get('time_cdmx', '12:00')} hs | {m.get('league', '')}] {m['home']} vs {m['away']}"
-                for i, m in enumerate(_all_screen_matches)
-            ]
-            _sel_idx = st.selectbox(
-                "👉 Elige el Partido a Desglosar en Pantalla:",
-                range(len(_m_labels)),
-                format_func=lambda i: _m_labels[i],
-                key=f"soccer_screen_m_sel_{date_str}"
-            )
-        with _ctrl_col2:
-            _view_all_matches = st.checkbox(
-                "📋 Expandir todos los partidos",
-                value=False,
-                key=f"soccer_expall_{date_str}"
-            )
-
-        def _render_single_match_breakdown(m_obj, match_idx):
-            _sgp = analyze_match_for_slot(m_obj)
-            _bs = get_match_boxscore(f"{m_obj['home']} vs {m_obj['away']}", match_date=date_str, match_time_hint=m_obj.get("time_cdmx"))
-            _st_score = _bs.get("score", "vs")
-            _st_status = _bs.get("status", "PROGRAMADO")
-            _st_badge_bg = "#064e3b" if "FINALIZADO" in _st_status else ("#1e3a8a" if "EN JUEGO" in _st_status else "#1e293b")
-            _st_badge_col = "#6ee7b7" if "FINALIZADO" in _st_status else ("#93c5fd" if "EN JUEGO" in _st_status else "#94a3b8")
-
-            # Matchup Card
-            _ref = _sgp.get("referee_data", {})
-            _ref_name = _ref.get("name") or "Colegiado Oficial Federativo"
-            _ref_cards = _ref.get("cards_per_game", 4.2)
-            _stad = _sgp.get("stadium_data", {})
-            _stad_name = _stad.get("name") or m_obj.get("venue_name") or "Sede Oficial"
-            _stad_city = _stad.get("city") or "Sede Verificada"
-
-            st.markdown(f"""
-            <div style="background: linear-gradient(135deg, #091224 0%, #1e293b 100%); border: 1px solid #3b82f6; border-radius: 10px; padding: 12px 16px; margin-bottom: 12px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-                    <div>
-                        <span style="background-color: {_st_badge_bg}; color: {_st_badge_col}; font-size: 0.75rem; padding: 2px 8px; border-radius: 4px; font-weight: bold;">{_st_status}</span>
-                        <span style="color: #94a3b8; font-size: 0.82rem; margin-left: 8px;">{m_obj.get('time_cdmx', '12:00')} hs CDMX | <b>{m_obj.get('league', '')}</b></span>
-                        <h3 style="margin: 4px 0 2px 0; color: #ffffff;">⚽ {m_obj['home']} vs {m_obj['away']} — <span style="color: #facc15;">{_st_score}</span></h3>
-                    </div>
-                    <div style="text-align: right; font-size: 0.8rem; color: #cbd5e1;">
-                        <div>🏟️ <b>{_stad_name}</b> ({_stad_city})</div>
-                        <div>🟨 Árbitro: <b>{_ref_name}</b> (~{_ref_cards:.1f} tarj/juego)</div>
-                    </div>
-                </div>
-            </div>
-            """, unsafe_allow_html=True)
-
-            _raw_vars = _sgp.get("variables", [])
-            if not _raw_vars:
-                st.info("No hay mercados disponibles para este partido.")
-                return
-
-            # Top 4 Picks más probables en tarjetas visuales
-            _top4 = _raw_vars[:4]
-            _t4_cols = st.columns(len(_top4))
-            for _k, _v in enumerate(_top4, 1):
-                _p_val = float(_v.get("prob", 50.0))
-                _aud = audit_individual_pick_empirically({
-                    "match": f"{m_obj['home']} vs {m_obj['away']}",
-                    "pick": _v.get("pick"),
-                    "odds": _v.get("odds", 1.25),
-                    "time": m_obj.get("time_cdmx")
-                }, match_date=date_str)
-                _out = _aud.get("outcome", "PENDING")
-                _out_ico = "✅ ACIERTO" if _out == "HIT" else ("❌ FALLO" if _out == "MISS" else ("⚪ VOID" if _out == "VOID" else "⏳ POR JUGAR"))
-                _out_col = "#34d399" if _out == "HIT" else ("#f87171" if _out == "MISS" else ("#94a3b8" if _out == "VOID" else "#60a5fa"))
-                _p_bg = "#064e3b" if _p_val >= 80 else ("#1e3a8a" if _p_val >= 70 else "#374151")
-
-                with _t4_cols[_k - 1]:
-                    st.markdown(f"""
-                    <div style="background: #0d1527; border: 1px solid #1e3a8a; border-left: 4px solid #10b981; border-radius: 8px; padding: 10px 12px; height: 100%;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                            <span style="background: {_p_bg}; color: #ffffff; padding: 2px 7px; border-radius: 4px; font-weight: 800; font-size: 0.78rem;">#{_k} • {_p_val:.1f}%</span>
-                            <span style="color: #facc15; font-weight: bold; font-size: 0.84rem;">@{_v.get('odds', 1.25)}</span>
-                        </div>
-                        <div style="color: #ffffff; font-weight: 700; font-size: 0.86rem; margin-bottom: 4px;">{_v.get('pick', '')}</div>
-                        <div style="color: #94a3b8; font-size: 0.74rem; margin-bottom: 4px;">Cuota Justa: <b>{_v.get('fair_odds', '')}</b> | EV: <b style="color: #a78bfa;">{_v.get('ev') or (f'{(float(_v.get("prob", 0))/100.0 * float(_v.get("odds", 1.0)) - 1.0)*100.0:+.1f}%' if _v.get('prob') and _v.get('odds') else 'N/D')}</b></div>
-                        <div style="color: {_out_col}; font-size: 0.76rem; font-weight: 700;">{_out_ico} — <span style="color: #cbd5e1; font-weight: 400;">{_aud.get('stat_actual', '')}</span></div>
-                    </div>
-                    """, unsafe_allow_html=True)
-
-            # Tabla completa de todos los ~35 picks del partido
-            _p_rows = []
-            for _idx_v, _v in enumerate(_raw_vars, 1):
-                _aud_row = audit_individual_pick_empirically({
-                    "match": f"{m_obj['home']} vs {m_obj['away']}",
-                    "pick": _v.get("pick"),
-                    "odds": _v.get("odds", 1.25),
-                    "time": m_obj.get("time_cdmx")
-                }, match_date=date_str)
-                _out_r = _aud_row.get("outcome", "PENDING")
-                _out_badge = "✅ ACIERTO" if _out_r == "HIT" else ("❌ FALLO" if _out_r == "MISS" else ("⚪ VOID 1.00" if _out_r == "VOID" else "⏳ POR JUGAR"))
-                _p_rows.append({
-                    "#": _idx_v,
-                    "% Probabilidad": f"{float(_v.get('prob', 50.0)):.1f}%",
-                    "Mercado / Predicción": _v.get("pick", ""),
-                    "Momio Casa": str(_v.get("odds", "")),
-                    "Cuota Justa": str(_v.get("fair_odds", "")),
-                    "Valor (+EV)": str(_v.get("ev", "")),
-                    "Resultado Oficial": _out_badge,
-                    "Dato en Acta ESPN": _aud_row.get("stat_actual", "")
-                })
-            if _p_rows:
-                st.dataframe(pd.DataFrame(_p_rows), use_container_width=True, hide_index=True)
-
-        if _view_all_matches:
-            for _i_m, _m_item in enumerate(_all_screen_matches, 1):
-                _bs_hdr = get_match_boxscore(f"{_m_item['home']} vs {_m_item['away']}", match_date=date_str, match_time_hint=_m_item.get("time_cdmx"))
-                _exp_hdr = f"#{_i_m} [{_m_item.get('time_cdmx', '12:00')} hs | {_m_item.get('league', '')}] {_m_item['home']} vs {_m_item['away']} ({_bs_hdr.get('score', 'vs')}) — {_bs_hdr.get('status', 'PROGRAMADO')}"
-                with st.expander(_exp_hdr, expanded=False):
-                    _render_single_match_breakdown(_m_item, _i_m)
-        else:
-            _render_single_match_breakdown(_all_screen_matches[_sel_idx], _sel_idx + 1)
-
-with st.expander(f"📋 VER REPORTE COMPLETO EN PANTALLA DE TODOS LOS PICKS SUGERIDOS ({selected_date.strftime('%d/%m/%Y')}) — ACIERTOS, FALLOS, VOID Y DATO OFICIAL", expanded=False):
-    _day_rep = _cached_audit_table_data((date_str,), _cur_bs_mtime)["days"][0]
-    st.markdown(
-        f"**Resumen de Cartelera ({_day_rep['date_label']}):** "
-        f"`{_day_rep['best_hits']} Aciertos (✅)` | `{_day_rep['best_misses']} Fallos (❌)` | "
-        f"`{_day_rep['best_voids']} Anuladas VOID (⚪)` | `{_day_rep['best_pending']} Por Jugar (🟢)` — "
-        f"**Efectividad Pick Principal:** `{_day_rep['best_hit_rate']}%` | "
-        f"**Las 4 Variables SGP ({_day_rep['vars_hits'] + _day_rep['vars_misses']} evaluadas):** `{_day_rep['vars_hits']} Aciertos / {_day_rep['vars_misses']} Fallos ({_day_rep['vars_hit_rate']}%)`"
+c_cal1, c_cal2, c_cal3, c_cal4, c_cal5, c_cal6, c_cal7, c_cal8, c_cal9 = st.columns(
+    [1.35, 0.72, 0.85, 0.72, 0.72, 0.72, 0.92, 0.92, 0.85]
+)
+with c_cal1:
+    st.date_input(
+        "Fecha",
+        key="main_screen_date_picker",
+        on_change=_on_main_date_change,
+        label_visibility="collapsed",
     )
-    _df_rows = []
-    for _idx_m, _mr in enumerate(_day_rep["matches"], 1):
-        _out_icon = "✅ ACIERTO" if _mr["best_outcome"] == "HIT" else ("❌ FALLO" if _mr["best_outcome"] == "MISS" else ("⚪ VOID 1.00" if _mr["best_outcome"] == "VOID" else "🟢 POR JUGAR"))
-        _v_summary = " | ".join([f"V{i+1}: {'✅' if v['outcome']=='HIT' else ('❌' if v['outcome']=='MISS' else ('⚪' if v['outcome']=='VOID' else '🟢'))} {v['pick']}" for i, v in enumerate(_mr["variables"])])
-        _df_rows.append({
-            "#": _idx_m,
-            "Hora": _mr["time"],
-            "Liga": _mr["league"],
-            "Partido": f"{_mr['match']} ({_mr['score']})",
-            "Pick Principal Sugerido (#1)": f"{_mr['best_pick']} (@{_mr['best_odds']:.2f})",
-            "Resultado #1": _out_icon,
-            "Dato Oficial en Acta": _mr["best_stat"],
-            "Las 4 Variables SGP del Partido": _v_summary,
-        })
-    if _df_rows:
-        st.dataframe(pd.DataFrame(_df_rows), use_container_width=True, hide_index=True)
+with c_cal2:
+    st.button(
+        "Hoy",
+        use_container_width=True,
+        key="btn_date_today",
+        type="primary" if selected_date == today_cdmx else "secondary",
+        on_click=_set_quick_date,
+        args=(today_cdmx,),
+    )
+with c_cal3:
+    st.button(
+        "Mañana",
+        use_container_width=True,
+        key="btn_date_tmrw",
+        type="primary" if selected_date == _d_tmrw else "secondary",
+        on_click=_set_quick_date,
+        args=(_d_tmrw,),
+    )
+with c_cal4:
+    st.button(
+        _fmt_d(_d_plus2),
+        use_container_width=True,
+        key="btn_date_plus2",
+        type="primary" if selected_date == _d_plus2 else "secondary",
+        on_click=_set_quick_date,
+        args=(_d_plus2,),
+    )
+with c_cal5:
+    st.button(
+        _fmt_d(_d_plus3),
+        use_container_width=True,
+        key="btn_date_plus3",
+        type="primary" if selected_date == _d_plus3 else "secondary",
+        on_click=_set_quick_date,
+        args=(_d_plus3,),
+    )
+with c_cal6:
+    st.button(
+        "Ayer",
+        use_container_width=True,
+        key="btn_date_yest",
+        type="primary" if selected_date == _d_yest else "secondary",
+        on_click=_set_quick_date,
+        args=(_d_yest,),
+    )
+with c_cal7:
+    if st.button("Sincronizar", use_container_width=True, key="btn_sync_espn_top", help="Actualiza marcadores, córners y tarjetas desde ESPN"):
+        with st.spinner("Sincronizando ESPN..."):
+            sync_soccer_date_from_espn(date_str, force=True)
+            st.cache_data.clear()
+        st.rerun()
+with c_cal8:
+    with popover_or_expander("Exportar PDF"):
+        st.caption(f"Reportes PDF · {selected_date.strftime('%d/%m/%Y')}")
+        _k0 = f"prep_pdf_all_match_{date_str}"
+        if st.button("Picks por Partido", key=f"btn_{_k0}", use_container_width=True):
+            st.session_state[_k0] = True
+        if st.session_state.get(_k0):
+            st.download_button(
+                label=f"Descargar ({selected_date.strftime('%d/%m')})",
+                data=_cached_complete_match_by_match_pdf(date_str, _cur_bs_mtime),
+                file_name=f"Reporte_TODOS_Los_Picks_Organizados_Por_Partido_{date_str}.pdf",
+                mime="application/pdf",
+                use_container_width=True,
+                key=f"dl_pdf_all_match_{date_str}",
+            )
+        _k1 = f"prep_pdf_day_{date_str}"
+        if st.button("Auditoría del Día", key=f"btn_{_k1}", use_container_width=True):
+            st.session_state[_k1] = True
+        if st.session_state.get(_k1):
+            st.download_button(
+                label=f"Descargar Auditoría ({selected_date.strftime('%d/%m')})",
+                data=_cached_pdf_bytes((date_str,), _cur_bs_mtime),
+                file_name=f"Reporte_Picks_Alfra_{date_str}.pdf",
+                mime="application/pdf",
+                use_container_width=True,
+                key=f"dl_pdf_day_{date_str}",
+            )
+        _k2 = "prep_pdf_all_weekend"
+        if st.button("Consolidado Histórico", key=f"btn_{_k2}", use_container_width=True):
+            st.session_state[_k2] = True
+        if st.session_state.get(_k2):
+            st.download_button(
+                label="Descargar Consolidado",
+                data=_cached_pdf_bytes(_all_dates_tuple, _all_bs_mtime),
+                file_name="Reporte_Auditoria_Picks_Alfra_Completo.pdf",
+                mime="application/pdf",
+                use_container_width=True,
+                key="dl_pdf_all_weekend",
+            )
+with c_cal9:
+    with popover_or_expander("Fuentes"):
+        st.markdown("""
+**Matriz Oficial de Cotejo (5 Fuentes):**
 
-with st.expander("🌐 VER MATRIZ OFICIAL DE COTEJO: ¿Contra qué páginas se verifica cada dato? (SofaScore, Playdoit, etc.)", expanded=False):
-    st.markdown("""
-    #### 🛡️ Certificación Oficial de Fuentes de Datos (100% Empírico):
-    Cada partido, momio, tarjeta, córner, clima, estadio y remate está auditado contra las 5 plataformas oficiales:
-
-    | Fuente Oficial | Rol de Validación Exigido | Datos Extraídos & Cotejados | Regla de Blindaje |
-    | :--- | :--- | :--- | :--- |
-    | **🟢 1. SofaScore** | Validación de Actas, XI Titular y SOT | • XI Titular oficial de cada equipo<br>• Tiros a puerta reales por jugador (SOT)<br>• Córners por equipo y totales<br>• Goles esperados (xG) en tiempo real | Si el jugador es suplente, se activa la Regla VOID. Se cotejan los remates a puerta directamente contra el boxscore de SofaScore. |
-    | **🟡 2. Playdoit / Altenar** | Casa de Apuestas Oficial del Usuario | • Cuotas y momios de los 50+ mercados<br>• Mercados de Crear Apuesta / SGP<br>• Margen del bookmaker y EV% | Momios de mercado reales para garantizar Valor Esperado positivo (+EV). Liquidación oficial a cuota 1.00 si no juega. |
-    | **🔵 3. Football-Data.co.uk** | Historial de Temporadas Oficiales | • 32 bases de datos históricas CSV<br>• 7,296 partidos oficiales de 26 ligas<br>• Columnas: HC, AC, HY, AY, HR, AR y Referee | Cálculo de distribuciones Poisson y Binomial Negativa con promedios empíricos reales de las últimas 3 temporadas. |
-    | **🟠 4. FlashScore** | Livescore Disciplinario, Estadios y Clima | • Marcadores minuto a minuto<br>• Designaciones federativas de árbitros oficiales<br>• Nombres oficiales de estadios, aforo, altitud y clima | Cruce disciplinario del colegiado con actas de federaciones (RFEF, FA, DFB, FIGC, FMF, AFA, CBF). |
-    | **🟣 5. FBref / Opta Sports** | Métricas Avanzadas Cuantitativas | • SOT/90 por jugador<br>• xG individual por tiro<br>• Ajuste matemático por Clima, Altitud y Árbitro | Calibración de cuotas justas en remates a puerta de delanteros para filtrar únicamente apuestas con certeza ≥ 82%. |
-    """)
-
-# -------------------------------------------------------------
-# MONITOR DINÁMICO DE PARTIDOS DE LA FECHA SELECCIONADA ("¿CÓMO VA? ¿SE PUEDE O NO?")
-# -------------------------------------------------------------
-cards_grid_html = []
-for _item in p100_auds:
-    _out = _item["outcome"]
-    if _out == "HIT":
-        _c_bg = "#064e3b"
-        _c_bdr = "#10b981"
-        _b_bg = "#047857"
-        _b_txt = "✅ ACIERTO CONFIRMADO"
-    elif _out == "MISS":
-        _c_bg = "#7f1d1d"
-        _c_bdr = "#ef4444"
-        _b_bg = "#991b1b"
-        _b_txt = "❌ FALLO DETECTADO"
-    elif _out == "IN_PROGRESS":
-        _c_bg = "#1e3a8a"
-        _c_bdr = "#3b82f6"
-        _b_bg = "#1d4ed8"
-        _b_txt = "⚡ EN VIVO — SÍ SE PUEDE"
-    else:
-        _c_bg = "#0f172a"
-        _c_bdr = "#10b981"
-        _b_bg = "#065f46"
-        _b_txt = "🟢 SÍ SE PUEDE ENTRAR"
-
-    cards_grid_html.append(f"""
-    <div style="background-color: {_c_bg}; border: 1px solid {_c_bdr}; border-radius: 8px; padding: 10px 14px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
-            <span style="color: #a7f3d0; font-size: 0.72rem; font-weight: bold;">{_item.get('match_status', 'PROGRAMADO')}</span>
-            <span style="background-color: {_b_bg}; color: #ecfdf5; font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; font-weight: bold;">{_b_txt}</span>
-        </div>
-        <div style="color: #ffffff; font-weight: bold; font-size: 0.98rem; margin: 3px 0;">{_item['match']}</div>
-        <div style="color: #fde047; font-size: 0.8rem; font-weight: 600;">🎯 {_item['pick']} ({f"~{_item['odds']}" if float(_item.get("odds", 0) or 0) > 1.0 else "N/D"})</div>
-        <div style="color: #cbd5e1; font-size: 0.75rem; margin-top: 2px;">📊 {_item['stat_actual']}</div>
-    </div>
-    """)
-
-cards_grid_str = " ".join([line.strip() for c in cards_grid_html for line in c.splitlines() if line.strip()])
-
-render_html(f"""
-<div style="background: linear-gradient(135deg, #091224 0%, #172554 50%, #0c1527 100%); border: 2px solid #10b981; border-radius: 12px; padding: 14px 18px; margin: 10px 0 20px 0; box-shadow: 0 4px 20px rgba(16, 185, 129, 0.25);">
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
-        <div style="display: flex; align-items: center; gap: 10px;">
-            <span style="background-color: #10b981; color: #022c22; font-weight: 900; font-size: 0.85rem; padding: 4px 10px; border-radius: 6px; letter-spacing: 0.5px;">⚡ MONITOR DE VIABILIDAD EN VIVO ({selected_date.strftime('%d/%m/%Y')})</span>
-            <span style="color: #6ee7b7; font-weight: bold; font-size: 0.95rem;">¿Cómo van los partidos de esta fecha y si se puede cobrar o entrar?</span>
-        </div>
-        <div>
-            <span style="background-color: {verdict_global_bg}; color: {verdict_global_col}; font-weight: 800; font-size: 0.88rem; padding: 5px 14px; border-radius: 6px; border: 1px solid {verdict_global_col};">
-                {verdict_global_badge}
-            </span>
-        </div>
-    </div>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px;">
-        {cards_grid_str}
-    </div>
-    <div style="margin-top: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-top: 1px dashed #334155; padding-top: 8px;">
-        <span style="color: #94a3b8; font-size: 0.84rem;">
-            👉 <b>Selecciona cualquier franja abajo</b> para ver Clima, Estadio, Árbitro, Plantillas 2026/27 y Cotejo en las 5 Páginas de cada juego.
-        </span>
-        <span style="color: #facc15; font-size: 0.84rem; font-weight: bold;">
-            🪜 Estado Reto Escalera ({selected_date.strftime('%d/%m/%Y')}): {esc_status_str}
-        </span>
-    </div>
-</div>
+| Fuente | Datos Verificados |
+| :--- | :--- |
+| **SofaScore** | XI Titular, remates a puerta (SOT), córners, xG |
+| **Playdoit / Altenar** | Cuotas reales, SGP / Crear Apuesta, regla VOID |
+| **Football-Data** | Historial CSV (7,296 partidos / 26 ligas) |
+| **FlashScore** | Marcadores, árbitros federativos, estadios, clima |
+| **FBref / Opta** | SOT/90, xG por tiro, ajuste contextual |
 """)
 
-with st.expander(f"📋 VER LOS {slots_data['total_matches']} PARTIDOS REALES DE LA CARTELERA OFICIAL ESPN ({selected_date.strftime('%d/%m/%Y')}) — Marcadores, Córners, Tarjetas y Estadios", expanded=(date_str == "20261108")):
-    _all_day_rows = []
-    for _sl in slots_data.get("slots", []):
-        for _m_row in _sl.get("matches", []):
-            _m_title = f"{_m_row['home']} vs {_m_row['away']}"
-            _bs_r = get_match_boxscore(_m_title, match_date=date_str, match_time_hint=_m_row.get("time_cdmx"))
-            _sc_str = _bs_r.get("score", "vs")
-            _ht_str = f"{_bs_r.get('ht_home', 0)}-{_bs_r.get('ht_away', 0)}" if "FINALIZADO" in _bs_r.get("status", "") else "-"
-            _crn_str = f"{_bs_r.get('home_corners', 0)} - {_bs_r.get('away_corners', 0)} ({_bs_r.get('total_corners', 0)})" if "FINALIZADO" in _bs_r.get("status", "") else "-"
-            _crd_str = f"{_bs_r.get('home_cards', 0)} - {_bs_r.get('away_cards', 0)} ({_bs_r.get('total_cards', 0)})" if "FINALIZADO" in _bs_r.get("status", "") else "-"
-            _all_day_rows.append({
-                "Hora CDMX": _m_row.get("time_cdmx", "12:00"),
-                "Liga Oficial": _m_row.get("league", ""),
-                "Partido Oficial ESPN": _m_title,
-                "Estado": _bs_r.get("status", "PROGRAMADO"),
-                "Marcador FT": _sc_str,
-                "1er Tiempo (HT)": _ht_str,
-                "Córners (L-V / Tot)": _crn_str,
-                "Tarjetas (L-V / Tot)": _crd_str,
-                "Estadio Oficial": _m_row.get("venue_name") or "Sede Oficial Verificada"
-            })
-    if _all_day_rows:
-        st.dataframe(pd.DataFrame(_all_day_rows), use_container_width=True, hide_index=True)
+# -------------------------------------------------------------
+# FRANJA EJECUTIVA DE 4 KPIS (VISIBLES SOBRE EL PLIEGUE)
+# -------------------------------------------------------------
+_eval_dia = audit_top['hits_count'] + audit_top['misses_count']
+_kpi_aud_val = f"{audit_top['hits_count']}/{_eval_dia}" if _eval_dia > 0 else f"{audit_top['pending_count']} pend."
+_kpi_aud_sub = f"{audit_top['hit_rate_pct']}% efectividad · {audit_top['pending_count']} pend. · VOID activo" if _eval_dia > 0 else f"{audit_top['void_count']} VOID · Regla titular activa"
+_kpi_aud_tone = "emerald" if (_eval_dia > 0 and audit_top['hit_rate_pct'] >= 70) else ("amber" if _eval_dia > 0 else "sky")
 
+render_kpi_strip([
+    {
+        "label": f"Cartelera {selected_date.strftime('%d/%m/%Y')}",
+        "value": f"{slots_data['total_matches']} partidos",
+        "sub": f"{len(TICKET_100X)} selecciones en parlay · 26 ligas",
+        "tone": "sky",
+    },
+    {
+        "label": f"Parlay Principal ({parlay_odds_val}x)",
+        "value": p100_status_txt,
+        "sub": f"Con 50 MXN → {(50.0 * parlay_odds_val):,.0f} MXN pot.",
+        "tone": p100_tone,
+    },
+    {
+        "label": "Reto Escalera",
+        "value": _esc_kpi_val,
+        "sub": esc_status_str,
+        "tone": _esc_kpi_tone,
+    },
+    {
+        "label": "Auditoría del Día",
+        "value": _kpi_aud_val,
+        "sub": _kpi_aud_sub,
+        "tone": _kpi_aud_tone,
+    },
+])
+
+# -------------------------------------------------------------
+# PESTAÑAS PRINCIPALES (INMEDIATAMENTE ABOVE THE FOLD)
+# -------------------------------------------------------------
 t_slots, t_sgp, t_parlay, t_escalera, t_sniper, t_audit, t_chat, t_learn = st.tabs([
-    f"⏰ Cartelera ({slots_data['total_matches']})",
-    "🎯 Matchups & SGP",
-    "🎟️ Parlays",
-    "🪜 Escalera",
-    "💎 Sniper +EV",
-    "✅ Auditoría",
-    "💬 Asistente IA",
-    "🧠 Autoaprendizaje"
+    f"Cartelera ({slots_data['total_matches']})",
+    "Matchups & SGP",
+    "Parlays",
+    "Escalera",
+    "Sniper +EV",
+    "Auditoría",
+    "Asistente IA",
+    "Autoaprendizaje",
 ])
 
 with t_slots:
     from hourly_slots_engine import analyze_match_for_slot
 
-    st.markdown("### ⏰ Partidos y Combinadas Organizados por Rango Horario (Hora CDMX / México)")
-    st.caption(f"Se encontraron **{slots_data['total_matches']} partidos oficiales** en las 26 ligas. Selecciona CUALQUIER partido de cada horario para ver sus 4 variables o consulta el resumen auditado de toda la franja:")
+    _cart_view = st.radio(
+        "Vista de cartelera",
+        ["Monitor & Picks por Partido", "Franjas Horarias", "Tabla ESPN & Reporte"],
+        horizontal=True,
+        label_visibility="collapsed",
+        key=f"soccer_cart_view_{date_str}",
+    )
 
-    first_non_empty_slot = next((s["slot_id"] for s in slots_data["slots"] if s["total_matches"] > 0), 1)
-    for sl in slots_data["slots"]:
-        with st.expander(f"{sl['title']} ➔ {sl['total_matches']} Partidos Disponibles ({sl['featured_text']})", expanded=(sl["slot_id"] == first_non_empty_slot)):
-            if not sl["matches"]:
-                st.info("No hay partidos programados para esta franja horaria.")
-                continue
+    if _cart_view == "Monitor & Picks por Partido":
+        render_section_header(
+            f"Monitor en Vivo · {selected_date.strftime('%d/%m/%Y')}",
+            f"{slots_data['total_matches']} partidos oficiales · Escalera: {esc_status_str}",
+            right_badge=verdict_global_badge,
+            right_tone=verdict_global_tone,
+        )
 
-            # 1. Selector interactivo para analizar CUALQUIER partido de esta franja
-            match_labels = [f"⏰ {m['time_cdmx']} hs | [{m['league']}] {m['home']} vs {m['away']}" for m in sl["matches"]]
-            sel_m_idx = st.selectbox(
-                f"🎯 Elige qué partido analizar de este horario ({sl['total_matches']} disponibles):",
-                range(len(match_labels)),
-                format_func=lambda i: match_labels[i],
-                key=f"slot_sel_{sl['slot_id']}"
-            )
-            m_chosen = sl["matches"][sel_m_idx]
-
-            # Análisis dinámico de 4 variables para el partido elegido
-            sgp = analyze_match_for_slot(m_chosen)
-            l_h1 = get_team_logo(m_chosen['home'])
-            l_a1 = get_team_logo(m_chosen['away'])
-
-            # Auditoría y Marcador Oficial en Vivo
-            bs_match_sel = get_match_boxscore(f"{m_chosen['home']} vs {m_chosen['away']}", match_date=date_str, match_time_hint=m_chosen.get("time_cdmx"))
-            m_status_str = bs_match_sel.get("status", "PROGRAMADO")
-            m_score_str = bs_match_sel.get("score", "vs")
-            
-            if "FINALIZADO" in m_status_str:
-                m_header_badge = f'<span style="background-color: #064e3b; color: #6ee7b7; border: 1px solid #10b981; padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 0.82rem;">🏁 FINALIZADO: {m_score_str} (Cotejado SofaScore)</span>'
-            elif "EN CURSO" in m_status_str or "EN JUEGO" in m_status_str:
-                m_header_badge = f'<span style="background-color: #1e3a8a; color: #93c5fd; border: 1px solid #3b82f6; padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 0.82rem;">⚡ EN VIVO: {m_score_str} ({m_status_str})</span>'
+        # Redesigned clean dark match cards (replacing loud solid red/green wall)
+        cards_grid_html = []
+        for _item in p100_auds:
+            _out = _item["outcome"]
+            if _out == "HIT":
+                _tone, _b_txt = "hit", "ACIERTO"
+            elif _out == "MISS":
+                _tone, _b_txt = "miss", "FALLO"
+            elif _out == "IN_PROGRESS":
+                _tone, _b_txt = "live", "EN VIVO"
+            elif _out == "VOID":
+                _tone, _b_txt = "void", "VOID 1.00"
             else:
-                m_header_badge = f'<span style="background-color: #1e293b; color: #94a3b8; border: 1px solid #334155; padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 0.82rem;">⏳ PROGRAMADO ({m_chosen["time_cdmx"]} hs CDMX)</span>'
+                _tone, _b_txt = "pending", "PROGRAMADO"
 
-            render_html(f"""
-            <div style="background: linear-gradient(135deg, #090e1a 0%, #172554 50%, #0d1527 100%); border: 2px solid #3b82f6; border-radius: 12px; padding: 18px 22px; margin-bottom: 16px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
-                    <div style="display: flex; align-items: center; gap: 14px;">
-                        <img src="{l_h1}" style="width: 54px; height: 54px; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5));">
-                        <div>
-                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 3px;">
-                                <span class="badge-source">{m_chosen['league']} • ⏰ {m_chosen['time_cdmx']} hs</span>
-                                {m_header_badge}
+            _odds_f = float(_item.get("odds", 0) or 0)
+            _odds_lbl = f"@{_odds_f:.2f}" if _odds_f > 1.0 else "N/D"
+            _prob_f = float(_item.get("prob", 0) or 0)
+            cards_grid_html.append(render_match_card(
+                league=_item.get("league") or "FÚTBOL",
+                time_cdmx=_item.get("match_status", "PROGRAMADO"),
+                match_title=_item.get("match", ""),
+                status_label=_b_txt,
+                status_tone=_tone,
+                pick_text=_item.get("pick", ""),
+                prob_pct=_prob_f,
+                odds_text=_odds_lbl,
+                meta_line="",
+                stat_line=_item.get("stat_actual", ""),
+                score_text="",
+                league_class="aq-lg-soccer",
+            ))
+
+        if cards_grid_html:
+            render_cards_grid(cards_grid_html)
+        else:
+            st.info(f"Sin partidos de boleto principal para {selected_date.strftime('%d/%m/%Y')}. Elige otra fecha arriba.")
+
+        # Desglose completo partido por partido (~35 mercados)
+        _all_screen_matches = [m for s in slots_data.get("slots", []) for m in s.get("matches", [])]
+        if _all_screen_matches:
+            render_section_header(
+                "Desglose por Partido (~35 mercados)",
+                "Cruza historial de temporada, ataque vs defensa, árbitro y cuotas reales de mayor a menor probabilidad.",
+            )
+            _ctrl_col1, _ctrl_col2 = st.columns([2.8, 1.0])
+            with _ctrl_col1:
+                _m_labels = [
+                    f"#{i+1} [{m.get('time_cdmx', '12:00')} hs · {m.get('league', '')}] {m['home']} vs {m['away']}"
+                    for i, m in enumerate(_all_screen_matches)
+                ]
+                _sel_idx = st.selectbox(
+                    "Selecciona un partido:",
+                    range(len(_m_labels)),
+                    format_func=lambda i: _m_labels[i],
+                    key=f"soccer_screen_m_sel_{date_str}",
+                    label_visibility="collapsed",
+                )
+            with _ctrl_col2:
+                _view_all_matches = st.checkbox(
+                    "Expandir todos",
+                    value=False,
+                    key=f"soccer_expall_{date_str}",
+                )
+
+            def _render_single_match_breakdown(m_obj, match_idx):
+                _sgp = analyze_match_for_slot(m_obj)
+                _bs = get_match_boxscore(f"{m_obj['home']} vs {m_obj['away']}", match_date=date_str, match_time_hint=m_obj.get("time_cdmx"))
+                _st_score = _bs.get("score", "vs")
+                _st_status = _bs.get("status", "PROGRAMADO")
+                _st_tone = "hit" if "FINALIZADO" in _st_status else ("live" if "EN JUEGO" in _st_status else "pending")
+
+                _ref = _sgp.get("referee_data", {})
+                _ref_name = _ref.get("name") or "Colegiado Oficial Federativo"
+                _ref_cards = float(_ref.get("cards_per_game", 4.2) or 4.2)
+                _stad = _sgp.get("stadium_data", {})
+                _stad_name = _stad.get("name") or m_obj.get("venue_name") or "Sede Oficial"
+                _stad_city = _stad.get("city") or "Sede Verificada"
+
+                render_html(f"""
+<div class="aq-match-hdr">
+    <div>
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+            <span class="aq-badge aq-badge--{_st_tone}">{escape_txt(_st_status)}</span>
+            <span class="aq-time">{escape_txt(m_obj.get('time_cdmx', '12:00'))} hs CDMX · {escape_txt(m_obj.get('league', ''))}</span>
+        </div>
+        <div style="font-size:1.05rem; font-weight:700; color:#f8fafc;">
+            {escape_txt(m_obj['home'])} vs {escape_txt(m_obj['away'])}
+            <span class="aq-score" style="margin-left:8px; color:#fcd34d;">{escape_txt(_st_score)}</span>
+        </div>
+    </div>
+    <div style="text-align:right; font-size:0.76rem; color:#94a3b8; line-height:1.45;">
+        <div>{escape_txt(_stad_name)} ({escape_txt(_stad_city)})</div>
+        <div>Árbitro: <b style="color:#cbd5e1;">{escape_txt(_ref_name)}</b> · ~{_ref_cards:.1f} tarj/juego</div>
+    </div>
+</div>
+""")
+
+                _raw_vars = _sgp.get("variables", [])
+                if not _raw_vars:
+                    st.info("No hay mercados disponibles para este partido.")
+                    return
+
+                _top4 = _raw_vars[:4]
+                _top4_html = []
+                for _k, _v in enumerate(_top4, 1):
+                    _p_val = float(_v.get("prob", 50.0))
+                    _aud = audit_individual_pick_empirically({
+                        "match": f"{m_obj['home']} vs {m_obj['away']}",
+                        "pick": _v.get("pick"),
+                        "odds": _v.get("odds", 1.25),
+                        "time": m_obj.get("time_cdmx"),
+                    }, match_date=date_str)
+                    _out = _aud.get("outcome", "PENDING")
+                    _out_tone = "hit" if _out == "HIT" else ("miss" if _out == "MISS" else ("void" if _out == "VOID" else "pending"))
+                    _out_lbl = "ACIERTO" if _out == "HIT" else ("FALLO" if _out == "MISS" else ("VOID 1.00" if _out == "VOID" else "POR JUGAR"))
+                    _ev_str = _v.get("ev") or (
+                        f"{(float(_v.get('prob', 0))/100.0 * float(_v.get('odds', 1.0)) - 1.0)*100.0:+.1f}%"
+                        if _v.get("prob") and _v.get("odds") else "N/D"
+                    )
+                    _top4_html.append(render_match_card(
+                        league=f"PICK #{_k}",
+                        time_cdmx=f"Justa {_v.get('fair_odds', '')}",
+                        match_title=_v.get("pick", ""),
+                        status_label=_out_lbl,
+                        status_tone=_out_tone,
+                        pick_text=f"EV: {_ev_str}",
+                        prob_pct=_p_val,
+                        odds_text=f"@{_v.get('odds', 1.25)}",
+                        meta_line="",
+                        stat_line=_aud.get("stat_actual", ""),
+                        league_class="aq-lg-soccer",
+                    ))
+                render_cards_grid(_top4_html)
+
+                _p_rows = []
+                for _idx_v, _v in enumerate(_raw_vars, 1):
+                    _aud_row = audit_individual_pick_empirically({
+                        "match": f"{m_obj['home']} vs {m_obj['away']}",
+                        "pick": _v.get("pick"),
+                        "odds": _v.get("odds", 1.25),
+                        "time": m_obj.get("time_cdmx"),
+                    }, match_date=date_str)
+                    _out_r = _aud_row.get("outcome", "PENDING")
+                    _out_badge = "ACIERTO" if _out_r == "HIT" else ("FALLO" if _out_r == "MISS" else ("VOID 1.00" if _out_r == "VOID" else "POR JUGAR"))
+                    _p_rows.append({
+                        "#": _idx_v,
+                        "Prob.": f"{float(_v.get('prob', 50.0)):.1f}%",
+                        "Mercado / Predicción": _v.get("pick", ""),
+                        "Momio Casa": str(_v.get("odds", "")),
+                        "Cuota Justa": str(_v.get("fair_odds", "")),
+                        "Valor (+EV)": str(_v.get("ev", "")),
+                        "Resultado": _out_badge,
+                        "Acta ESPN": _aud_row.get("stat_actual", ""),
+                    })
+                if _p_rows:
+                    st.dataframe(pd.DataFrame(_p_rows), use_container_width=True, hide_index=True)
+
+            if _view_all_matches:
+                for _i_m, _m_item in enumerate(_all_screen_matches, 1):
+                    _bs_hdr = get_match_boxscore(f"{_m_item['home']} vs {_m_item['away']}", match_date=date_str, match_time_hint=_m_item.get("time_cdmx"))
+                    _exp_hdr = f"#{_i_m} [{_m_item.get('time_cdmx', '12:00')} hs · {_m_item.get('league', '')}] {_m_item['home']} vs {_m_item['away']} ({_bs_hdr.get('score', 'vs')}) — {_bs_hdr.get('status', 'PROGRAMADO')}"
+                    with st.expander(_exp_hdr, expanded=False):
+                        _render_single_match_breakdown(_m_item, _i_m)
+            else:
+                _render_single_match_breakdown(_all_screen_matches[_sel_idx], _sel_idx + 1)
+
+    elif _cart_view == "Tabla ESPN & Reporte":
+        render_section_header(
+            f"Calendario Oficial ESPN · {selected_date.strftime('%d/%m/%Y')}",
+            f"{slots_data['total_matches']} partidos reales — marcadores, córners, tarjetas y estadios.",
+        )
+        _all_day_rows = []
+        for _sl in slots_data.get("slots", []):
+            for _m_row in _sl.get("matches", []):
+                _m_title = f"{_m_row['home']} vs {_m_row['away']}"
+                _bs_r = get_match_boxscore(_m_title, match_date=date_str, match_time_hint=_m_row.get("time_cdmx"))
+                _sc_str = _bs_r.get("score", "vs")
+                _ht_str = f"{_bs_r.get('ht_home', 0)}-{_bs_r.get('ht_away', 0)}" if "FINALIZADO" in _bs_r.get("status", "") else "-"
+                _crn_str = f"{_bs_r.get('home_corners', 0)} - {_bs_r.get('away_corners', 0)} ({_bs_r.get('total_corners', 0)})" if "FINALIZADO" in _bs_r.get("status", "") else "-"
+                _crd_str = f"{_bs_r.get('home_cards', 0)} - {_bs_r.get('away_cards', 0)} ({_bs_r.get('total_cards', 0)})" if "FINALIZADO" in _bs_r.get("status", "") else "-"
+                _all_day_rows.append({
+                    "Hora CDMX": _m_row.get("time_cdmx", "12:00"),
+                    "Liga": _m_row.get("league", ""),
+                    "Partido": _m_title,
+                    "Estado": _bs_r.get("status", "PROGRAMADO"),
+                    "FT": _sc_str,
+                    "HT": _ht_str,
+                    "Córners": _crn_str,
+                    "Tarjetas": _crd_str,
+                    "Estadio": _m_row.get("venue_name") or "Sede Oficial",
+                })
+        if _all_day_rows:
+            st.dataframe(pd.DataFrame(_all_day_rows), use_container_width=True, hide_index=True)
+
+        render_section_header(
+            f"Reporte Completo de Picks Sugeridos · {selected_date.strftime('%d/%m/%Y')}",
+            "Aciertos, fallos, VOID y dato oficial en acta.",
+        )
+        _day_rep = _cached_audit_table_data((date_str,), _cur_bs_mtime)["days"][0]
+        st.caption(
+            f"Pick #1: **{_day_rep['best_hits']} aciertos** · **{_day_rep['best_misses']} fallos** · "
+            f"**{_day_rep['best_voids']} VOID** · **{_day_rep['best_pending']} pend.** "
+            f"(**{_day_rep['best_hit_rate']}%**)  |  "
+            f"Variables SGP ({_day_rep['vars_hits'] + _day_rep['vars_misses']} eval.): "
+            f"**{_day_rep['vars_hits']}/{_day_rep['vars_hits'] + _day_rep['vars_misses']} ({_day_rep['vars_hit_rate']}%)**"
+        )
+        _df_rows = []
+        for _idx_m, _mr in enumerate(_day_rep["matches"], 1):
+            _out_icon = "ACIERTO" if _mr["best_outcome"] == "HIT" else ("FALLO" if _mr["best_outcome"] == "MISS" else ("VOID 1.00" if _mr["best_outcome"] == "VOID" else "POR JUGAR"))
+            _v_summary = " | ".join([f"V{i+1}: {'OK' if v['outcome']=='HIT' else ('X' if v['outcome']=='MISS' else ('VOID' if v['outcome']=='VOID' else 'PEND'))} {v['pick']}" for i, v in enumerate(_mr["variables"])])
+            _df_rows.append({
+                "#": _idx_m,
+                "Hora": _mr["time"],
+                "Liga": _mr["league"],
+                "Partido": f"{_mr['match']} ({_mr['score']})",
+                "Pick #1": f"{_mr['best_pick']} (@{_mr['best_odds']:.2f})",
+                "Resultado": _out_icon,
+                "Dato Acta": _mr["best_stat"],
+                "4 Variables SGP": _v_summary,
+            })
+        if _df_rows:
+            st.dataframe(pd.DataFrame(_df_rows), use_container_width=True, hide_index=True)
+
+    else:
+        render_section_header(
+            "Franjas Horarias · Hora CDMX",
+            f"{slots_data['total_matches']} partidos oficiales distribuidos por bloque horario.",
+        )
+        first_non_empty_slot = next((s["slot_id"] for s in slots_data["slots"] if s["total_matches"] > 0), 1)
+        for sl in slots_data["slots"]:
+            with st.expander(f"{sl['title']} ➔ {sl['total_matches']} Partidos Disponibles ({sl['featured_text']})", expanded=(sl["slot_id"] == first_non_empty_slot)):
+                if not sl["matches"]:
+                    st.info("No hay partidos programados para esta franja horaria.")
+                    continue
+
+                # 1. Selector interactivo para analizar CUALQUIER partido de esta franja
+                match_labels = [f"⏰ {m['time_cdmx']} hs | [{m['league']}] {m['home']} vs {m['away']}" for m in sl["matches"]]
+                sel_m_idx = st.selectbox(
+                    f"🎯 Elige qué partido analizar de este horario ({sl['total_matches']} disponibles):",
+                    range(len(match_labels)),
+                    format_func=lambda i: match_labels[i],
+                    key=f"slot_sel_{sl['slot_id']}"
+                )
+                m_chosen = sl["matches"][sel_m_idx]
+
+                # Análisis dinámico de 4 variables para el partido elegido
+                sgp = analyze_match_for_slot(m_chosen)
+                l_h1 = get_team_logo(m_chosen['home'])
+                l_a1 = get_team_logo(m_chosen['away'])
+
+                # Auditoría y Marcador Oficial en Vivo
+                bs_match_sel = get_match_boxscore(f"{m_chosen['home']} vs {m_chosen['away']}", match_date=date_str, match_time_hint=m_chosen.get("time_cdmx"))
+                m_status_str = bs_match_sel.get("status", "PROGRAMADO")
+                m_score_str = bs_match_sel.get("score", "vs")
+
+                if "FINALIZADO" in m_status_str:
+                    m_header_badge = f'<span style="background-color: #064e3b; color: #6ee7b7; border: 1px solid #10b981; padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 0.82rem;">🏁 FINALIZADO: {m_score_str} (Cotejado SofaScore)</span>'
+                elif "EN CURSO" in m_status_str or "EN JUEGO" in m_status_str:
+                    m_header_badge = f'<span style="background-color: #1e3a8a; color: #93c5fd; border: 1px solid #3b82f6; padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 0.82rem;">⚡ EN VIVO: {m_score_str} ({m_status_str})</span>'
+                else:
+                    m_header_badge = f'<span style="background-color: #1e293b; color: #94a3b8; border: 1px solid #334155; padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 0.82rem;">⏳ PROGRAMADO ({m_chosen["time_cdmx"]} hs CDMX)</span>'
+
+                render_html(f"""
+                <div style="background: linear-gradient(135deg, #090e1a 0%, #172554 50%, #0d1527 100%); border: 2px solid #3b82f6; border-radius: 12px; padding: 18px 22px; margin-bottom: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+                        <div style="display: flex; align-items: center; gap: 14px;">
+                            <img src="{l_h1}" style="width: 54px; height: 54px; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5));">
+                            <div>
+                                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 3px;">
+                                    <span class="badge-source">{m_chosen['league']} • ⏰ {m_chosen['time_cdmx']} hs</span>
+                                    {m_header_badge}
+                                </div>
+                                <h2 style="margin: 3px 0 2px 0; color: #fff; font-size: 1.45rem;">{m_chosen['home']} <span style="color: #ef4444; font-size: 0.95rem; margin: 0 4px;">VS</span> {m_chosen['away']}</h2>
+                                <span style="color: #93c5fd; font-size: 0.88rem;">
+                                    Análisis de 4 Variables Correlacionadas (Crear Apuesta / SGP) • Marcador: <b style="color: #facc15;">{m_score_str}</b>
+                                </span>
                             </div>
-                            <h2 style="margin: 3px 0 2px 0; color: #fff; font-size: 1.45rem;">{m_chosen['home']} <span style="color: #ef4444; font-size: 0.95rem; margin: 0 4px;">VS</span> {m_chosen['away']}</h2>
-                            <span style="color: #93c5fd; font-size: 0.88rem;">
-                                Análisis de 4 Variables Correlacionadas (Crear Apuesta / SGP) • Marcador: <b style="color: #facc15;">{m_score_str}</b>
-                            </span>
+                            <img src="{l_a1}" style="width: 54px; height: 54px; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5));">
                         </div>
-                        <img src="{l_a1}" style="width: 54px; height: 54px; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5));">
-                    </div>
-                    <div style="text-align: right; background-color: #080f1d; padding: 12px 18px; border-radius: 10px; border: 1px solid #1e3a8a; min-width: 220px;">
-                        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px;">
-                            <span style="color: #94a3b8; font-size: 0.75rem; text-transform: uppercase; font-weight: bold;">Cuota SGP Partido</span>
-                            <b style="color: #10b981; font-size: 1.6rem;">{sgp['combined_odds']}x</b>
+                        <div style="text-align: right; background-color: #080f1d; padding: 12px 18px; border-radius: 10px; border: 1px solid #1e3a8a; min-width: 220px;">
+                            <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px;">
+                                <span style="color: #94a3b8; font-size: 0.75rem; text-transform: uppercase; font-weight: bold;">Cuota SGP Partido</span>
+                                <b style="color: #10b981; font-size: 1.6rem;">{sgp['combined_odds']}x</b>
+                            </div>
+                            <div style="background-color: #064e3b; border: 1px solid #10b981; border-radius: 6px; padding: 3px 8px; margin: 4px 0; text-align: center;">
+                                <span style="color: #6ee7b7; font-size: 0.85rem; font-weight: 800;">🎯 Prob. Estimada: {sgp.get('combined_prob', 44.5):.1f}%</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.76rem; color: #94a3b8; margin-bottom: 4px;">
+                                <span>Cuota Justa: <b style="color: #38bdf8;">~{sgp.get('fair_odds', 2.25)}x</b></span>
+                                <span>Valor: <b style="color: #c084fc;">{sgp.get('ev_pct', 25.0):+.1f}% EV</b></span>
+                            </div>
+                            <span style="color: #facc15; font-size: 0.82rem; font-weight: 600;">{sgp['target_payout']}</span>
                         </div>
-                        <div style="background-color: #064e3b; border: 1px solid #10b981; border-radius: 6px; padding: 3px 8px; margin: 4px 0; text-align: center;">
-                            <span style="color: #6ee7b7; font-size: 0.85rem; font-weight: 800;">🎯 Prob. Estimada: {sgp.get('combined_prob', 44.5):.1f}%</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; font-size: 0.76rem; color: #94a3b8; margin-bottom: 4px;">
-                            <span>Cuota Justa: <b style="color: #38bdf8;">~{sgp.get('fair_odds', 2.25)}x</b></span>
-                            <span>Valor: <b style="color: #c084fc;">{sgp.get('ev_pct', 25.0):+.1f}% EV</b></span>
-                        </div>
-                        <span style="color: #facc15; font-size: 0.82rem; font-weight: 600;">{sgp['target_payout']}</span>
                     </div>
                 </div>
-            </div>
-            """)
+                """)
 
-            st.markdown(f"**📊 Picks del Encuentro Ordenados de Mayor a Menor Probabilidad (Top 6 para {sgp['match']}):**")
-            cols_v = st.columns(2)
-            for idx, v in enumerate(sgp.get("top_variables", sgp["variables"][:6])):
-                with cols_v[idx % 2]:
-                    v_prob = float(v.get("prob", 80.0))
-                    v_fair = round(v.get("fair_odds", round(100.0 / max(1.0, v_prob), 2)), 2)
-                    v_ev = round(v.get("ev_pct", round(((v_prob / 100.0) * v["odds"] - 1.0) * 100.0, 1)), 1)
-                    status_html = f'<span style="background-color: #064e3b; color: #6ee7b7; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; font-weight: bold;">{v.get("status", "🟢 Confirmado")}</span>' if "status" in v else ''
-                    
-                    if v_prob >= 82.0:
-                        badge_prob_bg = "#064e3b"
-                        badge_prob_color = "#34d399"
-                        border_prob = "#10b981"
-                        prob_label = f"🎯 Probabilidad de Ocurrencia: {v_prob:.1f}%"
-                        seal_html = '<span style="color: #34d399; font-size: 0.78rem; font-weight: 700;">🔥 ALTA CERTEZA (Apto Escalera)</span>'
-                        bar_grad = "linear-gradient(90deg, #059669 0%, #10b981 100%)"
-                    elif v_prob >= 75.0:
-                        badge_prob_bg = "#1e3a8a"
-                        badge_prob_color = "#93c5fd"
-                        border_prob = "#3b82f6"
-                        prob_label = f"📊 Probabilidad Sólida: {v_prob:.1f}%"
-                        seal_html = '<span style="color: #93c5fd; font-size: 0.78rem; font-weight: 700;">⚡ BUENA PROBABILIDAD (Apto Parlay)</span>'
-                        bar_grad = "linear-gradient(90deg, #2563eb 0%, #38bdf8 100%)"
-                    else:
-                        badge_prob_bg = "#451a03"
-                        badge_prob_color = "#fbbf24"
-                        border_prob = "#b45309"
-                        prob_label = f"⚠️ Probabilidad Moderada: {v_prob:.1f}%"
-                        seal_html = '<span style="color: #fbbf24; font-size: 0.78rem; font-weight: 700;">⚠️ RIESGO MEDIO (Prioriza cuota más alta)</span>'
-                        bar_grad = "linear-gradient(90deg, #d97706 0%, #f59e0b 100%)"
+                st.markdown(f"**📊 Picks del Encuentro Ordenados de Mayor a Menor Probabilidad (Top 6 para {sgp['match']}):**")
+                cols_v = st.columns(2)
+                for idx, v in enumerate(sgp.get("top_variables", sgp["variables"][:6])):
+                    with cols_v[idx % 2]:
+                        v_prob = float(v.get("prob", 80.0))
+                        v_fair = round(v.get("fair_odds", round(100.0 / max(1.0, v_prob), 2)), 2)
+                        v_ev = round(v.get("ev_pct", round(((v_prob / 100.0) * v["odds"] - 1.0) * 100.0, 1)), 1)
+                        status_html = f'<span style="background-color: #064e3b; color: #6ee7b7; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; font-weight: bold;">{v.get("status", "🟢 Confirmado")}</span>' if "status" in v else ''
 
-                    # Auditoría empírica individual en tiempo real de cada variable
-                    aud_v = audit_individual_pick_empirically({
-                        "match": f"{m_chosen['home']} vs {m_chosen['away']}",
-                        "pick": v["market"],
-                        "odds": v["odds"],
-                        "time": m_chosen.get("time_cdmx"),
-                        "date_str": date_str
-                    }, match_date=date_str)
-                    
-                    if aud_v["outcome"] == "HIT":
-                        aud_bg = "#064e3b"
-                        aud_col = "#6ee7b7"
-                        aud_border = "#10b981"
-                    elif aud_v["outcome"] == "MISS":
-                        aud_bg = "#7f1d1d"
-                        aud_col = "#fca5a5"
-                        aud_border = "#ef4444"
-                    elif aud_v["outcome"] == "VOID":
-                        aud_bg = "#1e3a8a"
-                        aud_col = "#93c5fd"
-                        aud_border = "#64748b"
-                    elif aud_v["outcome"] == "IN_PROGRESS":
-                        aud_bg = "#451a03"
-                        aud_col = "#fde047"
-                        aud_border = "#f59e0b"
-                    else:
-                        aud_bg = "#111827"
-                        aud_col = "#94a3b8"
-                        aud_border = "#374151"
+                        if v_prob >= 82.0:
+                            badge_prob_bg = "#064e3b"
+                            badge_prob_color = "#34d399"
+                            border_prob = "#10b981"
+                            prob_label = f"🎯 Probabilidad de Ocurrencia: {v_prob:.1f}%"
+                            seal_html = '<span style="color: #34d399; font-size: 0.78rem; font-weight: 700;">🔥 ALTA CERTEZA (Apto Escalera)</span>'
+                            bar_grad = "linear-gradient(90deg, #059669 0%, #10b981 100%)"
+                        elif v_prob >= 75.0:
+                            badge_prob_bg = "#1e3a8a"
+                            badge_prob_color = "#93c5fd"
+                            border_prob = "#3b82f6"
+                            prob_label = f"📊 Probabilidad Sólida: {v_prob:.1f}%"
+                            seal_html = '<span style="color: #93c5fd; font-size: 0.78rem; font-weight: 700;">⚡ BUENA PROBABILIDAD (Apto Parlay)</span>'
+                            bar_grad = "linear-gradient(90deg, #2563eb 0%, #38bdf8 100%)"
+                        else:
+                            badge_prob_bg = "#451a03"
+                            badge_prob_color = "#fbbf24"
+                            border_prob = "#b45309"
+                            prob_label = f"⚠️ Probabilidad Moderada: {v_prob:.1f}%"
+                            seal_html = '<span style="color: #fbbf24; font-size: 0.78rem; font-weight: 700;">⚠️ RIESGO MEDIO (Prioriza cuota más alta)</span>'
+                            bar_grad = "linear-gradient(90deg, #d97706 0%, #f59e0b 100%)"
 
-                    audit_pill_html = f"""
-                    <div style="background-color: {aud_bg}; border: 1px solid {aud_border}; border-radius: 6px; padding: 8px 12px; margin: 8px 0 8px 0;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px;">
-                            <span style="font-weight: 900; color: {aud_col}; font-size: 0.88rem;">{aud_v['badge']}</span>
-                            <span style="color: #cbd5e1; font-size: 0.74rem; background: #0b132b; padding: 2px 6px; border-radius: 4px; border: 1px solid #1e293b;">{aud_v['match_status']}</span>
-                        </div>
-                        <div style="color: #ffffff; font-size: 0.82rem; margin-top: 4px;">
-                            📊 <b>Resultado Real:</b> {aud_v['stat_actual']}
-                        </div>
-                        <div style="color: {aud_col}; font-size: 0.78rem; margin-top: 2px;">
-                            📌 <b>Auditoría Oficial:</b> {aud_v['diagnosis']}
-                        </div>
-                    </div>
-                    """
+                        # Auditoría empírica individual en tiempo real de cada variable
+                        aud_v = audit_individual_pick_empirically({
+                            "match": f"{m_chosen['home']} vs {m_chosen['away']}",
+                            "pick": v["market"],
+                            "odds": v["odds"],
+                            "time": m_chosen.get("time_cdmx"),
+                            "date_str": date_str
+                        }, match_date=date_str)
 
-                    render_html(f"""
-                    <div class="var-pill" style="margin-bottom: 12px; padding: 12px 16px; border-left: 5px solid {border_prob}; background: #0c1527; border-radius: 8px; border-top: 1px solid #1e293b; border-right: 1px solid #1e293b; border-bottom: 1px solid #1e293b;">
-                        <!-- Fila 1: Título y Cuota de la Casa -->
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                            <b style="color: #f8fafc; font-size: 0.98rem;">V{v['n']}: {v['pick']}</b>
-                            <span style="background-color: #1e293b; color: #facc15; font-weight: bold; font-size: 0.92rem; padding: 2px 8px; border-radius: 6px; border: 1px solid #334155;">
-                                Cuota: ~{v['odds']:.2f}
-                            </span>
+                        if aud_v["outcome"] == "HIT":
+                            aud_bg = "#064e3b"
+                            aud_col = "#6ee7b7"
+                            aud_border = "#10b981"
+                        elif aud_v["outcome"] == "MISS":
+                            aud_bg = "#7f1d1d"
+                            aud_col = "#fca5a5"
+                            aud_border = "#ef4444"
+                        elif aud_v["outcome"] == "VOID":
+                            aud_bg = "#1e3a8a"
+                            aud_col = "#93c5fd"
+                            aud_border = "#64748b"
+                        elif aud_v["outcome"] == "IN_PROGRESS":
+                            aud_bg = "#451a03"
+                            aud_col = "#fde047"
+                            aud_border = "#f59e0b"
+                        else:
+                            aud_bg = "#111827"
+                            aud_col = "#94a3b8"
+                            aud_border = "#374151"
+
+                        audit_pill_html = f"""
+                        <div style="background-color: {aud_bg}; border: 1px solid {aud_border}; border-radius: 6px; padding: 8px 12px; margin: 8px 0 8px 0;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px;">
+                                <span style="font-weight: 900; color: {aud_col}; font-size: 0.88rem;">{aud_v['badge']}</span>
+                                <span style="color: #cbd5e1; font-size: 0.74rem; background: #0b132b; padding: 2px 6px; border-radius: 4px; border: 1px solid #1e293b;">{aud_v['match_status']}</span>
+                            </div>
+                            <div style="color: #ffffff; font-size: 0.82rem; margin-top: 4px;">
+                                📊 <b>Resultado Real:</b> {aud_v['stat_actual']}
+                            </div>
+                            <div style="color: {aud_col}; font-size: 0.78rem; margin-top: 2px;">
+                                📌 <b>Auditoría Oficial:</b> {aud_v['diagnosis']}
+                            </div>
                         </div>
-                        
-                        <!-- Fila 2: PROBABILIDAD DESTACADA -->
-                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 6px;">
-                            <span style="background-color: {badge_prob_bg}; color: {badge_prob_color}; padding: 3px 10px; border-radius: 6px; font-weight: 800; font-size: 0.88rem; border: 1px solid {border_prob};">
-                                {prob_label}
-                            </span>
-                            <div style="display: flex; gap: 4px; font-size: 0.78rem;">
-                                <span style="background-color: #0f172a; color: #38bdf8; padding: 2px 6px; border-radius: 4px; border: 1px solid #1e3a8a;">
-                                    Cuota Justa: <b>~{v_fair:.2f}</b>
+                        """
+
+                        render_html(f"""
+                        <div class="var-pill" style="margin-bottom: 12px; padding: 12px 16px; border-left: 5px solid {border_prob}; background: #0c1527; border-radius: 8px; border-top: 1px solid #1e293b; border-right: 1px solid #1e293b; border-bottom: 1px solid #1e293b;">
+                            <!-- Fila 1: Título y Cuota de la Casa -->
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                <b style="color: #f8fafc; font-size: 0.98rem;">V{v['n']}: {v['pick']}</b>
+                                <span style="background-color: #1e293b; color: #facc15; font-weight: bold; font-size: 0.92rem; padding: 2px 8px; border-radius: 6px; border: 1px solid #334155;">
+                                    Cuota: ~{v['odds']:.2f}
                                 </span>
-                                <span style="background-color: #0f172a; color: #c084fc; padding: 2px 6px; border-radius: 4px; border: 1px solid #581c87;">
-                                    EV: <b>{v_ev:+.1f}%</b>
+                            </div>
+
+                            <!-- Fila 2: PROBABILIDAD DESTACADA -->
+                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 6px;">
+                                <span style="background-color: {badge_prob_bg}; color: {badge_prob_color}; padding: 3px 10px; border-radius: 6px; font-weight: 800; font-size: 0.88rem; border: 1px solid {border_prob};">
+                                    {prob_label}
+                                </span>
+                                <div style="display: flex; gap: 4px; font-size: 0.78rem;">
+                                    <span style="background-color: #0f172a; color: #38bdf8; padding: 2px 6px; border-radius: 4px; border: 1px solid #1e3a8a;">
+                                        Cuota Justa: <b>~{v_fair:.2f}</b>
+                                    </span>
+                                    <span style="background-color: #0f172a; color: #c084fc; padding: 2px 6px; border-radius: 4px; border: 1px solid #581c87;">
+                                        EV: <b>{v_ev:+.1f}%</b>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Fila 3: Barra Visual de Progreso / Certidumbre -->
+                            <div style="background-color: #1e293b; border-radius: 6px; height: 6px; width: 100%; margin-bottom: 8px; overflow: hidden;">
+                                <div style="background: {bar_grad}; width: {min(100.0, v_prob)}%; height: 100%; border-radius: 6px;"></div>
+                            </div>
+
+                            <!-- Fila 3.5: AUDITORÍA EN TIEMPO REAL: ACIERTO / FALLO -->
+                            {audit_pill_html}
+
+                            <!-- Fila 4: Mercado y Sello -->
+                            <div style="font-size: 0.84rem; color: #cbd5e1; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                                <span>Mercado: <b style="color: #e2e8f0;">{v['market']}</b> {status_html}</span>
+                                {seal_html}
+                            </div>
+
+                            <!-- Fila 5: Respaldo y Sinergia -->
+                            <div style="font-size: 0.82rem; color: #94a3b8; line-height: 1.35; margin-top: 4px; border-top: 1px dashed #1e293b; padding-top: 4px;">
+                                📌 <b>Respaldo Auditado:</b> {v['synergy']}
+                            </div>
+                            <!-- Fila 6: Origen Real de Datos & Columnas Oficiales -->
+                            <div style="font-size: 0.78rem; color: #64748b; margin-top: 3px;">
+                                📁 <b>Dataset:</b> <code style="color: #38bdf8; font-size: 0.75rem;">{v.get('data_origin', '2627_E0.csv')}</code> • <b>Columna:</b> <code style="color: #c084fc; font-size: 0.75rem;">{v.get('columns_used', 'Actas')}</code> • <b>Muestra:</b> {v.get('sample_size', '44 partidos')}
+                            </div>
+                        </div>
+                        """)
+
+                with st.expander(f"📋 Ver Menú Completo del Encuentro Ordenado de Mayor a Menor % ({len(sgp['variables'])} Mercados Cruzados)", expanded=False):
+                    rows_all_v = []
+                    for rank_i, v_item in enumerate(sgp["variables"], 1):
+                        rows_all_v.append({
+                            "#": rank_i,
+                            "Categoría": v_item.get("cat_group", v_item.get("type", "")),
+                            "Mercado / Pick": v_item.get("pick", v_item.get("market", "")),
+                            "Prob. %": f"{float(v_item.get('prob', 0.0)):.1f}%",
+                            "Momio Casa": f"{float(v_item.get('odds', 1.0)):.2f}",
+                            "Cuota Justa": f"{float(v_item.get('fair_odds', 1.0)):.2f}",
+                            "EV %": f"{float(v_item.get('ev_pct', 0.0)):+.1f}%",
+                            "Análisis del Cruce (Ataque vs Defensa)": v_item.get("synergy", ""),
+                        })
+                    st.dataframe(pd.DataFrame(rows_all_v), width="stretch", hide_index=True)
+
+                # Panel de Doble Investigación: Árbitro (Tarjetas) y Referente Ofensivo (Goles & Asistencias)
+                ref_s = sgp.get("referee_data", {})
+                star_s = sgp.get("star_player", {})
+                if ref_s or star_s:
+                    render_html(f"""
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 14px; margin-bottom: 14px;">
+                        <!-- TARJETA ÁRBITRO -->
+                        <div style="background: linear-gradient(135deg, #180d2b 0%, #0d111c 100%); border: 1px solid #7e22ce; border-radius: 10px; padding: 14px 18px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                <span class="badge-source" style="background-color: #3b0764; color: #d8b4fe;">⚖️ ÁRBITRO DESIGNADO</span>
+                                <span style="color: #facc15; font-size: 0.85rem; font-weight: bold;">{ref_s.get('referee_rigor', 'Riguroso')}</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                                <b style="color: #ffffff; font-size: 1.15rem;">{ref_s.get('referee_name', 'Árbitro Oficial')}</b>
+                                {f'<span style="background: #1e1b4b; color: #c084fc; font-size: 0.76rem; padding: 1px 6px; border-radius: 4px; font-weight: bold;">{ref_s["country"]}</span>' if ref_s.get("country") else ''}
+                            </div>
+                            <span style="color: #94a3b8; font-size: 0.82rem;">Historial: <b>{ref_s.get('referee_cards_avg', 4.0)}</b> tarjetas/partido ({ref_s.get('referee_yellow_avg', 4.0)} amarillas) • 1 tarjeta cada <b>{ref_s.get('foul_to_card_ratio', 5.0)}</b> faltas</span>
+                            {f'<div style="color: #cbd5e1; font-size: 0.76rem; margin-top: 3px;">🚩 Asistentes: {", ".join(ref_s["assistants"]) if isinstance(ref_s.get("assistants"), list) else ref_s.get("assistants")} • 📺 VAR: {ref_s.get("var", "Oficial")}</div>' if ref_s.get("assistants") or ref_s.get("var") else ''}
+                            <div style="display: flex; gap: 8px; margin-top: 10px; font-size: 0.82rem; flex-wrap: wrap;">
+                                <span style="background-color: #0b132b; color: #38bdf8; padding: 3px 8px; border-radius: 4px; border: 1px solid #1e3a8a;">
+                                    Over 2.5 Tarjetas: <b>{ref_s.get('over25_prob', 88.0)}%</b> (~{ref_s.get('over25_odds', 1.20)})
+                                </span>
+                                <span style="background-color: #0b132b; color: #10b981; padding: 3px 8px; border-radius: 4px; border: 1px solid #065f46;">
+                                    Over 3.5: <b>{ref_s.get('over35_prob', 75.0)}%</b> (~{ref_s.get('over35_odds', 1.35)})
+                                </span>
+                                <span style="background-color: #0b132b; color: #facc15; padding: 3px 8px; border-radius: 4px; border: 1px solid #854d0e;">
+                                    Over 4.5: <b>{ref_s.get('over45_prob', 50.0)}%</b> (~{ref_s.get('over45_odds', 1.85)})
                                 </span>
                             </div>
                         </div>
 
-                        <!-- Fila 3: Barra Visual de Progreso / Certidumbre -->
-                        <div style="background-color: #1e293b; border-radius: 6px; height: 6px; width: 100%; margin-bottom: 8px; overflow: hidden;">
-                            <div style="background: {bar_grad}; width: {min(100.0, v_prob)}%; height: 100%; border-radius: 6px;"></div>
+                        <!-- TARJETA JUGADOR OFENSIVO -->
+                        <div style="background: linear-gradient(135deg, #062b22 0%, #0d111c 100%); border: 1px solid #10b981; border-radius: 10px; padding: 14px 18px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                <span class="badge-source" style="background-color: #064e3b; color: #6ee7b7;">⚽🅰️ REFERENTE OFENSIVO TITULAR</span>
+                                <span style="color: #6ee7b7; font-size: 0.85rem; font-weight: bold;">G+A: {star_s.get('ga_hit_rate', 60.0)}%</span>
+                            </div>
+                            <b style="color: #ffffff; font-size: 1.15rem;">{star_s.get('name', 'Atacante Referente')} ({m_chosen['home']})</b><br>
+                            <span style="color: #94a3b8; font-size: 0.82rem;">xG: <b>{star_s.get('goals_avg', 0.45)}</b>/90m • xA: <b>{star_s.get('assists_avg', 0.28)}</b>/90m • Tiros al Arco: <b>{star_s.get('sot_avg', 1.4)}</b></span>
+                            <div style="display: flex; gap: 8px; margin-top: 10px; font-size: 0.82rem; flex-wrap: wrap;">
+                                <span style="background-color: #0b132b; color: #facc15; padding: 3px 8px; border-radius: 4px; border: 1px solid #854d0e;">
+                                    Gol Anytime: <b>{star_s.get('goal_hit_rate', 42.0)}%</b> (~{star_s.get('goal_odds', 2.30)})
+                                </span>
+                                <span style="background-color: #0b132b; color: #c084fc; padding: 3px 8px; border-radius: 4px; border: 1px solid #581c87;">
+                                    Asistencia: <b>{star_s.get('assist_hit_rate', 26.0)}%</b> (~{star_s.get('assist_odds', 3.00)})
+                                </span>
+                                <span style="background-color: #0b132b; color: #38bdf8; padding: 3px 8px; border-radius: 4px; border: 1px solid #1e3a8a;">
+                                    Tiros Arco: <b>{star_s.get('prob', 83.5)}%</b> (~{star_s.get('odds', 1.25)})
+                                </span>
+                            </div>
                         </div>
 
-                        <!-- Fila 3.5: AUDITORÍA EN TIEMPO REAL: ACIERTO / FALLO -->
-                        {audit_pill_html}
-
-                        <!-- Fila 4: Mercado y Sello -->
-                        <div style="font-size: 0.84rem; color: #cbd5e1; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
-                            <span>Mercado: <b style="color: #e2e8f0;">{v['market']}</b> {status_html}</span>
-                            {seal_html}
-                        </div>
-
-                        <!-- Fila 5: Respaldo y Sinergia -->
-                        <div style="font-size: 0.82rem; color: #94a3b8; line-height: 1.35; margin-top: 4px; border-top: 1px dashed #1e293b; padding-top: 4px;">
-                            📌 <b>Respaldo Auditado:</b> {v['synergy']}
-                        </div>
-                        <!-- Fila 6: Origen Real de Datos & Columnas Oficiales -->
-                        <div style="font-size: 0.78rem; color: #64748b; margin-top: 3px;">
-                            📁 <b>Dataset:</b> <code style="color: #38bdf8; font-size: 0.75rem;">{v.get('data_origin', '2627_E0.csv')}</code> • <b>Columna:</b> <code style="color: #c084fc; font-size: 0.75rem;">{v.get('columns_used', 'Actas')}</code> • <b>Muestra:</b> {v.get('sample_size', '44 partidos')}
+                        <!-- TARJETA FUERAS DE JUEGO (OFFSIDES) & FALTAS -->
+                        <div style="background: linear-gradient(135deg, #1f1406 0%, #0d111c 100%); border: 1px solid #f59e0b; border-radius: 10px; padding: 14px 18px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                <span class="badge-source" style="background-color: #78350f; color: #fde68a; border-color: #b45309;">🚩 FUERAS DE JUEGO (OFFSIDES)</span>
+                                <span style="color: #fbbf24; font-size: 0.85rem; font-weight: bold;">Binomial Negativa</span>
+                            </div>
+                            <b style="color: #ffffff; font-size: 1.15rem;">Proyección: ~{sgp.get('secondary_props', {}).get('expected_offsides', sgp.get('quant_model_summary', {}).get('expected_offsides', 3.4))} Fueras de Juego | ~{sgp.get('secondary_props', {}).get('expected_fouls', sgp.get('quant_model_summary', {}).get('expected_fouls', 22.8))} Faltas</b><br>
+                            <span style="color: #94a3b8; font-size: 0.82rem;">Líneas defensivas y fricción cruzada de <b>{m_chosen['home']}</b> vs <b>{m_chosen['away']}</b></span>
+                            <div style="display: flex; gap: 8px; margin-top: 10px; font-size: 0.82rem; flex-wrap: wrap;">
+                                <span style="background-color: #0b132b; color: #34d399; padding: 3px 8px; border-radius: 4px; border: 1px solid #065f46;">
+                                    Over 2.5 Fueras de Juego: <b>{sgp.get('secondary_props', {}).get('offsides_over25_prob', 64.0):.1f}%</b> (~{sgp.get('secondary_props', {}).get('offsides_over25_odds', 1.64):.2f})
+                                </span>
+                                <span style="background-color: #0b132b; color: #fbbf24; padding: 3px 8px; border-radius: 4px; border: 1px solid #b45309;">
+                                    Over 3.5 Fueras de Juego: <b>{sgp.get('secondary_props', {}).get('offsides_over35_prob', 44.0):.1f}%</b> (~{sgp.get('secondary_props', {}).get('offsides_over35_odds', 2.38):.2f})
+                                </span>
+                                <span style="background-color: #0b132b; color: #38bdf8; padding: 3px 8px; border-radius: 4px; border: 1px solid #1e3a8a;">
+                                    Faltas Over 19.5: <b>{sgp.get('secondary_props', {}).get('fouls_over195_prob', 72.0):.1f}%</b> (~{sgp.get('secondary_props', {}).get('fouls_over195_odds', 1.46):.2f})
+                                </span>
+                            </div>
                         </div>
                     </div>
                     """)
 
-            with st.expander(f"📋 Ver Menú Completo del Encuentro Ordenado de Mayor a Menor % ({len(sgp['variables'])} Mercados Cruzados)", expanded=False):
-                rows_all_v = []
-                for rank_i, v_item in enumerate(sgp["variables"], 1):
-                    rows_all_v.append({
-                        "#": rank_i,
-                        "Categoría": v_item.get("cat_group", v_item.get("type", "")),
-                        "Mercado / Pick": v_item.get("pick", v_item.get("market", "")),
-                        "Prob. %": f"{float(v_item.get('prob', 0.0)):.1f}%",
-                        "Momio Casa": f"{float(v_item.get('odds', 1.0)):.2f}",
-                        "Cuota Justa": f"{float(v_item.get('fair_odds', 1.0)):.2f}",
-                        "EV %": f"{float(v_item.get('ev_pct', 0.0)):+.1f}%",
-                        "Análisis del Cruce (Ataque vs Defensa)": v_item.get("synergy", ""),
-                    })
-                st.dataframe(pd.DataFrame(rows_all_v), width="stretch", hide_index=True)
+                # Panel 1.4: Estadio Oficial y Plantillas Confirmadas del Partido
+                stad_s = sgp.get("stadium_data", {})
+                inj_s = sgp.get("injuries_data", {})
+                if stad_s or inj_s:
+                    render_html(f"""
+                    <div style="background-color: #0b132b; border: 1px solid #1e3a8a; border-radius: 8px; padding: 10px 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                        <div>
+                            <span style="color: #38bdf8; font-weight: bold; font-size: 0.92rem;">🏟️ Estadio Oficial: {stad_s.get('stadium', 'Estadio Oficial')}</span>
+                            <span style="color: #94a3b8; font-size: 0.82rem; margin-left: 6px;">({stad_s.get('city', 'Sede Oficial')})</span>
+                            <span style="color: #cbd5e1; font-size: 0.82rem; margin-left: 8px;">• Aforo: <b>{stad_s.get('capacity', 0):,}</b> espectadores</span>
+                        </div>
+                        <div>
+                            <span style="color: #a78bfa; font-size: 0.82rem;">👨‍💼 <b>DTs:</b> {inj_s.get('home_manager', 'Cuerpo Técnico')} vs {inj_s.get('away_manager', 'Cuerpo Técnico')}</span>
+                        </div>
+                    </div>
+                    """)
 
-            # Panel de Doble Investigación: Árbitro (Tarjetas) y Referente Ofensivo (Goles & Asistencias)
-            ref_s = sgp.get("referee_data", {})
-            star_s = sgp.get("star_player", {})
-            if ref_s or star_s:
+                    with st.expander(f"🏥 Plantilla Oficial, Bajas y Titulares Confirmados ({m_chosen['home']} vs {m_chosen['away']})", expanded=False):
+                        c_h, c_a = st.columns(2)
+                        with c_h:
+                            st.markdown(f"**🟢 Titulares Confirmados {m_chosen['home']}:** {', '.join(inj_s.get('home_starters_ready', [])[:6])}")
+                            h_bajas = inj_s.get("home_out", [])
+                            if h_bajas:
+                                for b in h_bajas:
+                                    st.markdown(f"- 🔴 **{b['player']}** ({b['pos']}): *{b['type']}* — {b['desc']}")
+                            else:
+                                st.markdown("🟢 Sin bajas médicas de consideración.")
+
+                        with c_a:
+                            st.markdown(f"**🟢 Titulares Confirmados {m_chosen['away']}:** {', '.join(inj_s.get('away_starters_ready', [])[:6])}")
+                            a_bajas = inj_s.get("away_out", [])
+                            if a_bajas:
+                                for b in a_bajas:
+                                    st.markdown(f"- 🔴 **{b['player']}** ({b['pos']}): *{b['type']}* — {b['desc']}")
+                            else:
+                                st.markdown("🟢 Sin bajas médicas de consideración.")
+
+                # 1.45 NUEVO PANEL INTEGRAL: ¿CÓMO VA? + CLIMA, ESTADIO, ÁRBITRO, PLANTILLAS Y COTEJO EN 5 PÁGINAS
+                ctx_rep = compute_full_context_and_5pages_report(
+                    m_chosen["home"], m_chosen["away"], m_chosen.get("league", "Liga Oficial"),
+                    m_chosen.get("code", "eng.1"), m_chosen.get("time_cdmx", "14:00"),
+                    sgp, bs_match_sel, date_str
+                )
+                w_info = ctx_rep["weather"]
                 render_html(f"""
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 14px; margin-bottom: 14px;">
-                    <!-- TARJETA ÁRBITRO -->
-                    <div style="background: linear-gradient(135deg, #180d2b 0%, #0d111c 100%); border: 1px solid #7e22ce; border-radius: 10px; padding: 14px 18px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                            <span class="badge-source" style="background-color: #3b0764; color: #d8b4fe;">⚖️ ÁRBITRO DESIGNADO</span>
-                            <span style="color: #facc15; font-size: 0.85rem; font-weight: bold;">{ref_s.get('referee_rigor', 'Riguroso')}</span>
-                        </div>
-                        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                            <b style="color: #ffffff; font-size: 1.15rem;">{ref_s.get('referee_name', 'Árbitro Oficial')}</b>
-                            {f'<span style="background: #1e1b4b; color: #c084fc; font-size: 0.76rem; padding: 1px 6px; border-radius: 4px; font-weight: bold;">{ref_s["country"]}</span>' if ref_s.get("country") else ''}
-                        </div>
-                        <span style="color: #94a3b8; font-size: 0.82rem;">Historial: <b>{ref_s.get('referee_cards_avg', 4.0)}</b> tarjetas/partido ({ref_s.get('referee_yellow_avg', 4.0)} amarillas) • 1 tarjeta cada <b>{ref_s.get('foul_to_card_ratio', 5.0)}</b> faltas</span>
-                        {f'<div style="color: #cbd5e1; font-size: 0.76rem; margin-top: 3px;">🚩 Asistentes: {", ".join(ref_s["assistants"]) if isinstance(ref_s.get("assistants"), list) else ref_s.get("assistants")} • 📺 VAR: {ref_s.get("var", "Oficial")}</div>' if ref_s.get("assistants") or ref_s.get("var") else ''}
-                        <div style="display: flex; gap: 8px; margin-top: 10px; font-size: 0.82rem; flex-wrap: wrap;">
-                            <span style="background-color: #0b132b; color: #38bdf8; padding: 3px 8px; border-radius: 4px; border: 1px solid #1e3a8a;">
-                                Over 2.5 Tarjetas: <b>{ref_s.get('over25_prob', 88.0)}%</b> (~{ref_s.get('over25_odds', 1.20)})
-                            </span>
-                            <span style="background-color: #0b132b; color: #10b981; padding: 3px 8px; border-radius: 4px; border: 1px solid #065f46;">
-                                Over 3.5: <b>{ref_s.get('over35_prob', 75.0)}%</b> (~{ref_s.get('over35_odds', 1.35)})
-                            </span>
-                            <span style="background-color: #0b132b; color: #facc15; padding: 3px 8px; border-radius: 4px; border: 1px solid #854d0e;">
-                                Over 4.5: <b>{ref_s.get('over45_prob', 50.0)}%</b> (~{ref_s.get('over45_odds', 1.85)})
-                            </span>
-                        </div>
+                <div style="background-color: {ctx_rep['verdict_bg']}; border: 2px solid {ctx_rep['verdict_border']}; border-radius: 10px; padding: 12px 18px; margin-top: 10px; margin-bottom: 14px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                        <b style="color: {ctx_rep['verdict_col']}; font-size: 1.05rem;">{ctx_rep['verdict_badge']}</b>
+                        <span style="color: #ffffff; font-size: 0.85rem; font-weight: bold;">🌡️ {w_info['temp_c']}°C • 💧 {w_info['humidity_pct']}% Hum • 💨 {w_info['wind_kmh']} km/h • ⛰️ {w_info['altitude_m']}m s.n.m.</span>
                     </div>
-                    
-                    <!-- TARJETA JUGADOR OFENSIVO -->
-                    <div style="background: linear-gradient(135deg, #062b22 0%, #0d111c 100%); border: 1px solid #10b981; border-radius: 10px; padding: 14px 18px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                            <span class="badge-source" style="background-color: #064e3b; color: #6ee7b7;">⚽🅰️ REFERENTE OFENSIVO TITULAR</span>
-                            <span style="color: #6ee7b7; font-size: 0.85rem; font-weight: bold;">G+A: {star_s.get('ga_hit_rate', 60.0)}%</span>
-                        </div>
-                        <b style="color: #ffffff; font-size: 1.15rem;">{star_s.get('name', 'Atacante Referente')} ({m_chosen['home']})</b><br>
-                        <span style="color: #94a3b8; font-size: 0.82rem;">xG: <b>{star_s.get('goals_avg', 0.45)}</b>/90m • xA: <b>{star_s.get('assists_avg', 0.28)}</b>/90m • Tiros al Arco: <b>{star_s.get('sot_avg', 1.4)}</b></span>
-                        <div style="display: flex; gap: 8px; margin-top: 10px; font-size: 0.82rem; flex-wrap: wrap;">
-                            <span style="background-color: #0b132b; color: #facc15; padding: 3px 8px; border-radius: 4px; border: 1px solid #854d0e;">
-                                Gol Anytime: <b>{star_s.get('goal_hit_rate', 42.0)}%</b> (~{star_s.get('goal_odds', 2.30)})
-                            </span>
-                            <span style="background-color: #0b132b; color: #c084fc; padding: 3px 8px; border-radius: 4px; border: 1px solid #581c87;">
-                                Asistencia: <b>{star_s.get('assist_hit_rate', 26.0)}%</b> (~{star_s.get('assist_odds', 3.00)})
-                            </span>
-                            <span style="background-color: #0b132b; color: #38bdf8; padding: 3px 8px; border-radius: 4px; border: 1px solid #1e3a8a;">
-                                Tiros Arco: <b>{star_s.get('prob', 83.5)}%</b> (~{star_s.get('odds', 1.25)})
-                            </span>
-                        </div>
+                    <div style="color: #e2e8f0; font-size: 0.86rem; margin-top: 4px;">{ctx_rep['verdict_sub']}</div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-bottom: 14px;">
+                    <div style="background: #0b132b; border-left: 4px solid #38bdf8; border-radius: 8px; padding: 10px 14px; border-top: 1px solid #1e293b; border-right: 1px solid #1e293b; border-bottom: 1px solid #1e293b;">
+                        <b style="color: #38bdf8; font-size: 0.86rem;">🌦️ CLIMA Y SUPERFICIE ({w_info['condition']}):</b>
+                        <div style="color: #cbd5e1; font-size: 0.8rem; margin-top: 4px;"><b>Cancha:</b> {w_info['pitch_type']}<br><b>¿Cómo afecta?:</b> {w_info['how_weather_affects']}</div>
                     </div>
-
-                    <!-- TARJETA FUERAS DE JUEGO (OFFSIDES) & FALTAS -->
-                    <div style="background: linear-gradient(135deg, #1f1406 0%, #0d111c 100%); border: 1px solid #f59e0b; border-radius: 10px; padding: 14px 18px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                            <span class="badge-source" style="background-color: #78350f; color: #fde68a; border-color: #b45309;">🚩 FUERAS DE JUEGO (OFFSIDES)</span>
-                            <span style="color: #fbbf24; font-size: 0.85rem; font-weight: bold;">Binomial Negativa</span>
-                        </div>
-                        <b style="color: #ffffff; font-size: 1.15rem;">Proyección: ~{sgp.get('secondary_props', {}).get('expected_offsides', sgp.get('quant_model_summary', {}).get('expected_offsides', 3.4))} Fueras de Juego | ~{sgp.get('secondary_props', {}).get('expected_fouls', sgp.get('quant_model_summary', {}).get('expected_fouls', 22.8))} Faltas</b><br>
-                        <span style="color: #94a3b8; font-size: 0.82rem;">Líneas defensivas y fricción cruzada de <b>{m_chosen['home']}</b> vs <b>{m_chosen['away']}</b></span>
-                        <div style="display: flex; gap: 8px; margin-top: 10px; font-size: 0.82rem; flex-wrap: wrap;">
-                            <span style="background-color: #0b132b; color: #34d399; padding: 3px 8px; border-radius: 4px; border: 1px solid #065f46;">
-                                Over 2.5 Fueras de Juego: <b>{sgp.get('secondary_props', {}).get('offsides_over25_prob', 64.0):.1f}%</b> (~{sgp.get('secondary_props', {}).get('offsides_over25_odds', 1.64):.2f})
-                            </span>
-                            <span style="background-color: #0b132b; color: #fbbf24; padding: 3px 8px; border-radius: 4px; border: 1px solid #b45309;">
-                                Over 3.5 Fueras de Juego: <b>{sgp.get('secondary_props', {}).get('offsides_over35_prob', 44.0):.1f}%</b> (~{sgp.get('secondary_props', {}).get('offsides_over35_odds', 2.38):.2f})
-                            </span>
-                            <span style="background-color: #0b132b; color: #38bdf8; padding: 3px 8px; border-radius: 4px; border: 1px solid #1e3a8a;">
-                                Faltas Over 19.5: <b>{sgp.get('secondary_props', {}).get('fouls_over195_prob', 72.0):.1f}%</b> (~{sgp.get('secondary_props', {}).get('fouls_over195_odds', 1.46):.2f})
-                            </span>
-                        </div>
+                    <div style="background: #0b132b; border-left: 4px solid #facc15; border-radius: 8px; padding: 10px 14px; border-top: 1px solid #1e293b; border-right: 1px solid #1e293b; border-bottom: 1px solid #1e293b;">
+                        <b style="color: #facc15; font-size: 0.86rem;">🏟️ FACTOR ESTADIO Y ALTITUD ({w_info['altitude_m']}m):</b>
+                        <div style="color: #cbd5e1; font-size: 0.8rem; margin-top: 4px;">{ctx_rep['stadium_impact']}</div>
+                    </div>
+                    <div style="background: #0b132b; border-left: 4px solid #a855f7; border-radius: 8px; padding: 10px 14px; border-top: 1px solid #1e293b; border-right: 1px solid #1e293b; border-bottom: 1px solid #1e293b;">
+                        <b style="color: #d8b4fe; font-size: 0.86rem;">⚖️ IMPACTO DEL ÁRBITRO EN EL JUEGO:</b>
+                        <div style="color: #cbd5e1; font-size: 0.8rem; margin-top: 4px;">{ctx_rep['referee_impact']}</div>
+                    </div>
+                    <div style="background: #0b132b; border-left: 4px solid #10b981; border-radius: 8px; padding: 10px 14px; border-top: 1px solid #1e293b; border-right: 1px solid #1e293b; border-bottom: 1px solid #1e293b;">
+                        <b style="color: #6ee7b7; font-size: 0.86rem;">👥 IMPACTO DE PLANTILLAS 2026/27 Y DTs:</b>
+                        <div style="color: #cbd5e1; font-size: 0.8rem; margin-top: 4px;">{ctx_rep['roster_impact']}</div>
                     </div>
                 </div>
                 """)
+                with st.expander(f"🌐 COTEJO OFICIAL EN LAS 5 PÁGINAS PARA {m_chosen['home']} vs {m_chosen['away']} (SofaScore, Playdoit, Football-Data, FlashScore, FBref)", expanded=False):
+                    st.dataframe(pd.DataFrame([
+                        {"Página Oficial": fp["page"], "Datos Verificados del Partido": fp["verified_data"], "Cómo Afecta / Regla de Blindaje": fp["impact_rule"]}
+                        for fp in ctx_rep["five_pages"]
+                    ]), width="stretch")
+                # 1.5 Panel Desplegable de Trazabilidad de Datos & Justificación Matemática
+                prov = sgp.get("provenance", {})
+                mb = sgp.get("math_breakdown", {})
+                with st.expander(f"🔬 Linaje de Datos & Explicabilidad Matemática: ¿Cómo llegó el modelo a esta conclusión? ({sgp['match']})", expanded=False):
+                    st.markdown("#### 📁 1. Trazabilidad y Origen Exacto de los Datos:")
+                    col_p1, col_p2 = st.columns(2)
+                    with col_p1:
+                        st.markdown(f"- 🗄️ **Archivos Dataset:** `{', '.join(prov.get('csv_files', []))}`")
+                        st.markdown(f"- 📍 **Ruta en Disco:** `{prov.get('dataset_path', 'sports_analyzer/data/')}`")
+                        st.markdown(f"- 📊 **Muestra de Partidos Auditados:** **{prov.get('total_sample_size', 88)} partidos oficiales** ({prov.get('home_matches_audited', 44)} de local + {prov.get('away_matches_audited', 44)} de visita)")
+                    with col_p2:
+                        st.markdown(f"- 📋 **Columnas Oficiales Auditadas:** `FTHG, FTAG, HTHG, HTAG, HS, AS, HST, AST, HC, AC, HF, AF, HY, AY`")
+                        st.markdown(f"- 👥 **Fuente de Plantillas:** `{prov.get('roster_source', 'API ESPN')}`")
+                        st.markdown(f"- ⚖️ **Fuente Arbitral:** `{prov.get('referee_source', 'Actas Oficiales')}`")
 
-            # Panel 1.4: Estadio Oficial y Plantillas Confirmadas del Partido
-            stad_s = sgp.get("stadium_data", {})
-            inj_s = sgp.get("injuries_data", {})
-            if stad_s or inj_s:
-                render_html(f"""
-                <div style="background-color: #0b132b; border: 1px solid #1e3a8a; border-radius: 8px; padding: 10px 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-                    <div>
-                        <span style="color: #38bdf8; font-weight: bold; font-size: 0.92rem;">🏟️ Estadio Oficial: {stad_s.get('stadium', 'Estadio Oficial')}</span>
-                        <span style="color: #94a3b8; font-size: 0.82rem; margin-left: 6px;">({stad_s.get('city', 'Sede Oficial')})</span>
-                        <span style="color: #cbd5e1; font-size: 0.82rem; margin-left: 8px;">• Aforo: <b>{stad_s.get('capacity', 0):,}</b> espectadores</span>
-                    </div>
-                    <div>
-                        <span style="color: #a78bfa; font-size: 0.82rem;">👨‍💼 <b>DTs:</b> {inj_s.get('home_manager', 'Cuerpo Técnico')} vs {inj_s.get('away_manager', 'Cuerpo Técnico')}</span>
-                    </div>
-                </div>
-                """)
+                    st.markdown("---")
+                    st.markdown("#### 📐 2. Demostración Matemática Paso a Paso por Variable:")
 
-                with st.expander(f"🏥 Plantilla Oficial, Bajas y Titulares Confirmados ({m_chosen['home']} vs {m_chosen['away']})", expanded=False):
-                    c_h, c_a = st.columns(2)
-                    with c_h:
-                        st.markdown(f"**🟢 Titulares Confirmados {m_chosen['home']}:** {', '.join(inj_s.get('home_starters_ready', [])[:6])}")
-                        h_bajas = inj_s.get("home_out", [])
-                        if h_bajas:
-                            for b in h_bajas:
-                                st.markdown(f"- 🔴 **{b['player']}** ({b['pos']}): *{b['type']}* — {b['desc']}")
-                        else:
-                            st.markdown("🟢 Sin bajas médicas de consideración.")
+                    for k_v in ["v1", "v2", "v3", "v4", "referee", "player_ga"]:
+                        if k_v in mb:
+                            v_info = mb[k_v]
+                            st.markdown(f"**🔹 {v_info['title']}**")
+                            st.code(v_info['formula'], language="latex")
+                            for step in v_info['step_by_step'].split('\n'):
+                                st.markdown(f"- {step}")
+                            st.markdown("")
 
-                    with c_a:
-                        st.markdown(f"**🟢 Titulares Confirmados {m_chosen['away']}:** {', '.join(inj_s.get('away_starters_ready', [])[:6])}")
-                        a_bajas = inj_s.get("away_out", [])
-                        if a_bajas:
-                            for b in a_bajas:
-                                st.markdown(f"- 🔴 **{b['player']}** ({b['pos']}): *{b['type']}* — {b['desc']}")
-                        else:
-                            st.markdown("🟢 Sin bajas médicas de consideración.")
-
-            # 1.45 NUEVO PANEL INTEGRAL: ¿CÓMO VA? + CLIMA, ESTADIO, ÁRBITRO, PLANTILLAS Y COTEJO EN 5 PÁGINAS
-            ctx_rep = compute_full_context_and_5pages_report(
-                m_chosen["home"], m_chosen["away"], m_chosen.get("league", "Liga Oficial"),
-                m_chosen.get("code", "eng.1"), m_chosen.get("time_cdmx", "14:00"),
-                sgp, bs_match_sel, date_str
-            )
-            w_info = ctx_rep["weather"]
-            render_html(f"""
-            <div style="background-color: {ctx_rep['verdict_bg']}; border: 2px solid {ctx_rep['verdict_border']}; border-radius: 10px; padding: 12px 18px; margin-top: 10px; margin-bottom: 14px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-                    <b style="color: {ctx_rep['verdict_col']}; font-size: 1.05rem;">{ctx_rep['verdict_badge']}</b>
-                    <span style="color: #ffffff; font-size: 0.85rem; font-weight: bold;">🌡️ {w_info['temp_c']}°C • 💧 {w_info['humidity_pct']}% Hum • 💨 {w_info['wind_kmh']} km/h • ⛰️ {w_info['altitude_m']}m s.n.m.</span>
-                </div>
-                <div style="color: #e2e8f0; font-size: 0.86rem; margin-top: 4px;">{ctx_rep['verdict_sub']}</div>
-            </div>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-bottom: 14px;">
-                <div style="background: #0b132b; border-left: 4px solid #38bdf8; border-radius: 8px; padding: 10px 14px; border-top: 1px solid #1e293b; border-right: 1px solid #1e293b; border-bottom: 1px solid #1e293b;">
-                    <b style="color: #38bdf8; font-size: 0.86rem;">🌦️ CLIMA Y SUPERFICIE ({w_info['condition']}):</b>
-                    <div style="color: #cbd5e1; font-size: 0.8rem; margin-top: 4px;"><b>Cancha:</b> {w_info['pitch_type']}<br><b>¿Cómo afecta?:</b> {w_info['how_weather_affects']}</div>
-                </div>
-                <div style="background: #0b132b; border-left: 4px solid #facc15; border-radius: 8px; padding: 10px 14px; border-top: 1px solid #1e293b; border-right: 1px solid #1e293b; border-bottom: 1px solid #1e293b;">
-                    <b style="color: #facc15; font-size: 0.86rem;">🏟️ FACTOR ESTADIO Y ALTITUD ({w_info['altitude_m']}m):</b>
-                    <div style="color: #cbd5e1; font-size: 0.8rem; margin-top: 4px;">{ctx_rep['stadium_impact']}</div>
-                </div>
-                <div style="background: #0b132b; border-left: 4px solid #a855f7; border-radius: 8px; padding: 10px 14px; border-top: 1px solid #1e293b; border-right: 1px solid #1e293b; border-bottom: 1px solid #1e293b;">
-                    <b style="color: #d8b4fe; font-size: 0.86rem;">⚖️ IMPACTO DEL ÁRBITRO EN EL JUEGO:</b>
-                    <div style="color: #cbd5e1; font-size: 0.8rem; margin-top: 4px;">{ctx_rep['referee_impact']}</div>
-                </div>
-                <div style="background: #0b132b; border-left: 4px solid #10b981; border-radius: 8px; padding: 10px 14px; border-top: 1px solid #1e293b; border-right: 1px solid #1e293b; border-bottom: 1px solid #1e293b;">
-                    <b style="color: #6ee7b7; font-size: 0.86rem;">👥 IMPACTO DE PLANTILLAS 2026/27 Y DTs:</b>
-                    <div style="color: #cbd5e1; font-size: 0.8rem; margin-top: 4px;">{ctx_rep['roster_impact']}</div>
-                </div>
-            </div>
-            """)
-            with st.expander(f"🌐 COTEJO OFICIAL EN LAS 5 PÁGINAS PARA {m_chosen['home']} vs {m_chosen['away']} (SofaScore, Playdoit, Football-Data, FlashScore, FBref)", expanded=False):
-                st.dataframe(pd.DataFrame([
-                    {"Página Oficial": fp["page"], "Datos Verificados del Partido": fp["verified_data"], "Cómo Afecta / Regla de Blindaje": fp["impact_rule"]}
-                    for fp in ctx_rep["five_pages"]
-                ]), width="stretch")
-            # 1.5 Panel Desplegable de Trazabilidad de Datos & Justificación Matemática
-            prov = sgp.get("provenance", {})
-            mb = sgp.get("math_breakdown", {})
-            with st.expander(f"🔬 Linaje de Datos & Explicabilidad Matemática: ¿Cómo llegó el modelo a esta conclusión? ({sgp['match']})", expanded=False):
-                st.markdown("#### 📁 1. Trazabilidad y Origen Exacto de los Datos:")
-                col_p1, col_p2 = st.columns(2)
-                with col_p1:
-                    st.markdown(f"- 🗄️ **Archivos Dataset:** `{', '.join(prov.get('csv_files', []))}`")
-                    st.markdown(f"- 📍 **Ruta en Disco:** `{prov.get('dataset_path', 'sports_analyzer/data/')}`")
-                    st.markdown(f"- 📊 **Muestra de Partidos Auditados:** **{prov.get('total_sample_size', 88)} partidos oficiales** ({prov.get('home_matches_audited', 44)} de local + {prov.get('away_matches_audited', 44)} de visita)")
-                with col_p2:
-                    st.markdown(f"- 📋 **Columnas Oficiales Auditadas:** `FTHG, FTAG, HTHG, HTAG, HS, AS, HST, AST, HC, AC, HF, AF, HY, AY`")
-                    st.markdown(f"- 👥 **Fuente de Plantillas:** `{prov.get('roster_source', 'API ESPN')}`")
-                    st.markdown(f"- ⚖️ **Fuente Arbitral:** `{prov.get('referee_source', 'Actas Oficiales')}`")
-                
-                st.markdown("---")
-                st.markdown("#### 📐 2. Demostración Matemática Paso a Paso por Variable:")
-                
-                for k_v in ["v1", "v2", "v3", "v4", "referee", "player_ga"]:
-                    if k_v in mb:
-                        v_info = mb[k_v]
-                        st.markdown(f"**🔹 {v_info['title']}**")
-                        st.code(v_info['formula'], language="latex")
-                        for step in v_info['step_by_step'].split('\n'):
+                    if "sgp" in mb:
+                        sgp_info = mb["sgp"]
+                        st.markdown(f"**🎟️ {sgp_info['title']}**")
+                        st.code(sgp_info['formula'], language="latex")
+                        for step in sgp_info['step_by_step'].split('\n'):
                             st.markdown(f"- {step}")
-                        st.markdown("")
 
-                if "sgp" in mb:
-                    sgp_info = mb["sgp"]
-                    st.markdown(f"**🎟️ {sgp_info['title']}**")
-                    st.code(sgp_info['formula'], language="latex")
-                    for step in sgp_info['step_by_step'].split('\n'):
-                        st.markdown(f"- {step}")
+                # 1.6 Despliegue de las 11 Categorías Cuantitativas Completas
+                from match_data_engineering_engine import compute_full_match_data_engineering
+                de_slot = compute_full_match_data_engineering(m_chosen['home'], m_chosen['away'], m_chosen.get('code', ''))
+                with st.expander(f"🔥 Desplegar las {len(de_slot['categories'])} Categorías de Mercados Cuantitativos Dixon-Coles & Binomial Negativa ({len(de_slot['all_flat_options'])} Opciones) para {m_chosen['home']} vs {m_chosen['away']}", expanded=False):
+                    st.markdown(f"**🔬 {len(de_slot['all_flat_options'])} Opciones Cuantitativas Calibradas para este Partido:**")
+                    for cat in de_slot["categories"]:
+                        cat_name = cat["category"]
+                        opts = cat["options"]
+                        st.markdown(f"##### {cat_name} ({len(opts)} opciones):")
+                        rows_cat_s = []
+                        for o in opts:
+                            rows_cat_s.append({
+                                "Selección": o["pick"],
+                                "Muestra Real": o["record"],
+                                "Hit Rate %": o["hit_rate"],
+                                "Cuota Justa": f"{o['fair_odds']}",
+                                "Cuota Casa": f"~{o['odds']}",
+                                "EV%": o["ev"],
+                                "Apto Escalera": "🔥 APTO (≥83%)" if o["is_escalera"] else "Moderado",
+                                "Estatus": o.get("status", "🟢 Verificado")
+                            })
+                        st.dataframe(pd.DataFrame(rows_cat_s), width="stretch")
 
-            # 1.6 Despliegue de las 11 Categorías Cuantitativas Completas
-            from match_data_engineering_engine import compute_full_match_data_engineering
-            de_slot = compute_full_match_data_engineering(m_chosen['home'], m_chosen['away'], m_chosen.get('code', ''))
-            with st.expander(f"🔥 Desplegar las {len(de_slot['categories'])} Categorías de Mercados Cuantitativos Dixon-Coles & Binomial Negativa ({len(de_slot['all_flat_options'])} Opciones) para {m_chosen['home']} vs {m_chosen['away']}", expanded=False):
-                st.markdown(f"**🔬 {len(de_slot['all_flat_options'])} Opciones Cuantitativas Calibradas para este Partido:**")
-                for cat in de_slot["categories"]:
-                    cat_name = cat["category"]
-                    opts = cat["options"]
-                    st.markdown(f"##### {cat_name} ({len(opts)} opciones):")
-                    rows_cat_s = []
-                    for o in opts:
-                        rows_cat_s.append({
-                            "Selección": o["pick"],
-                            "Muestra Real": o["record"],
-                            "Hit Rate %": o["hit_rate"],
-                            "Cuota Justa": f"{o['fair_odds']}",
-                            "Cuota Casa": f"~{o['odds']}",
-                            "EV%": o["ev"],
-                            "Apto Escalera": "🔥 APTO (≥83%)" if o["is_escalera"] else "Moderado",
-                            "Estatus": o.get("status", "🟢 Verificado")
-                        })
-                    st.dataframe(pd.DataFrame(rows_cat_s), width="stretch")
+                # 2. Tabla completa con la recomendación de TODOS los partidos de la franja
+                st.markdown(f"**📋 Resumen de Apuestas Recomendadas para los {sl['total_matches']} Partidos de esta Franja:**")
+                st.caption("Usa esta tabla para comparar todas las opciones que juegan a la misma hora:")
 
-            # 2. Tabla completa con la recomendación de TODOS los partidos de la franja
-            st.markdown(f"**📋 Resumen de Apuestas Recomendadas para los {sl['total_matches']} Partidos de esta Franja:**")
-            st.caption("Usa esta tabla para comparar todas las opciones que juegan a la misma hora:")
-
-            rows_summary = []
-            for m_item in sl["matches"]:
-                m_an = analyze_match_for_slot(m_item)
-                v_top = m_an.get("best_pick", m_an["variables"][0])
-                aud_row = audit_individual_pick_empirically({
-                    "match": f"{m_item['home']} vs {m_item['away']}",
-                    "pick": v_top.get("market", v_top.get("pick", "")),
-                    "odds": v_top["odds"],
-                    "time": m_item.get("time_cdmx"),
-                    "date_str": date_str
-                }, match_date=date_str)
-                rows_summary.append({
-                    "Hora (CDMX)": f"⏰ {m_item['time_cdmx']} hs",
-                    "Liga": m_item["league"],
-                    "Partido": f"{m_item['home']} vs {m_item['away']}",
-                    "Estado / Marcador": aud_row.get("match_status", "PROGRAMADO"),
-                    "Mejor Pick Individual": v_top["pick"],
-                    "Prob. Real": f"{v_top['prob']}%",
-                    "Cuota Pick": f"~{v_top['odds']:.2f}",
-                    "Cuota SGP (4 Vars)": f"{m_an['combined_odds']}x",
-                    "¿Cómo Va / Se Puede?": aud_row.get("badge", "🟢 SÍ SE PUEDE")
-                })
-            st.dataframe(pd.DataFrame(rows_summary), width="stretch")
+                rows_summary = []
+                for m_item in sl["matches"]:
+                    m_an = analyze_match_for_slot(m_item)
+                    v_top = m_an.get("best_pick", m_an["variables"][0])
+                    aud_row = audit_individual_pick_empirically({
+                        "match": f"{m_item['home']} vs {m_item['away']}",
+                        "pick": v_top.get("market", v_top.get("pick", "")),
+                        "odds": v_top["odds"],
+                        "time": m_item.get("time_cdmx"),
+                        "date_str": date_str
+                    }, match_date=date_str)
+                    rows_summary.append({
+                        "Hora (CDMX)": f"⏰ {m_item['time_cdmx']} hs",
+                        "Liga": m_item["league"],
+                        "Partido": f"{m_item['home']} vs {m_item['away']}",
+                        "Estado / Marcador": aud_row.get("match_status", "PROGRAMADO"),
+                        "Mejor Pick Individual": v_top["pick"],
+                        "Prob. Real": f"{v_top['prob']}%",
+                        "Cuota Pick": f"~{v_top['odds']:.2f}",
+                        "Cuota SGP (4 Vars)": f"{m_an['combined_odds']}x",
+                        "¿Cómo Va / Se Puede?": aud_row.get("badge", "🟢 SÍ SE PUEDE")
+                    })
+                st.dataframe(pd.DataFrame(rows_summary), width="stretch")
 
 with t_sgp:
     from match_data_engineering_engine import compute_full_match_data_engineering
@@ -2130,7 +1840,7 @@ with t_sgp:
                 date_str=date_str,
             )
             st.download_button(
-                label=f"🖨️ DESCARGAR / IMPRIMIR ESTE BOLETO CREAR APUESTA ({compounded_odds}x) EN PDF",
+                label=f"Descargar Boleto SGP ({compounded_odds}x) PDF",
                 data=_sgp_pdf_b,
                 file_name=f"Boleto_SGP_{h.replace(' ', '_')}_vs_{a.replace(' ', '_')}_{date_str}.pdf",
                 mime="application/pdf",
@@ -2156,7 +1866,7 @@ with t_parlay:
     # =========================================================================
     # 🧮 MOTOR COMBINATORIO INVERSO: APUESTA $X PARA GANAR $Y (PARLAYS / FIJAS)
     # =========================================================================
-    st.markdown("### 🧮 Optimizador Inteligente: 'Apuesta $X para Ganar $Y'")
+    st.markdown("### 🧮 Optimizador Inteligente: 'Apuesta X para Ganar Y'")
     st.caption("Indica cuánto dinero quieres arriesgar y cuánto te gustaría ganar en neto. Nuestro motor combinatorio calcula la cuota exacta requerida y diseña las 3 mejores opciones verificadas del día (Apuestas Fijas de 1 pata o Parlays de 2 a 5 patas) con cuotas reales de mercado.")
 
     col_t1, col_t2, col_t3 = st.columns([1, 1, 1.2])
@@ -2352,7 +2062,7 @@ with t_parlay:
                     _single_res["options"] = [opt]
                     _single_pdf_b = _ctpe.generate_target_options_pdf_bytes(_single_res, date_str)
                     st.download_button(
-                        label=f"🖨️ DESCARGAR / IMPRIMIR SOLO ESTE BOLETO (OPCIÓN #{opt['option_id']} - {opt_odds:.2f}x) EN PDF",
+                        label=f"Descargar Opción #{opt['option_id']} ({opt_odds:.2f}x) PDF",
                         data=_single_pdf_b,
                         file_name=f"Boleto_Opcion_{opt['option_id']}_{int(u_stake)}_a_{int(u_profit)}_{date_str}.pdf",
                         mime="application/pdf",
@@ -2407,7 +2117,7 @@ with t_parlay:
             date_str=date_str,
         )
         st.download_button(
-            label=f"🖨️ DESCARGAR / IMPRIMIR BOLETOS PARLAY MAESTROS ({parlay_odds_val}x y {safe_11x_odds_val}x) EN PDF",
+            label=f"Descargar Boletos Parlay ({parlay_odds_val}x y {safe_11x_odds_val}x) PDF",
             data=_trad_pdf_b,
             file_name=f"Boletos_Parlay_Maestros_Futbol_{date_str}.pdf",
             mime="application/pdf",
@@ -2795,48 +2505,39 @@ with t_audit:
     auto_audit = run_autonomous_system_audit(date_str)
 
     # Panel Métricas Principales en Tiempo Real
-    c_m1, c_m2, c_m3, c_m4, c_m5 = st.columns(5)
-    with c_m1:
-        render_html(f"""
-        <div class="metric-card" style="border-left: 4px solid #10b981; text-align: center;">
-            <span style="color: #94a3b8; font-size: 0.78rem; text-transform: uppercase;">✅ ACIERTOS CONFIRMADOS</span><br>
-            <b style="color: #10b981; font-size: 1.8rem;">{auto_audit['hits_count']} Aciertos</b><br>
-            <span style="color: #6ee7b7; font-size: 0.75rem;">Líneas oficiales superadas</span>
-        </div>
-        """)
-    with c_m2:
-        render_html(f"""
-        <div class="metric-card" style="border-left: 4px solid #ef4444; text-align: center;">
-            <span style="color: #94a3b8; font-size: 0.78rem; text-transform: uppercase;">❌ ERRORES DETECTADOS</span><br>
-            <b style="color: #ef4444; font-size: 1.8rem;">{auto_audit['misses_count']} Fallos</b><br>
-            <span style="color: #fca5a5; font-size: 0.75rem;">Discrepancias auditadas</span>
-        </div>
-        """)
-    with c_m3:
-        render_html(f"""
-        <div class="metric-card" style="border-left: 4px solid #94a3b8; text-align: center;">
-            <span style="color: #94a3b8; font-size: 0.78rem; text-transform: uppercase;">⚪ ANULADAS / VOID</span><br>
-            <b style="color: #94a3b8; font-size: 1.8rem;">{auto_audit['void_count']} Void</b><br>
-            <span style="color: #cbd5e1; font-size: 0.75rem;">Cuota 1.00 (Protección)</span>
-        </div>
-        """)
-    with c_m4:
-        render_html(f"""
-        <div class="metric-card" style="border-left: 4px solid #facc15; text-align: center;">
-            <span style="color: #94a3b8; font-size: 0.78rem; text-transform: uppercase;">⏳ POR JUGAR / EN CURSO</span><br>
-            <b style="color: #facc15; font-size: 1.8rem;">{auto_audit['pending_count'] + auto_audit['in_progress_count']} Pendientes</b><br>
-            <span style="color: #fef08a; font-size: 0.75rem;">Tarde y Noche CDMX</span>
-        </div>
-        """)
-    with c_m5:
-        hit_color = "#10b981" if auto_audit['hit_rate_pct'] >= 80 else "#facc15"
-        render_html(f"""
-        <div class="metric-card" style="border-left: 4px solid {hit_color}; text-align: center;">
-            <span style="color: #94a3b8; font-size: 0.78rem; text-transform: uppercase;">📈 TASA DE ACIERTO REAL</span><br>
-            <b style="color: {hit_color}; font-size: 1.8rem;">{auto_audit['hit_rate_pct']}%</b><br>
-            <span style="color: {hit_color}; font-size: 0.75rem;">Partidos evaluados</span>
-        </div>
-        """)
+    _t6_hr = auto_audit['hit_rate_pct']
+    render_kpi_strip([
+        {
+            "label": "Aciertos Confirmados",
+            "value": f"{auto_audit['hits_count']}",
+            "sub": "Líneas oficiales superadas",
+            "tone": "emerald",
+        },
+        {
+            "label": "Fallos Detectados",
+            "value": f"{auto_audit['misses_count']}",
+            "sub": "Discrepancias auditadas",
+            "tone": "rose",
+        },
+        {
+            "label": "Anuladas / VOID",
+            "value": f"{auto_audit['void_count']}",
+            "sub": "Cuota 1.00 · Protección",
+            "tone": "default",
+        },
+        {
+            "label": "Pendientes / En Vivo",
+            "value": f"{auto_audit['pending_count'] + auto_audit['in_progress_count']}",
+            "sub": "Jornada en curso",
+            "tone": "amber",
+        },
+        {
+            "label": "Acierto Real",
+            "value": f"{_t6_hr}%",
+            "sub": "Partidos evaluados",
+            "tone": "emerald" if _t6_hr >= 75 else "amber",
+        },
+    ])
 
     audit_view = st.radio(
         "🔎 SELECCIONA EL MÓDULO DE AUDITORÍA A CONSULTAR:",
@@ -3029,31 +2730,26 @@ with t_audit:
 
         bt_res = run_season_backtest_audit()
 
-        c_bt1, c_bt2, c_bt3 = st.columns(3)
-        with c_bt1:
-            render_html(f"""
-            <div class="metric-card" style="border-left: 4px solid #38bdf8;">
-                <span style="color: #cbd5e1; font-size: 0.85rem;">MUESTRA DE APUESTAS:</span><br>
-                <b style="color: #38bdf8; font-size: 1.8rem;">{bt_res['total_picks_audited']:,} Picks</b><br>
-                <span style="color: #94a3b8; font-size: 0.8rem;">En 20 datasets oficiales</span>
-            </div>
-            """)
-        with c_bt2:
-            render_html(f"""
-            <div class="metric-card" style="border-left: 4px solid #10b981;">
-                <span style="color: #cbd5e1; font-size: 0.85rem;">ACIERTOS CONFIRMADOS:</span><br>
-                <b style="color: #10b981; font-size: 1.8rem;">{bt_res['total_picks_won']:,} Aciertos</b><br>
-                <span style="color: #6ee7b7; font-size: 0.8rem;">Cumplieron en los 90 min</span>
-            </div>
-            """)
-        with c_bt3:
-            render_html(f"""
-            <div class="metric-card" style="border-left: 4px solid #facc15;">
-                <span style="color: #cbd5e1; font-size: 0.85rem;">TASA DE EFECTIVIDAD:</span><br>
-                <b style="color: #facc15; font-size: 1.8rem;">{bt_res['hit_rate_pct']}% Real</b><br>
-                <span style="color: #facc15; font-size: 0.8rem;">Filtro Reto Escalera ≥ 83%</span>
-            </div>
-            """)
+        render_kpi_strip([
+            {
+                "label": "Muestra Auditada",
+                "value": f"{bt_res['total_picks_audited']:,}",
+                "sub": "En 20 datasets oficiales",
+                "tone": "sky",
+            },
+            {
+                "label": "Aciertos Confirmados",
+                "value": f"{bt_res['total_picks_won']:,}",
+                "sub": "Cumplieron en 90 min",
+                "tone": "emerald",
+            },
+            {
+                "label": "Efectividad Histórica",
+                "value": f"{bt_res['hit_rate_pct']}%",
+                "sub": "Filtro Escalera >= 83%",
+                "tone": "amber",
+            },
+        ])
 
         st.markdown("""
         | Categoría de Mercado | Muestra Auditada | Aciertos Reales | Hit Rate Empírico | Estatus Reto Escalera |
