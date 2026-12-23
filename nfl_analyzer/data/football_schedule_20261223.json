@@ -16,7 +16,7 @@
     "home_1h_score": null,
     "away_1h_score": null,
     "total_1h_points": null,
-    "spread_str": "UL -3",
+    "spread_str": "UL -5.5",
     "over_under": 48.5,
     "is_dome": true,
     "weather": {
@@ -27,15 +27,15 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 2.36,
-      "moneyline_away": 1.617,
-      "spread_line": 3.0,
-      "spread_home_odds": 1.926,
-      "spread_away_odds": 1.893,
+      "moneyline_home": 2.8,
+      "moneyline_away": 1.459,
+      "spread_line": 5.5,
+      "spread_home_odds": 1.909,
+      "spread_away_odds": 1.909,
       "ou_line": 48.5,
-      "over_odds": 1.87,
-      "under_odds": 1.952,
-      "provider": "DraftKings"
+      "over_odds": 1.926,
+      "under_odds": 1.893,
+      "provider": "Draft Kings"
     },
     "venue": "Caesars Superdome",
     "home_defense": {
@@ -152,7 +152,7 @@
     "away_1h_score": null,
     "total_1h_points": null,
     "spread_str": "AF -10",
-    "over_under": 54.5,
+    "over_under": 53.5,
     "is_dome": false,
     "weather": {
       "is_dome": false,
@@ -162,15 +162,15 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 1.282,
-      "moneyline_away": 3.8,
+      "moneyline_home": 1.278,
+      "moneyline_away": 3.85,
       "spread_line": -10.0,
-      "spread_home_odds": 1.893,
-      "spread_away_odds": 1.926,
-      "ou_line": 54.5,
-      "over_odds": 1.893,
-      "under_odds": 1.926,
-      "provider": "DraftKings"
+      "spread_home_odds": 1.926,
+      "spread_away_odds": 1.893,
+      "ou_line": 53.5,
+      "over_odds": 1.926,
+      "under_odds": 1.893,
+      "provider": "Draft Kings"
     },
     "venue": "Amon G. Carter Stadium",
     "home_defense": {
@@ -295,15 +295,15 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 1.8,
-      "moneyline_away": 2.05,
+      "moneyline_home": 1.87,
+      "moneyline_away": 1.952,
       "spread_line": -1.5,
       "spread_home_odds": 1.952,
       "spread_away_odds": 1.87,
       "ou_line": 64.5,
-      "over_odds": 1.909,
-      "under_odds": 1.909,
-      "provider": "DraftKings"
+      "over_odds": 1.87,
+      "under_odds": 1.952,
+      "provider": "Draft Kings"
     },
     "venue": "Snapdragon Stadium",
     "home_defense": {
@@ -432,8 +432,8 @@
     "home_1h_score": null,
     "away_1h_score": null,
     "total_1h_points": null,
-    "spread_str": "LIB -3.5",
-    "over_under": 43.5,
+    "spread_str": "LIB -4",
+    "over_under": 45.5,
     "is_dome": true,
     "weather": {
       "is_dome": true,
@@ -448,10 +448,10 @@
       "spread_line": 3.5,
       "spread_home_odds": 1.87,
       "spread_away_odds": 1.952,
-      "ou_line": 43.5,
-      "over_odds": 1.847,
-      "under_odds": 1.98,
-      "provider": "DraftKings"
+      "ou_line": 45.5,
+      "over_odds": 1.98,
+      "under_odds": 1.847,
+      "provider": "Draft Kings"
     },
     "venue": "Ford Center At The Star",
     "home_defense": {
