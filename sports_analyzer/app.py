@@ -68,6 +68,28 @@ _PAGE_META = {
 _pt, _pi, _psb = _PAGE_META[_active_sport]
 st.set_page_config(page_title=_pt, page_icon=_pi, layout="wide", initial_sidebar_state=_psb)
 
+def _ensure_telegram_bot_running():
+    """Start lock-guarded singleton Telegram bot poller (never cache False!)."""
+    _tok = str(os.environ.get("TELEGRAM_BOT_TOKEN", "")).strip()
+    _cids = str(os.environ.get("TELEGRAM_CHAT_ID", "")).strip()
+    if not _tok:
+        try:
+            _tok = str(st.secrets.get("TELEGRAM_BOT_TOKEN", "")).strip()
+            if not _cids:
+                _cids = str(st.secrets.get("TELEGRAM_CHAT_ID", "")).strip()
+        except Exception:
+            pass
+    if not _tok:
+        return False
+    try:
+        from telegram_bot import start_bot_background_thread
+        _allowed = [c.strip() for c in _cids.split(",") if c.strip()]
+        return start_bot_background_thread(_tok, allowed_chat_ids=_allowed)
+    except Exception:
+        return False
+
+_bot_active = _ensure_telegram_bot_running()
+
 from ui_theme import (
     inject_alfra_theme,
     render_masthead,
@@ -239,26 +261,6 @@ with st.sidebar:
                         _al_xi_cnt += 1
     except Exception:
         pass
-    @st.cache_resource(show_spinner=False)
-    def _ensure_telegram_bot_running():
-        _tok = str(os.environ.get("TELEGRAM_BOT_TOKEN", "")).strip()
-        _cids = str(os.environ.get("TELEGRAM_CHAT_ID", "")).strip()
-        if not _tok:
-            try:
-                _tok = str(st.secrets.get("TELEGRAM_BOT_TOKEN", "")).strip()
-                if not _cids:
-                    _cids = str(st.secrets.get("TELEGRAM_CHAT_ID", "")).strip()
-            except Exception:
-                pass
-        if not _tok:
-            return False
-        try:
-            from telegram_bot import start_bot_background_thread
-            _allowed = [c.strip() for c in _cids.split(",") if c.strip()]
-            return start_bot_background_thread(_tok, allowed_chat_ids=_allowed)
-        except Exception:
-            return False
-
     _bot_active = _ensure_telegram_bot_running()
     _bot_lbl = "Bot Interactivo ACTIVO" if _bot_active else "Pendiente de token en Secrets"
     _bot_col = "#6ee7b7" if _bot_active else "#fcd34d"
