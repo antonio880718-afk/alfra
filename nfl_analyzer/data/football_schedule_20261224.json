@@ -27,15 +27,15 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 2.02,
-      "moneyline_away": 1.82,
+      "moneyline_home": 1.926,
+      "moneyline_away": 1.893,
       "spread_line": 1.5,
-      "spread_home_odds": 1.909,
-      "spread_away_odds": 1.909,
+      "spread_home_odds": 1.847,
+      "spread_away_odds": 1.98,
       "ou_line": 46.5,
       "over_odds": 1.926,
       "under_odds": 1.893,
-      "provider": "Draft Kings"
+      "provider": "DraftKings"
     },
     "venue": "University Stadium (NM)",
     "home_defense": {
@@ -147,7 +147,7 @@
     "home_1h_score": null,
     "away_1h_score": null,
     "total_1h_points": null,
-    "spread_str": "UNLV -3",
+    "spread_str": "UNLV -3.5",
     "over_under": 50.5,
     "is_dome": false,
     "weather": {
@@ -158,15 +158,15 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 1.676,
-      "moneyline_away": 2.24,
-      "spread_line": -3.0,
-      "spread_home_odds": 1.952,
-      "spread_away_odds": 1.87,
+      "moneyline_home": 1.556,
+      "moneyline_away": 2.5,
+      "spread_line": -3.5,
+      "spread_home_odds": 1.893,
+      "spread_away_odds": 1.926,
       "ou_line": 50.5,
       "over_odds": 1.847,
       "under_odds": 1.98,
-      "provider": "Draft Kings"
+      "provider": "DraftKings"
     },
     "venue": "Clarence T.C. Ching Athletics Complex",
     "home_defense": {
@@ -293,8 +293,8 @@
     "home_1h_score": null,
     "away_1h_score": null,
     "total_1h_points": null,
-    "spread_str": "HOU -7",
-    "over_under": 36.5,
+    "spread_str": "HOU -6.5",
+    "over_under": 35.5,
     "is_dome": false,
     "weather": {
       "is_dome": false,
@@ -304,15 +304,15 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 3.9,
-      "moneyline_away": 1.275,
-      "spread_line": 7.0,
-      "spread_home_odds": 1.935,
-      "spread_away_odds": 1.893,
-      "ou_line": 36.5,
-      "over_odds": 1.926,
-      "under_odds": 1.901,
-      "provider": "Draft Kings"
+      "moneyline_home": 3.45,
+      "moneyline_away": 1.332,
+      "spread_line": 6.5,
+      "spread_home_odds": 1.943,
+      "spread_away_odds": 1.885,
+      "ou_line": 35.5,
+      "over_odds": 1.909,
+      "under_odds": 1.917,
+      "provider": "DraftKings"
     },
     "venue": "Lincoln Financial Field",
     "home_defense": {
@@ -334,9 +334,12 @@
       "style": "Real ESPN (25.9 PF / 22.2 PA)"
     },
     "out_players": [
-      "Joe Milton III",
-      "Byron Young",
-      "Ed Ingram"
+      "Riq Woolen",
+      "Darius Cooper",
+      "Ed Ingram",
+      "Tommy Togiai",
+      "Henry To'oTo'o",
+      "Marlin Klein"
     ],
     "home_wr_out": 0,
     "away_wr_out": 0,
