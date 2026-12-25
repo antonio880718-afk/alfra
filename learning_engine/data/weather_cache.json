@@ -1118,5 +1118,166 @@
     "precip_prob": 30.0,
     "temp_c": 14.9,
     "available": true
+  },
+  "birmingham|20261226|6": {
+    "is_dome": false,
+    "wind_kph": 16.6,
+    "precip_prob": 0.0,
+    "temp_c": 10.9,
+    "available": true
+  },
+  "liverpool|20261226|9": {
+    "is_dome": false,
+    "wind_kph": 28.4,
+    "precip_prob": 6.0,
+    "temp_c": 13.0,
+    "available": true
+  },
+  "london|20261226|9": {
+    "is_dome": false,
+    "wind_kph": 19.8,
+    "precip_prob": 0.0,
+    "temp_c": 12.0,
+    "available": true
+  },
+  "ipswich|20261226|9": {
+    "is_dome": false,
+    "wind_kph": 19.4,
+    "precip_prob": 0.0,
+    "temp_c": 11.4,
+    "available": true
+  },
+  "hull|20261226|11": {
+    "is_dome": false,
+    "wind_kph": 30.2,
+    "precip_prob": 0.0,
+    "temp_c": 12.1,
+    "available": true
+  },
+  "newcastle-upon-tyne|20261226|14": {
+    "is_dome": false,
+    "wind_kph": 27.7,
+    "precip_prob": 100.0,
+    "temp_c": 7.8,
+    "available": true
+  },
+  "bolton|20261226|6": {
+    "is_dome": false,
+    "wind_kph": 22.0,
+    "precip_prob": 4.0,
+    "temp_c": 11.8,
+    "available": true
+  },
+  "sheffield|20261226|6": {
+    "is_dome": false,
+    "wind_kph": 25.2,
+    "precip_prob": 0.0,
+    "temp_c": 12.5,
+    "available": true
+  },
+  "blackburn|20261226|9": {
+    "is_dome": false,
+    "wind_kph": 28.4,
+    "precip_prob": 16.0,
+    "temp_c": 11.5,
+    "available": true
+  },
+  "cardiff|20261226|9": {
+    "is_dome": false,
+    "wind_kph": 23.8,
+    "precip_prob": 0.0,
+    "temp_c": 12.1,
+    "available": true
+  },
+  "lincoln|20261226|9": {
+    "is_dome": false,
+    "wind_kph": 17.1,
+    "precip_prob": 3.0,
+    "temp_c": 2.0,
+    "available": true
+  },
+  "portsmouth|20261226|9": {
+    "is_dome": false,
+    "wind_kph": 19.1,
+    "precip_prob": 0.0,
+    "temp_c": 12.0,
+    "available": true
+  },
+  "preston|20261226|9": {
+    "is_dome": false,
+    "wind_kph": 20.9,
+    "precip_prob": 35.0,
+    "temp_c": 12.3,
+    "available": true
+  },
+  "wolverhampton|20261226|9": {
+    "is_dome": false,
+    "wind_kph": 24.5,
+    "precip_prob": 0.0,
+    "temp_c": 10.9,
+    "available": true
+  },
+  "bradford|20261226|9": {
+    "is_dome": false,
+    "wind_kph": 26.3,
+    "precip_prob": 0.0,
+    "temp_c": 11.9,
+    "available": true
+  },
+  "huddersfield|20261226|9": {
+    "is_dome": false,
+    "wind_kph": 32.0,
+    "precip_prob": 0.0,
+    "temp_c": 11.9,
+    "available": true
+  },
+  "luton|20261226|9": {
+    "is_dome": false,
+    "wind_kph": 25.9,
+    "precip_prob": 0.0,
+    "temp_c": 10.9,
+    "available": true
+  },
+  "nottingham|20261226|9": {
+    "is_dome": false,
+    "wind_kph": 27.4,
+    "precip_prob": 0.0,
+    "temp_c": 11.7,
+    "available": true
+  },
+  "oxford|20261226|9": {
+    "is_dome": false,
+    "wind_kph": 21.2,
+    "precip_prob": 0.0,
+    "temp_c": 11.4,
+    "available": true
+  },
+  "stevenage|20261226|9": {
+    "is_dome": false,
+    "wind_kph": 24.5,
+    "precip_prob": 0.0,
+    "temp_c": 11.3,
+    "available": true
+  },
+  "brugge|20261226|6": {
+    "is_dome": false,
+    "wind_kph": 15.5,
+    "precip_prob": 0.0,
+    "temp_c": 12.2,
+    "available": true
+  },
+  "kortrijk|20261226|9": {
+    "is_dome": false,
+    "wind_kph": 14.0,
+    "precip_prob": 0.0,
+    "temp_c": 11.8,
+    "available": true
+  },
+  "liege|20261226|13": {
+    "is_dome": false,
+    "wind_kph": 14.0,
+    "precip_prob": 0.0,
+    "temp_c": 11.6,
+    "available": true
   }
 }
