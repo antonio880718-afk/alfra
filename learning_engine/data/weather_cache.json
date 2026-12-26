@@ -1279,5 +1279,152 @@
     "precip_prob": 0.0,
     "temp_c": 11.6,
     "available": true
+  },
+  "stoke-on-trent|20261226|9": {
+    "is_dome": false,
+    "wind_kph": 20.2,
+    "precip_prob": 0.0,
+    "temp_c": 12.1,
+    "available": true
+  },
+  "doncaster|20261226|9": {
+    "is_dome": false,
+    "wind_kph": 24.8,
+    "precip_prob": 0.0,
+    "temp_c": 13.0,
+    "available": true
+  },
+  "leicester|20261226|9": {
+    "is_dome": false,
+    "wind_kph": 25.6,
+    "precip_prob": 0.0,
+    "temp_c": 11.9,
+    "available": true
+  },
+  "mansfield|20261226|9": {
+    "is_dome": false,
+    "wind_kph": 28.1,
+    "precip_prob": 0.0,
+    "temp_c": 11.5,
+    "available": true
+  },
+  "milton keynes|20261226|9": {
+    "is_dome": false,
+    "wind_kph": 26.3,
+    "precip_prob": 0.0,
+    "temp_c": 11.1,
+    "available": true
+  },
+  "peterborough|20261226|9": {
+    "is_dome": false,
+    "wind_kph": 23.0,
+    "precip_prob": 0.0,
+    "temp_c": 11.9,
+    "available": true
+  },
+  "leuven|20261226|11": {
+    "is_dome": false,
+    "wind_kph": 13.3,
+    "precip_prob": 0.0,
+    "temp_c": 10.3,
+    "available": true
+  },
+  "la louvière|20261226|13": {
+    "is_dome": false,
+    "wind_kph": 22.3,
+    "precip_prob": 0.0,
+    "temp_c": 9.3,
+    "available": true
+  },
+  "coventry|20261227|8": {
+    "is_dome": false,
+    "wind_kph": 11.2,
+    "precip_prob": 0.0,
+    "temp_c": 5.5,
+    "available": true
+  },
+  "manchester|20261227|10": {
+    "is_dome": false,
+    "wind_kph": 9.4,
+    "precip_prob": 72.0,
+    "temp_c": 6.9,
+    "available": true
+  },
+  "london|20261227|13": {
+    "is_dome": false,
+    "wind_kph": 11.9,
+    "precip_prob": 0.0,
+    "temp_c": 9.2,
+    "available": true
+  },
+  "modena|20261227|5": {
+    "is_dome": false,
+    "wind_kph": 4.3,
+    "precip_prob": 0.0,
+    "temp_c": 3.1,
+    "available": true
+  },
+  "arezzo|20261227|8": {
+    "is_dome": false,
+    "wind_kph": 2.3,
+    "precip_prob": 0.0,
+    "temp_c": 3.1,
+    "available": true
+  },
+  "catanzaro|20261227|8": {
+    "is_dome": false,
+    "wind_kph": 9.5,
+    "precip_prob": 0.0,
+    "temp_c": 4.3,
+    "available": true
+  },
+  "cremona|20261227|8": {
+    "is_dome": false,
+    "wind_kph": 8.7,
+    "precip_prob": 0.0,
+    "temp_c": 1.5,
+    "available": true
+  },
+  "bolzano|20261227|8": {
+    "is_dome": false,
+    "wind_kph": 4.0,
+    "precip_prob": 0.0,
+    "temp_c": 2.8,
+    "available": true
+  },
+  "chiavari|20261227|8": {
+    "is_dome": false,
+    "wind_kph": 9.4,
+    "precip_prob": 0.0,
+    "temp_c": 5.6,
+    "available": true
+  },
+  "brussels|20261227|6": {
+    "is_dome": false,
+    "wind_kph": 16.6,
+    "precip_prob": 14.0,
+    "temp_c": 5.9,
+    "available": true
+  },
+  "genk|20261227|9": {
+    "is_dome": false,
+    "wind_kph": 10.8,
+    "precip_prob": 6.0,
+    "temp_c": 5.2,
+    "available": true
+  },
+  "ghent|20261227|11": {
+    "is_dome": false,
+    "wind_kph": 13.0,
+    "precip_prob": 0.0,
+    "temp_c": 6.2,
+    "available": true
+  },
+  "mechelen|20261227|12": {
+    "is_dome": false,
+    "wind_kph": 12.2,
+    "precip_prob": 0.0,
+    "temp_c": 6.9,
+    "available": true
   }
 }

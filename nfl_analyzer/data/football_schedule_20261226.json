@@ -16,8 +16,8 @@
     "home_1h_score": null,
     "away_1h_score": null,
     "total_1h_points": null,
-    "spread_str": "NU -2.5",
-    "over_under": 42.5,
+    "spread_str": "NU -1.5",
+    "over_under": 44.5,
     "is_dome": false,
     "weather": {
       "is_dome": false,
@@ -27,15 +27,15 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 1.741,
-      "moneyline_away": 2.14,
-      "spread_line": -2.5,
-      "spread_home_odds": 1.87,
-      "spread_away_odds": 1.952,
-      "ou_line": 42.5,
-      "over_odds": 1.893,
-      "under_odds": 1.926,
-      "provider": "DraftKings"
+      "moneyline_home": 1.847,
+      "moneyline_away": 1.98,
+      "spread_line": -1.5,
+      "spread_home_odds": 2.02,
+      "spread_away_odds": 1.82,
+      "ou_line": 44.5,
+      "over_odds": 1.909,
+      "under_odds": 1.909,
+      "provider": "Draft Kings"
     },
     "venue": "Yankee Stadium",
     "home_defense": {
@@ -164,8 +164,8 @@
     "home_1h_score": null,
     "away_1h_score": null,
     "total_1h_points": null,
-    "spread_str": "JMU -5.5",
-    "over_under": 50.5,
+    "spread_str": "JMU -8.5",
+    "over_under": 49.5,
     "is_dome": false,
     "weather": {
       "is_dome": false,
@@ -175,15 +175,15 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 2.8,
-      "moneyline_away": 1.459,
-      "spread_line": 5.5,
-      "spread_home_odds": 1.909,
-      "spread_away_odds": 1.909,
-      "ou_line": 50.5,
-      "over_odds": 1.847,
-      "under_odds": 1.98,
-      "provider": "DraftKings"
+      "moneyline_home": 3.7,
+      "moneyline_away": 1.294,
+      "spread_line": 8.5,
+      "spread_home_odds": 1.893,
+      "spread_away_odds": 1.926,
+      "ou_line": 49.5,
+      "over_odds": 1.926,
+      "under_odds": 1.893,
+      "provider": "Draft Kings"
     },
     "venue": "Fenway Park",
     "home_defense": {
@@ -312,8 +312,8 @@
     "home_1h_score": null,
     "away_1h_score": null,
     "total_1h_points": null,
-    "spread_str": "UNC -7",
-    "over_under": 47.5,
+    "spread_str": "UNC -7.5",
+    "over_under": 46.5,
     "is_dome": false,
     "weather": {
       "is_dome": false,
@@ -323,15 +323,15 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 1.37,
-      "moneyline_away": 3.2,
-      "spread_line": -7.0,
-      "spread_home_odds": 1.87,
-      "spread_away_odds": 1.952,
-      "ou_line": 47.5,
+      "moneyline_home": 1.328,
+      "moneyline_away": 3.45,
+      "spread_line": -7.5,
+      "spread_home_odds": 1.893,
+      "spread_away_odds": 1.926,
+      "ou_line": 46.5,
       "over_odds": 1.926,
       "under_odds": 1.893,
-      "provider": "DraftKings"
+      "provider": "Draft Kings"
     },
     "venue": "Bank of America Stadium",
     "home_defense": {
@@ -460,8 +460,8 @@
     "home_1h_score": null,
     "away_1h_score": null,
     "total_1h_points": null,
-    "spread_str": "CIN -7.5",
-    "over_under": 53.5,
+    "spread_str": "CIN -9.5",
+    "over_under": 54.5,
     "is_dome": true,
     "weather": {
       "is_dome": true,
@@ -471,15 +471,15 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 4.13,
-      "moneyline_away": 1.253,
-      "spread_line": 7.5,
-      "spread_home_odds": 1.952,
-      "spread_away_odds": 1.87,
-      "ou_line": 53.5,
-      "over_odds": 1.87,
-      "under_odds": 1.962,
-      "provider": "DraftKings"
+      "moneyline_home": 4.58,
+      "moneyline_away": 1.217,
+      "spread_line": 9.5,
+      "spread_home_odds": 1.893,
+      "spread_away_odds": 1.935,
+      "ou_line": 54.5,
+      "over_odds": 1.943,
+      "under_odds": 1.885,
+      "provider": "Draft Kings"
     },
     "venue": "Lucas Oil Stadium",
     "home_defense": {
@@ -501,9 +501,7 @@
       "style": "Real ESPN (30.9 PF / 21.4 PA)"
     },
     "out_players": [
-      "Justin Walley",
-      "Kyle Dugger",
-      "Cedric Johnson"
+      "Justin Walley"
     ],
     "home_wr_out": 0,
     "away_wr_out": 0,
@@ -665,8 +663,8 @@
     "home_1h_score": null,
     "away_1h_score": null,
     "total_1h_points": null,
-    "spread_str": "MRSH -3.5",
-    "over_under": 45.5,
+    "spread_str": "MRSH -4.5",
+    "over_under": 43.5,
     "is_dome": false,
     "weather": {
       "is_dome": false,
@@ -676,15 +674,15 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 2.45,
-      "moneyline_away": 1.571,
-      "spread_line": 3.5,
-      "spread_home_odds": 1.909,
-      "spread_away_odds": 1.909,
-      "ou_line": 45.5,
-      "over_odds": 1.909,
-      "under_odds": 1.909,
-      "provider": "DraftKings"
+      "moneyline_home": 2.64,
+      "moneyline_away": 1.505,
+      "spread_line": 4.5,
+      "spread_home_odds": 1.926,
+      "spread_away_odds": 1.893,
+      "ou_line": 43.5,
+      "over_odds": 1.893,
+      "under_odds": 1.926,
+      "provider": "Draft Kings"
     },
     "venue": "Hancock Whitney Stadium",
     "home_defense": {
@@ -824,15 +822,15 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 1.588,
-      "moneyline_away": 2.42,
+      "moneyline_home": 1.541,
+      "moneyline_away": 2.54,
       "spread_line": -3.5,
-      "spread_home_odds": 1.952,
-      "spread_away_odds": 1.87,
+      "spread_home_odds": 1.893,
+      "spread_away_odds": 1.926,
       "ou_line": 41.5,
       "over_odds": 1.893,
       "under_odds": 1.926,
-      "provider": "DraftKings"
+      "provider": "Draft Kings"
     },
     "venue": "Mountain America Stadium",
     "home_defense": {
@@ -972,15 +970,15 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 1.305,
-      "moneyline_away": 3.65,
+      "moneyline_home": 1.29,
+      "moneyline_away": 3.77,
       "spread_line": -7.0,
-      "spread_home_odds": 1.893,
-      "spread_away_odds": 1.935,
+      "spread_home_odds": 1.877,
+      "spread_away_odds": 1.952,
       "ou_line": 42.5,
       "over_odds": 1.855,
       "under_odds": 1.971,
-      "provider": "DraftKings"
+      "provider": "Draft Kings"
     },
     "venue": "U.S. Bank Stadium",
     "home_defense": {
