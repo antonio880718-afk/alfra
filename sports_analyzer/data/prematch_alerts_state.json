@@ -1458,7 +1458,7 @@
         "20 C. Congreve"
       ],
       "lineups_alerted": true,
-      "match_finished": false,
+      "match_finished": true,
       "in_daily_ticket": false,
       "lineups_confirmed_at": "2026-12-26 12:28 CDMX"
     },
@@ -1501,7 +1501,7 @@
         "73 R. Ngumoha"
       ],
       "lineups_alerted": true,
-      "match_finished": false,
+      "match_finished": true,
       "in_daily_ticket": false,
       "lineups_confirmed_at": "2026-12-26 12:28 CDMX"
     },
@@ -1514,14 +1514,39 @@
       "referee": "",
       "referee_source": "",
       "referee_alerted": false,
-      "lineups_confirmed": false,
-      "home_formation": "",
-      "away_formation": "",
-      "home_xi": [],
-      "away_xi": [],
-      "lineups_alerted": false,
-      "match_finished": false,
-      "in_daily_ticket": false
+      "lineups_confirmed": true,
+      "home_formation": "3-4-3",
+      "away_formation": "4-3-3",
+      "home_xi": [
+        "21 M. Peano",
+        "99 Y. Okou",
+        "25 D. Lamego",
+        "44 M. Boukamir",
+        "48 I. Coulibaly",
+        "29 M. Courcoul",
+        "3 N. Gillot",
+        "18 S. Delos",
+        "90 L. Rousseau",
+        "11 M. Ubandoma",
+        "30 Z. Gruber"
+      ],
+      "away_xi": [
+        "1 J. Schenk",
+        "77 S. Keller",
+        "3 V. Boone",
+        "4 C. Janssens",
+        "21 L. Jans",
+        "18 S. Dewaele",
+        "24 A. Verschueren",
+        "22 C. Brüls",
+        "9 E. Kaboré",
+        "17 J. Margaritha",
+        "5 C. Lokesa"
+      ],
+      "lineups_alerted": true,
+      "match_finished": true,
+      "in_daily_ticket": false,
+      "lineups_confirmed_at": "2026-12-26 16:18 CDMX"
     },
     "20261226|401878898": {
       "date": "20261226",
@@ -1532,14 +1557,39 @@
       "referee": "",
       "referee_source": "",
       "referee_alerted": false,
-      "lineups_confirmed": false,
-      "home_formation": "",
-      "away_formation": "",
-      "home_xi": [],
-      "away_xi": [],
-      "lineups_alerted": false,
-      "match_finished": false,
-      "in_daily_ticket": false
+      "lineups_confirmed": true,
+      "home_formation": "4-2-3-1",
+      "away_formation": "3-4-2-1",
+      "home_xi": [
+        "1 M. Epolo",
+        "4 D. Lavelée",
+        "25 I. Hautekiet",
+        "3 G. Julius Mortensen",
+        "18 H. Lawrence",
+        "94 C. Nielsen",
+        "84 R. Touzghar",
+        "80 R. Fosso",
+        "17 B. Nguene",
+        "11 A. Abid",
+        "15 S. Drammeh"
+      ],
+      "away_xi": [
+        "12 H. Koffi",
+        "29 M. Sylla",
+        "80 O. Kricfalusi",
+        "26 R. Sykes",
+        "6 K. Van De Perre",
+        "8 A. Zorgane",
+        "11 G. Smith",
+        "27 L. Patris",
+        "13 K. Rodríguez",
+        "23 B. Zeneli",
+        "38 R. Mofokeng"
+      ],
+      "lineups_alerted": true,
+      "match_finished": true,
+      "in_daily_ticket": false,
+      "lineups_confirmed_at": "2026-12-26 16:18 CDMX"
     },
     "20261226|401878732": {
       "date": "20261226",
@@ -1550,14 +1600,39 @@
       "referee": "",
       "referee_source": "",
       "referee_alerted": false,
-      "lineups_confirmed": false,
-      "home_formation": "",
-      "away_formation": "",
-      "home_xi": [],
-      "away_xi": [],
-      "lineups_alerted": false,
-      "match_finished": false,
-      "in_daily_ticket": false
+      "lineups_confirmed": true,
+      "home_formation": "4-1-4-1",
+      "away_formation": "4-2-3-1",
+      "home_xi": [
+        "21 L. Hornícek",
+        "33 D. Burn",
+        "12 M. Thiaw",
+        "6 N. González",
+        "3 L. Hall",
+        "67 L. Miley",
+        "41 J. Ramsey",
+        "7 Joelinton",
+        "11 H. Barnes",
+        "23 J. Murphy",
+        "20 M. Fernandez-Pardo"
+      ],
+      "away_xi": [
+        "1 G. Donnarumma",
+        "6 M. Guéhi",
+        "3 R. Dias",
+        "24 J. Gvardiol",
+        "45 A. Khusanov",
+        "17 E. Fernández",
+        "5 E. Anderson",
+        "32 A. Bouaddi",
+        "9 E. Haaland",
+        "11 J. Doku",
+        "42 A. Semenyo"
+      ],
+      "lineups_alerted": true,
+      "match_finished": true,
+      "in_daily_ticket": false,
+      "lineups_confirmed_at": "2026-12-26 16:18 CDMX"
     },
     "20261227|401899473": {
       "date": "20261227",
@@ -1866,5 +1941,5 @@
       "in_daily_ticket": false
     }
   },
-  "last_run_utc": "2026-12-26T18:28:47Z"
+  "last_run_utc": "2026-12-26T22:18:08Z"
 }
