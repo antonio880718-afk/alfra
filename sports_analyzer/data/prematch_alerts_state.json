@@ -2250,7 +2250,7 @@
         "11 M. Aké"
       ],
       "lineups_alerted": true,
-      "match_finished": false,
+      "match_finished": true,
       "in_daily_ticket": false,
       "lineups_confirmed_at": "2026-12-27 13:55 CDMX"
     },
@@ -2293,7 +2293,7 @@
         "79 K. Sezonienko"
       ],
       "lineups_alerted": true,
-      "match_finished": false,
+      "match_finished": true,
       "in_daily_ticket": false,
       "lineups_confirmed_at": "2026-12-27 13:55 CDMX"
     },
@@ -2336,10 +2336,10 @@
         "56 M. Dowman"
       ],
       "lineups_alerted": true,
-      "match_finished": false,
+      "match_finished": true,
       "in_daily_ticket": false,
       "lineups_confirmed_at": "2026-12-27 13:55 CDMX"
     }
   },
-  "last_run_utc": "2026-12-27T19:56:05Z"
+  "last_run_utc": "2026-12-27T23:29:22Z"
 }
