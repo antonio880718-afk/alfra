@@ -1759,7 +1759,7 @@
         "10 C. Palmer"
       ],
       "lineups_alerted": true,
-      "match_finished": false,
+      "match_finished": true,
       "in_daily_ticket": true,
       "lineups_confirmed_at": "2026-12-27 09:20 CDMX"
     },
@@ -1802,7 +1802,7 @@
         "10 E. Saporiti"
       ],
       "lineups_alerted": true,
-      "match_finished": false,
+      "match_finished": true,
       "in_daily_ticket": true,
       "lineups_confirmed_at": "2026-12-27 09:20 CDMX"
     },
@@ -1845,7 +1845,7 @@
         "11 G. Moncini"
       ],
       "lineups_alerted": true,
-      "match_finished": false,
+      "match_finished": true,
       "in_daily_ticket": true,
       "lineups_confirmed_at": "2026-12-27 09:20 CDMX"
     },
@@ -1888,7 +1888,7 @@
         "18 P. Simonetti"
       ],
       "lineups_alerted": true,
-      "match_finished": false,
+      "match_finished": true,
       "in_daily_ticket": false,
       "lineups_confirmed_at": "2026-12-27 09:20 CDMX"
     },
@@ -1949,7 +1949,7 @@
         "8 P. Fusi"
       ],
       "lineups_alerted": true,
-      "match_finished": false,
+      "match_finished": true,
       "in_daily_ticket": false,
       "lineups_confirmed_at": "2026-12-27 09:20 CDMX"
     },
@@ -1992,7 +1992,7 @@
         "15 L. Schoofs"
       ],
       "lineups_alerted": true,
-      "match_finished": false,
+      "match_finished": true,
       "in_daily_ticket": false,
       "lineups_confirmed_at": "2026-12-27 09:20 CDMX"
     },
@@ -2035,7 +2035,7 @@
         "7 A. Silipo"
       ],
       "lineups_alerted": true,
-      "match_finished": false,
+      "match_finished": true,
       "in_daily_ticket": true,
       "lineups_confirmed_at": "2026-12-27 09:20 CDMX"
     },
@@ -2078,7 +2078,7 @@
         "9 F. Abiuso"
       ],
       "lineups_alerted": true,
-      "match_finished": false,
+      "match_finished": true,
       "in_daily_ticket": false,
       "lineups_confirmed_at": "2026-12-27 09:20 CDMX"
     },
@@ -2091,14 +2091,39 @@
       "referee": "",
       "referee_source": "",
       "referee_alerted": false,
-      "lineups_confirmed": false,
-      "home_formation": "",
-      "away_formation": "",
-      "home_xi": [],
-      "away_xi": [],
-      "lineups_alerted": false,
-      "match_finished": false,
-      "in_daily_ticket": false
+      "lineups_confirmed": true,
+      "home_formation": "4-3-3",
+      "away_formation": "3-4-1-2",
+      "home_xi": [
+        "1 A. Siano",
+        "4 J. Gelli",
+        "6 M. Ilic",
+        "7 G. Frabotta",
+        "15 A. Ciofi",
+        "10 R. Pagano",
+        "18 M. Guidi",
+        "25 D. Bisoli",
+        "9 C. Shpendi",
+        "80 A. Fiori",
+        "14 X. Druiventak"
+      ],
+      "away_xi": [
+        "22 L. Loria",
+        "4 A. Caracciolo",
+        "13 A. Primasso",
+        "33 A. Calabresi",
+        "55 G. Leone",
+        "21 I. Vural",
+        "36 G. Piccinini",
+        "3 S. Angori",
+        "72 S. Zanon",
+        "8 F. Pittarello",
+        "32 S. Moreo"
+      ],
+      "lineups_alerted": true,
+      "match_finished": true,
+      "in_daily_ticket": false,
+      "lineups_confirmed_at": "2026-12-27 13:55 CDMX"
     },
     "20261227|401879195": {
       "date": "20261227",
@@ -2109,14 +2134,39 @@
       "referee": "",
       "referee_source": "",
       "referee_alerted": false,
-      "lineups_confirmed": false,
-      "home_formation": "",
-      "away_formation": "",
-      "home_xi": [],
-      "away_xi": [],
-      "lineups_alerted": false,
-      "match_finished": false,
-      "in_daily_ticket": false
+      "lineups_confirmed": true,
+      "home_formation": "4-2-3-1",
+      "away_formation": "3-4-2-1",
+      "home_xi": [
+        "1 S. Lammens",
+        "23 L. Shaw",
+        "5 H. Maguire",
+        "13 P. Dorgu",
+        "3 N. Mazraoui",
+        "8 B. Fernandes",
+        "37 K. Mainoo",
+        "18 Y. Tielemans",
+        "9 M. Rashford",
+        "7 M. Mount",
+        "19 B. Mbeumo"
+      ],
+      "away_xi": [
+        "26 M. Sels",
+        "2 O. Diomande",
+        "5 Murillo",
+        "23 J. Cunha",
+        "21 X. Schlager",
+        "6 I. Sangaré",
+        "25 L. Netz",
+        "27 D. Muñoz",
+        "19 L. Delap",
+        "10 M. Gibbs-White",
+        "14 D. Ndoye"
+      ],
+      "lineups_alerted": true,
+      "match_finished": true,
+      "in_daily_ticket": false,
+      "lineups_confirmed_at": "2026-12-27 13:55 CDMX"
     },
     "20261227|401878904": {
       "date": "20261227",
@@ -2127,14 +2177,39 @@
       "referee": "",
       "referee_source": "",
       "referee_alerted": false,
-      "lineups_confirmed": false,
-      "home_formation": "",
-      "away_formation": "",
-      "home_xi": [],
-      "away_xi": [],
-      "lineups_alerted": false,
-      "match_finished": false,
-      "in_daily_ticket": false
+      "lineups_confirmed": true,
+      "home_formation": "3-4-2-1",
+      "away_formation": "5-4-1",
+      "home_xi": [
+        "33 D. Roef",
+        "3 M. Paskotši",
+        "44 S. van der Heyden",
+        "18 M. Samoise",
+        "17 M. Delorge-Knieper",
+        "22 L. Da Silva Lopes",
+        "20 Tiago Araújo",
+        "45 H. Goore",
+        "47 J. Vergara Ortega",
+        "11 M. Sonko",
+        "10 A. Omgba"
+      ],
+      "away_xi": [
+        "41 T. Nozawa",
+        "4 Y. Tsunashima",
+        "3 Á. Cortés",
+        "17 S. Renders",
+        "46 A. Ibrahim",
+        "80 C. Mejia Klinger",
+        "6 B. Deuff",
+        "8 M. Benitez",
+        "14 X. Dierckx",
+        "24 T. Somers",
+        "99 L. Narh"
+      ],
+      "lineups_alerted": true,
+      "match_finished": true,
+      "in_daily_ticket": false,
+      "lineups_confirmed_at": "2026-12-27 13:55 CDMX"
     },
     "20261227|401878900": {
       "date": "20261227",
@@ -2145,14 +2220,39 @@
       "referee": "",
       "referee_source": "",
       "referee_alerted": false,
-      "lineups_confirmed": false,
-      "home_formation": "",
-      "away_formation": "",
-      "home_xi": [],
-      "away_xi": [],
-      "lineups_alerted": false,
+      "lineups_confirmed": true,
+      "home_formation": "4-2-3-1",
+      "away_formation": "4-2-3-1",
+      "home_xi": [
+        "1 O. De Wolf",
+        "4 G. Diouf",
+        "2 L. Marijnissen",
+        "3 J. Marsà",
+        "7 T. Koudou",
+        "8 D. Salifou",
+        "6 F. Hammar",
+        "26 D. Praet",
+        "19 M. Lohunanu-Mbasi",
+        "9 M. van Brederode",
+        "23 S. Michez"
+      ],
+      "away_xi": [
+        "13 B. Gabriel",
+        "5 J. Kiilerich",
+        "4 L. Lemoine",
+        "55 Y. Cappelle",
+        "15 Y. Mbodji",
+        "20 T. Hedl",
+        "8 T. Claes",
+        "6 E. Lofolomo",
+        "18 A. Ementa",
+        "22 O. Niang",
+        "11 M. Aké"
+      ],
+      "lineups_alerted": true,
       "match_finished": false,
-      "in_daily_ticket": false
+      "in_daily_ticket": false,
+      "lineups_confirmed_at": "2026-12-27 13:55 CDMX"
     },
     "20261227|401899472": {
       "date": "20261227",
@@ -2163,14 +2263,39 @@
       "referee": "",
       "referee_source": "",
       "referee_alerted": false,
-      "lineups_confirmed": false,
-      "home_formation": "",
-      "away_formation": "",
-      "home_xi": [],
-      "away_xi": [],
-      "lineups_alerted": false,
+      "lineups_confirmed": true,
+      "home_formation": "4-3-3",
+      "away_formation": "4-2-3-1",
+      "home_xi": [
+        "12 A. Krastev",
+        "13 L. Ravanelli",
+        "15 F. Delli Carri",
+        "5 B. Meijer",
+        "43 K. Mbabu",
+        "45 A. Makoumbou",
+        "28 O. Abildgaard",
+        "6 L. Henderson",
+        "99 G. Tutino",
+        "11 T. Begic",
+        "39 L. Mezzotero"
+      ],
+      "away_xi": [
+        "34 S. Perilli",
+        "28 T. Slotsager",
+        "5 A. Edmundsson",
+        "3 M. Frese",
+        "37 N. Calabrese",
+        "21 A. Harroui",
+        "8 S. Serdar",
+        "44 E. Iannoni",
+        "25 D. Mosquera",
+        "35 S. Cerbone",
+        "79 K. Sezonienko"
+      ],
+      "lineups_alerted": true,
       "match_finished": false,
-      "in_daily_ticket": false
+      "in_daily_ticket": false,
+      "lineups_confirmed_at": "2026-12-27 13:55 CDMX"
     },
     "20261227|401878735": {
       "date": "20261227",
@@ -2181,15 +2306,40 @@
       "referee": "",
       "referee_source": "",
       "referee_alerted": false,
-      "lineups_confirmed": false,
-      "home_formation": "",
-      "away_formation": "",
-      "home_xi": [],
-      "away_xi": [],
-      "lineups_alerted": false,
+      "lineups_confirmed": true,
+      "home_formation": "3-4-2-1",
+      "away_formation": "4-3-3",
+      "home_xi": [
+        "1 D. Henderson",
+        "5 A. Disasi",
+        "6 J. Canvot",
+        "26 C. Richards",
+        "18 D. Kamada",
+        "20 A. Wharton",
+        "3 T. Mitchell",
+        "25 A. Khalaili",
+        "9 E. Nketiah",
+        "10 Y. Pino",
+        "24 D. Osorio"
+      ],
+      "away_xi": [
+        "1 D. Raya",
+        "6 G. Magalhães",
+        "2 W. Saliba",
+        "33 R. Calafiori",
+        "4 B. White",
+        "41 D. Rice",
+        "23 M. Merino",
+        "8 M. Ødegaard",
+        "29 K. Havertz",
+        "17 C. Tzolis",
+        "56 M. Dowman"
+      ],
+      "lineups_alerted": true,
       "match_finished": false,
-      "in_daily_ticket": false
+      "in_daily_ticket": false,
+      "lineups_confirmed_at": "2026-12-27 13:55 CDMX"
     }
   },
-  "last_run_utc": "2026-12-27T15:20:15Z"
+  "last_run_utc": "2026-12-27T19:56:05Z"
 }
