@@ -1650,7 +1650,7 @@
       "away_xi": [],
       "lineups_alerted": false,
       "match_finished": false,
-      "in_daily_ticket": false
+      "in_daily_ticket": true
     },
     "20261227|401878901": {
       "date": "20261227",
@@ -1668,7 +1668,7 @@
       "away_xi": [],
       "lineups_alerted": false,
       "match_finished": false,
-      "in_daily_ticket": false
+      "in_daily_ticket": true
     },
     "20261227|401878736": {
       "date": "20261227",
@@ -1686,7 +1686,7 @@
       "away_xi": [],
       "lineups_alerted": false,
       "match_finished": false,
-      "in_daily_ticket": false
+      "in_daily_ticket": true
     },
     "20261227|401899477": {
       "date": "20261227",
@@ -1704,7 +1704,7 @@
       "away_xi": [],
       "lineups_alerted": false,
       "match_finished": false,
-      "in_daily_ticket": false
+      "in_daily_ticket": true
     },
     "20261227|401899479": {
       "date": "20261227",
@@ -1722,7 +1722,7 @@
       "away_xi": [],
       "lineups_alerted": false,
       "match_finished": false,
-      "in_daily_ticket": false
+      "in_daily_ticket": true
     },
     "20261227|401899470": {
       "date": "20261227",
@@ -1812,7 +1812,7 @@
       "away_xi": [],
       "lineups_alerted": false,
       "match_finished": false,
-      "in_daily_ticket": false
+      "in_daily_ticket": true
     },
     "20261227|401899471": {
       "date": "20261227",
@@ -1941,5 +1941,5 @@
       "in_daily_ticket": false
     }
   },
-  "last_run_utc": "2026-12-27T01:46:55Z"
+  "last_run_utc": "2026-12-27T08:08:13Z"
 }
