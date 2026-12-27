@@ -1426,5 +1426,19 @@
     "precip_prob": 0.0,
     "temp_c": 6.9,
     "available": true
+  },
+  "cesena|20261227|10": {
+    "is_dome": false,
+    "wind_kph": 1.8,
+    "precip_prob": 0.0,
+    "temp_c": 2.2,
+    "available": true
+  },
+  "genova|20261227|12": {
+    "is_dome": false,
+    "wind_kph": 6.4,
+    "precip_prob": 0.0,
+    "temp_c": 29.5,
+    "available": true
   }
 }
