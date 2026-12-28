@@ -1440,5 +1440,173 @@
     "precip_prob": 0.0,
     "temp_c": 29.5,
     "available": true
+  },
+  "hull|20261229|13": {
+    "is_dome": false,
+    "wind_kph": 20.2,
+    "precip_prob": 1.0,
+    "temp_c": 9.0,
+    "available": true
+  },
+  "london|20261229|13": {
+    "is_dome": false,
+    "wind_kph": 16.6,
+    "precip_prob": 6.0,
+    "temp_c": 10.4,
+    "available": true
+  },
+  "liverpool|20261229|14": {
+    "is_dome": false,
+    "wind_kph": 13.0,
+    "precip_prob": 34.0,
+    "temp_c": 9.9,
+    "available": true
+  },
+  "wrexham|20261229|12": {
+    "is_dome": false,
+    "wind_kph": 18.4,
+    "precip_prob": 0.0,
+    "temp_c": 10.1,
+    "available": true
+  },
+  "bristol|20261229|13": {
+    "is_dome": false,
+    "wind_kph": 24.1,
+    "precip_prob": 61.0,
+    "temp_c": 11.0,
+    "available": true
+  },
+  "burnley|20261229|13": {
+    "is_dome": false,
+    "wind_kph": 23.8,
+    "precip_prob": 75.0,
+    "temp_c": 8.6,
+    "available": true
+  },
+  "derby|20261229|13": {
+    "is_dome": false,
+    "wind_kph": 22.3,
+    "precip_prob": 4.0,
+    "temp_c": 10.2,
+    "available": true
+  },
+  "middlesbrough|20261229|13": {
+    "is_dome": false,
+    "wind_kph": 13.0,
+    "precip_prob": 0.0,
+    "temp_c": 9.6,
+    "available": true
+  },
+  "norwich|20261229|13": {
+    "is_dome": false,
+    "wind_kph": 18.4,
+    "precip_prob": 0.0,
+    "temp_c": 8.6,
+    "available": true
+  },
+  "swansea|20261229|13": {
+    "is_dome": false,
+    "wind_kph": 24.5,
+    "precip_prob": 77.0,
+    "temp_c": 11.2,
+    "available": true
+  },
+  "watford|20261229|13": {
+    "is_dome": false,
+    "wind_kph": 17.3,
+    "precip_prob": 7.0,
+    "temp_c": 9.7,
+    "available": true
+  },
+  "west bromwich|20261229|13": {
+    "is_dome": false,
+    "wind_kph": 19.8,
+    "precip_prob": 10.0,
+    "temp_c": 9.1,
+    "available": true
+  },
+  "birmingham|20261229|14": {
+    "is_dome": false,
+    "wind_kph": 19.4,
+    "precip_prob": 25.0,
+    "temp_c": 9.7,
+    "available": true
+  },
+  "southampton|20261229|14": {
+    "is_dome": false,
+    "wind_kph": 15.5,
+    "precip_prob": 15.0,
+    "temp_c": 11.6,
+    "available": true
+  },
+  "barnsley|20261229|13": {
+    "is_dome": false,
+    "wind_kph": 27.0,
+    "precip_prob": 4.0,
+    "temp_c": 9.2,
+    "available": true
+  },
+  "blackpool|20261229|13": {
+    "is_dome": false,
+    "wind_kph": 31.3,
+    "precip_prob": 72.0,
+    "temp_c": 9.8,
+    "available": true
+  },
+  "bromley|20261229|13": {
+    "is_dome": false,
+    "wind_kph": 18.7,
+    "precip_prob": 2.0,
+    "temp_c": 10.4,
+    "available": true
+  },
+  "cambridge|20261229|13": {
+    "is_dome": false,
+    "wind_kph": 20.9,
+    "precip_prob": 1.0,
+    "temp_c": 10.1,
+    "available": true
+  },
+  "plymouth|20261229|13": {
+    "is_dome": false,
+    "wind_kph": 23.0,
+    "precip_prob": 30.0,
+    "temp_c": 12.2,
+    "available": true
+  },
+  "sheffield|20261229|13": {
+    "is_dome": false,
+    "wind_kph": 21.2,
+    "precip_prob": 4.0,
+    "temp_c": 10.0,
+    "available": true
+  },
+  "stockport|20261229|13": {
+    "is_dome": false,
+    "wind_kph": 15.5,
+    "precip_prob": 32.0,
+    "temp_c": 9.6,
+    "available": true
+  },
+  "wigan|20261229|13": {
+    "is_dome": false,
+    "wind_kph": 21.2,
+    "precip_prob": 34.0,
+    "temp_c": 10.0,
+    "available": true
+  },
+  "wycombe|20261229|13": {
+    "is_dome": false,
+    "wind_kph": 17.3,
+    "precip_prob": 13.0,
+    "temp_c": 10.3,
+    "available": true
+  },
+  "reading|20261229|14": {
+    "is_dome": false,
+    "wind_kph": 16.2,
+    "precip_prob": 25.0,
+    "temp_c": 10.1,
+    "available": true
   }
 }
