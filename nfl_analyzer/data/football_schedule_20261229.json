@@ -30,12 +30,12 @@
       "moneyline_home": 1.167,
       "moneyline_away": 5.4,
       "spread_line": -14.0,
-      "spread_home_odds": 1.926,
-      "spread_away_odds": 1.893,
+      "spread_home_odds": 1.909,
+      "spread_away_odds": 1.909,
       "ou_line": 46.5,
       "over_odds": 1.847,
       "under_odds": 1.98,
-      "provider": "DraftKings"
+      "provider": "Draft Kings"
     },
     "venue": "Protective Stadium",
     "home_defense": {
@@ -160,15 +160,15 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 1.676,
-      "moneyline_away": 2.24,
+      "moneyline_home": 1.617,
+      "moneyline_away": 2.36,
       "spread_line": -3.0,
-      "spread_home_odds": 1.952,
-      "spread_away_odds": 1.87,
+      "spread_home_odds": 1.87,
+      "spread_away_odds": 1.952,
       "ou_line": 50.5,
-      "over_odds": 1.847,
-      "under_odds": 1.98,
-      "provider": "DraftKings"
+      "over_odds": 1.926,
+      "under_odds": 1.893,
+      "provider": "Draft Kings"
     },
     "venue": "Camping World Stadium",
     "home_defense": {
@@ -297,7 +297,7 @@
     "home_1h_score": null,
     "away_1h_score": null,
     "total_1h_points": null,
-    "spread_str": "ORE -3.5",
+    "spread_str": "ORE -4.5",
     "over_under": 60.5,
     "is_dome": true,
     "weather": {
@@ -308,15 +308,15 @@
       "available": false
     },
     "real_odds": {
-      "moneyline_home": 1.571,
-      "moneyline_away": 2.45,
-      "spread_line": -3.5,
-      "spread_home_odds": 1.98,
-      "spread_away_odds": 1.847,
+      "moneyline_home": 1.521,
+      "moneyline_away": 2.6,
+      "spread_line": -4.5,
+      "spread_home_odds": 1.926,
+      "spread_away_odds": 1.893,
       "ou_line": 60.5,
       "over_odds": 1.909,
       "under_odds": 1.909,
-      "provider": "DraftKings"
+      "provider": "Draft Kings"
     },
     "venue": "Alamodome",
     "home_defense": {
