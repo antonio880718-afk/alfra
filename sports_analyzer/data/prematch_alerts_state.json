@@ -2356,7 +2356,7 @@
       "away_xi": [],
       "lineups_alerted": false,
       "match_finished": false,
-      "in_daily_ticket": false
+      "in_daily_ticket": true
     },
     "20261229|401879675": {
       "date": "20261229",
@@ -2374,7 +2374,7 @@
       "away_xi": [],
       "lineups_alerted": false,
       "match_finished": false,
-      "in_daily_ticket": false
+      "in_daily_ticket": true
     },
     "20261229|401879674": {
       "date": "20261229",
@@ -2392,7 +2392,7 @@
       "away_xi": [],
       "lineups_alerted": false,
       "match_finished": false,
-      "in_daily_ticket": false
+      "in_daily_ticket": true
     },
     "20261229|401879676": {
       "date": "20261229",
@@ -2410,7 +2410,7 @@
       "away_xi": [],
       "lineups_alerted": false,
       "match_finished": false,
-      "in_daily_ticket": false
+      "in_daily_ticket": true
     },
     "20261229|401879666": {
       "date": "20261229",
@@ -2428,7 +2428,7 @@
       "away_xi": [],
       "lineups_alerted": false,
       "match_finished": false,
-      "in_daily_ticket": false
+      "in_daily_ticket": true
     },
     "20261229|401879190": {
       "date": "20261229",
@@ -2446,7 +2446,7 @@
       "away_xi": [],
       "lineups_alerted": false,
       "match_finished": false,
-      "in_daily_ticket": false
+      "in_daily_ticket": true
     },
     "20261229|401879673": {
       "date": "20261229",
@@ -2825,7 +2825,133 @@
       "lineups_alerted": false,
       "match_finished": false,
       "in_daily_ticket": false
+    },
+    "20261230|401878730": {
+      "date": "20261230",
+      "event_id": "401878730",
+      "league": "Premier League",
+      "match": "Coventry City vs Brentford",
+      "time_cdmx": "13:30",
+      "referee": "",
+      "referee_source": "",
+      "referee_alerted": false,
+      "lineups_confirmed": false,
+      "home_formation": "",
+      "away_formation": "",
+      "home_xi": [],
+      "away_xi": [],
+      "lineups_alerted": false,
+      "match_finished": false,
+      "in_daily_ticket": false
+    },
+    "20261230|401879193": {
+      "date": "20261230",
+      "event_id": "401879193",
+      "league": "Premier League",
+      "match": "Crystal Palace vs AFC Bournemouth",
+      "time_cdmx": "13:30",
+      "referee": "",
+      "referee_source": "",
+      "referee_alerted": false,
+      "lineups_confirmed": false,
+      "home_formation": "",
+      "away_formation": "",
+      "home_xi": [],
+      "away_xi": [],
+      "lineups_alerted": false,
+      "match_finished": false,
+      "in_daily_ticket": false
+    },
+    "20261230|401879191": {
+      "date": "20261230",
+      "event_id": "401879191",
+      "league": "Premier League",
+      "match": "Fulham vs Arsenal",
+      "time_cdmx": "13:30",
+      "referee": "",
+      "referee_source": "",
+      "referee_alerted": false,
+      "lineups_confirmed": false,
+      "home_formation": "",
+      "away_formation": "",
+      "home_xi": [],
+      "away_xi": [],
+      "lineups_alerted": false,
+      "match_finished": false,
+      "in_daily_ticket": false
+    },
+    "20261230|401879188": {
+      "date": "20261230",
+      "event_id": "401879188",
+      "league": "Premier League",
+      "match": "Manchester United vs Sunderland",
+      "time_cdmx": "13:30",
+      "referee": "",
+      "referee_source": "",
+      "referee_alerted": false,
+      "lineups_confirmed": false,
+      "home_formation": "",
+      "away_formation": "",
+      "home_xi": [],
+      "away_xi": [],
+      "lineups_alerted": false,
+      "match_finished": false,
+      "in_daily_ticket": false
+    },
+    "20261230|401879189": {
+      "date": "20261230",
+      "event_id": "401879189",
+      "league": "Premier League",
+      "match": "Ipswich Town vs Chelsea",
+      "time_cdmx": "14:15",
+      "referee": "",
+      "referee_source": "",
+      "referee_alerted": false,
+      "lineups_confirmed": false,
+      "home_formation": "",
+      "away_formation": "",
+      "home_xi": [],
+      "away_xi": [],
+      "lineups_alerted": false,
+      "match_finished": false,
+      "in_daily_ticket": false
+    },
+    "20261230|401879194": {
+      "date": "20261230",
+      "event_id": "401879194",
+      "league": "Premier League",
+      "match": "Aston Villa vs Liverpool",
+      "time_cdmx": "14:15",
+      "referee": "",
+      "referee_source": "",
+      "referee_alerted": false,
+      "lineups_confirmed": false,
+      "home_formation": "",
+      "away_formation": "",
+      "home_xi": [],
+      "away_xi": [],
+      "lineups_alerted": false,
+      "match_finished": false,
+      "in_daily_ticket": false
+    },
+    "20261230|401879187": {
+      "date": "20261230",
+      "event_id": "401879187",
+      "league": "Premier League",
+      "match": "Newcastle United vs Nottingham Forest",
+      "time_cdmx": "13:30",
+      "referee": "",
+      "referee_source": "",
+      "referee_alerted": false,
+      "lineups_confirmed": false,
+      "home_formation": "",
+      "away_formation": "",
+      "home_xi": [],
+      "away_xi": [],
+      "lineups_alerted": false,
+      "match_finished": false,
+      "in_daily_ticket": false
     }
   },
-  "last_run_utc": "2026-12-29T04:01:28Z"
+  "last_run_utc": "2026-12-29T12:29:45Z"
 }
