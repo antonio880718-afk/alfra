@@ -3517,7 +3517,7 @@
       "away_xi": [],
       "lineups_alerted": false,
       "match_finished": false,
-      "in_daily_ticket": false
+      "in_daily_ticket": true
     },
     "20261230|401879193": {
       "date": "20261230",
@@ -3535,7 +3535,7 @@
       "away_xi": [],
       "lineups_alerted": false,
       "match_finished": false,
-      "in_daily_ticket": false
+      "in_daily_ticket": true
     },
     "20261230|401879191": {
       "date": "20261230",
@@ -3553,7 +3553,7 @@
       "away_xi": [],
       "lineups_alerted": false,
       "match_finished": false,
-      "in_daily_ticket": false
+      "in_daily_ticket": true
     },
     "20261230|401879188": {
       "date": "20261230",
@@ -3571,7 +3571,7 @@
       "away_xi": [],
       "lineups_alerted": false,
       "match_finished": false,
-      "in_daily_ticket": false
+      "in_daily_ticket": true
     },
     "20261230|401879189": {
       "date": "20261230",
@@ -3607,7 +3607,7 @@
       "away_xi": [],
       "lineups_alerted": false,
       "match_finished": false,
-      "in_daily_ticket": false
+      "in_daily_ticket": true
     },
     "20261230|401879187": {
       "date": "20261230",
@@ -3625,8 +3625,8 @@
       "away_xi": [],
       "lineups_alerted": false,
       "match_finished": false,
-      "in_daily_ticket": false
+      "in_daily_ticket": true
     }
   },
-  "last_run_utc": "2026-12-30T01:27:08Z"
+  "last_run_utc": "2026-12-30T08:20:12Z"
 }
